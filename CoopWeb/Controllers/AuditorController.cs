@@ -2647,5 +2647,190 @@ namespace Cooperative.Controllers
         #endregion
 
 
+        [HttpGet]
+        [ActionName("GetAppropriationDetails")]
+        public string GetAppropriationDetails(int KVSSId, string financialYear)
+        {
+            AuditorModel auditorModel = new AuditorModel();
+            return COMMON_FUNCTION.DataTableToJSONWithJSONNet(auditorModel.GetAppropriationDetails(KVSSId, financialYear));
+        }
+
+        [HttpPost]
+        public int SaveAuditorAppropriation(AuditorAppropriationRequest request)
+        {
+            if (Session["FinancialYear"] != null)
+            {
+                request.FinancialYear = Convert.ToString(Session["FinancialYear"]);
+            }
+            if (Session["KVSSId"] != null && Convert.ToInt32(Session["KVSSId"]) > 0)
+            {
+                request.KVSSId = Convert.ToInt32(Session["KVSSId"]);
+            }
+
+            int result = new AuditorModel().SaveAuditorAppropriation(request);
+            return result;
+        }
+
+        public JsonResult GetAuditorBSHeaderMaster(int? tabId, int? kvssId, string financialYear)
+        {
+            try
+            {
+                DataSet ds = new AuditorModel().GetAuditorBSHeaderMaster(tabId, kvssId, financialYear);
+
+                var result = new
+                {
+                    TabList = ds.Tables.Count > 0 ? csCommon.ConvertDataTableToDynamic(ds.Tables[0]) : new List<Dictionary<string, object>>(),
+
+                    HeaderList = ds.Tables.Count > 1 ? csCommon.ConvertDataTableToDynamic(ds.Tables[1]) : new List<Dictionary<string, object>>()
+                };
+
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    TabList = new List<Dictionary<string, object>>(),
+                    HeaderList = new List<Dictionary<string, object>>(),
+                    Message = ex.Message
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpPost]
+        public JsonResult SaveAuditBalanceSheet(AuditAccountOpeningBalanceRequest request)
+        {
+            try
+            {
+                if (request == null ||
+                    request.Details == null ||
+                    request.Details.Count == 0)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "No balance sheet entries found."
+                    });
+                }
+
+                // testing 
+
+
+                if (request == null)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "Invalid request."
+                    });
+                }
+
+                if (request.Details == null || request.Details.Count == 0)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "No balance sheet entries found."
+                    });
+                }
+
+                if (string.IsNullOrWhiteSpace(request.FinancialYear))
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "Financial year is required."
+                    });
+                }
+
+                if (request.KVSSId <= 0 || request.TabId <= 0)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "Invalid society or tab selection."
+                    });
+                }
+
+                // end testing 
+
+
+
+                // Get logged-in user from session
+                UserEntity loggedInUser =
+                    (UserEntity)Session[SessionIdentity.Admin];
+
+                if (loggedInUser == null)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "Session expired. Please login again."
+                    });
+                }
+
+                DataTable dtDetails = new DataTable();
+
+                dtDetails.Columns.Add("HeaderId", typeof(int));
+                dtDetails.Columns.Add("OpeningBalance", typeof(decimal));
+                dtDetails.Columns.Add("CurrentYearBalance", typeof(decimal));
+
+                foreach (var item in request.Details)
+                {
+                    dtDetails.Rows.Add(
+                        item.HeaderId,
+                        item.OpeningBalance,
+                        item.CurrentYearBalance
+                    );
+                }
+
+
+                DateTime today = DateTime.Today;
+                UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
+
+
+                // Replace UserId below with your actual logged-in user ID property
+                // if it has a different name in UserEntity.
+                long userId = _LoggedInUser.UserId;
+
+
+
+
+                DataTable result = new AuditorModel()
+                        .SaveAuditBalanceSheet(
+                            request.KVSSId,
+                            request.TabId,
+                            request.FinancialYear,
+                            userId,
+                            dtDetails
+                        );
+
+                if (result != null && result.Rows.Count > 0)
+                {
+                    return Json(new
+                    {
+                        Status = Convert.ToInt32(result.Rows[0]["Status"]),
+                        Message = Convert.ToString(result.Rows[0]["Message"])
+                    });
+                }
+
+                return Json(new
+                {
+                    Status = 0,
+                    Message = "Unable to save opening balance."
+                });
+            }
+            catch (Exception ex)
+            {
+
+                return Json(new
+                {
+                    Status = 0,
+                    Message = "administrator." + ex.Message.ToString()
+                });
+            }
+        }
+
+
     }
 }

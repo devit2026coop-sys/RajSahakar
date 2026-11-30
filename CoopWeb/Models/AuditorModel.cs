@@ -3762,6 +3762,71 @@ namespace Cooperative.Models
 
         #endregion
 
+        public DataSet GetAuditorBSHeaderMaster(int? tabId, int? kvssId, string financialYear)
+        {
+            DataSet ds = new DataSet();
+            try
+            {
+                objDBAccess.OpenConnection();
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_GetAuditBSHeaderMaster", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@TabId", DBFactoryParameterType.Int, tabId.HasValue ? (object)tabId.Value : DBNull.Value);
+                objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.Int, kvssId.HasValue ? (object)kvssId.Value : DBNull.Value);
+                objDBAccess.AddParameterToCommand("@FinancialYear", DBFactoryParameterType.VARCHAR, string.IsNullOrEmpty(financialYear) ? (object)DBNull.Value : financialYear);
+                ds = objDBAccess.GetDataSet();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(
+                    new ErrorLogEntity()
+                    {
+                        PageName = "Cooperative.Models.AuditorModel",
+                        FunctionName = "GetAuditorBSHeaderMaster()"
+                    }, ex);
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+            return ds;
+        }
+
+        public DataTable SaveAuditBalanceSheet(int kvssId, int tabId, string financialYear, long userId, DataTable details)
+        {
+            DataTable dt = new DataTable();
+            try
+            {
+                objDBAccess.OpenConnection();
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_Save_AuditBalanceSheet", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.Int, kvssId);
+                objDBAccess.AddParameterToCommand("@TabId", DBFactoryParameterType.Int, tabId);
+                objDBAccess.AddParameterToCommand("@FinancialYear", DBFactoryParameterType.VARCHAR, financialYear);
+                objDBAccess.AddParameterToCommand("@UserId", DBFactoryParameterType.BigInt, userId);
+                // Table-Valued Parameter
+                SqlParameter tvpParameter = cmd.Parameters.Add("@BalanceSheetDetails", SqlDbType.Structured);
+                tvpParameter.TypeName = "dbo.AuditBalanceSheetType";
+                tvpParameter.Value = details;
+                dt = objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(
+                    new ErrorLogEntity()
+                    {
+                        PageName = "Cooperative.Models.AuditorModel",
+                        FunctionName = "SaveAuditBalanceSheet"
+                    },
+                    ex
+                );
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return dt;
+        }
+
+
     }
 
 
