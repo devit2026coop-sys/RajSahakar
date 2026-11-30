@@ -40,19 +40,21 @@ MasterMod.controller("auditorAppropriationCtrl", function ($scope, $http) {
 
     $scope.LoadAppropriationForm = function () {
          
-        var date = new Date();
+        //var date = new Date();
 
-        var year = date.getFullYear();
-        var month = date.getMonth();
+        //var year = date.getFullYear();
+        //var month = date.getMonth();
          
-        // Financial year April to March
-        var currentFYStartYear = month >= 4 ? year : year - 1;
+        //// Financial year April to March
+        //var currentFYStartYear = month >= 4 ? year : year - 1;
 
-        // Previous Financial Year
-        var previousFYStartYear = currentFYStartYear - 1;
-        var previousFinancialYear = previousFYStartYear + '-' + String(previousFYStartYear + 1).slice(-2);
-        var kvssId = 128090; 
-        var finYear = previousFinancialYear; 
+        //// Previous Financial Year
+        //var previousFYStartYear = currentFYStartYear - 1;
+        //var previousFinancialYear = previousFYStartYear + '-' + String(previousFYStartYear + 1).slice(-2);
+        //var kvssId = 128090; 
+        //var finYear = previousFinancialYear; 
+        var kvssId = 0;
+        var finYear = '';
 
         $http.get(SiteUrl + "Auditor/GetAppropriationDetails", {
             params: { KVSSId: kvssId, financialYear: finYear }
@@ -124,8 +126,10 @@ MasterMod.controller("auditorAppropriationCtrl", function ($scope, $http) {
 
         });
 
-        var kvssId = 128090;
-        var finYear = '2025-26';
+        //var kvssId = 128090;
+        //var finYear = '2025-26';
+        var kvssId = 0;
+        var finYear = '';
 
         var request = {
             FinancialYear: finYear,
@@ -149,7 +153,8 @@ MasterMod.controller("auditorAppropriationCtrl", function ($scope, $http) {
                 $(".se-pre-con").fadeOut("slow");
                 if (data > 0) {
                     alert("Record Saved Successfully.");
-                    location.reload();
+                    //location.reload();
+                    window.location.href = "/Auditor/AuditorBalanceSheet";
                 }
                 else {
                     alert("Unable to save.");
