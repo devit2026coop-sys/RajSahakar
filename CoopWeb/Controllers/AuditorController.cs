@@ -1667,6 +1667,28 @@ namespace Cooperative.Controllers
                 Session["AuditKVSSName"] = auditKVSSName;
             }
 
+            // Financial Year Session
+            if (Session["FinancialYear"] == null && !string.IsNullOrEmpty(financialYear))
+            {
+                Session["FinancialYear"] = financialYear;
+            }
+            else if (Session["FinancialYear"] != null)
+            {
+                financialYear = Convert.ToString(Session["FinancialYear"]);
+            }
+
+
+            // Pass KVSS ID to View
+            ViewBag.KVSSId = Convert.ToInt32(Session["KVSSId"]);
+
+            ViewBag.FinancialYear = Session["FinancialYear"];
+
+            ViewBag.AuditKVSSName = Session["AuditKVSSName"];
+
+            AuditorModel auditorModel = new AuditorModel();
+            return COMMON_FUNCTION.DataTableToJSONWithJSONNet(auditorModel.GetAppropriationDetails(KVSSId, financialYear));
+        }
+
         public JsonResult GetAuditAssetClassificationDetails(
             int? kvssId,
             string financialYear,
