@@ -1570,6 +1570,7 @@ MasterMod.controller("UnitMasterCont", function ($scope, $http, $rootScope, $tim
     };
 
     $scope.ViewDocument = function () {
+        $('#Actionmodal_JRPlan').modal('hide');
         $('#mPacsdocumentAction').modal('show');
         $scope.payload = [];
         $(".se-pre-con").fadeIn("slow");
@@ -1609,8 +1610,10 @@ MasterMod.controller("UnitMasterCont", function ($scope, $http, $rootScope, $tim
 
                         if ($scope.esignData.Result > 0) {
                             $('#mPacsdocumentAction').modal('hide');
+                            $('#Actionmodal_JRPlan').modal('hide');
                             ShowOkMessage("Success", _language == 'en-us' ? "Letter generated successfully." : "Letter generated successfully.", function () {
                                 var url = "/Content/InspactorDocument/" + $scope.esignData.DocumentName;
+                                location.reload();
                                 window.open(url, '_blank');
                             });
                             return;
