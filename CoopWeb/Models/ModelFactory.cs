@@ -5025,6 +5025,7 @@ namespace Cooperative.Models
     {
         public int HeaderId { get; set; }
         public decimal OpeningBalance { get; set; }
+        public decimal CurrentYearBalance { get; set; }
     }
 
 
