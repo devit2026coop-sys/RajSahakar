@@ -1,9 +1,21 @@
 ﻿<script src="~/Scripts/AngularFramework/AuditorDetailedAssetClassification.js?v=@DateTime.Now.Ticks"></script>
+ 
 
 <style>
     table.devtable {
         min-width: 1600px;
+        table-layout: auto;
     }
+
+        table.devtable td.header-name {
+            min-width: 300px;
+            width: 300px;
+        }
+
+        table.devtable td.asset-type {
+            min-width: 200px;
+            width: 200px;
+        }
 
     table.devtable thead tr th {
         background: #006159;
@@ -126,10 +138,11 @@
 </style>
 
 <div ng-app="assetClassificationMod"
-     ng-controller="assetClassificationCtrl"
-     ng-init="KVSSSocietyID = @Html.Raw(Json.Encode(ViewBag.KVSSId));
-              FinancialYear = @Html.Raw(Json.Encode(ViewBag.FinancialYear))"
+     ng-controller="assetClassificationCtrl" ng-init="KVSSSocietyID = '@(Session["KVSSId"] == null ? "" : Session["KVSSId"].ToString())';
+           SessionFinancialYear = '@(Session["FinancialYear"] == null ? "" : Session["FinancialYear"].ToString())'"
      ng-cloak>
+
+     
 
     <div class="page">
         <div class="col-md-12">
@@ -171,16 +184,32 @@
                         </li>
                     </ul>
 
-                    <div>
+                    <div style="display: flex; gap: 10px; justify-content: end; margin-bottom: 15px;">
+
+
+                        <div>
+    <strong>Name of KVSS:</strong>
+    <span style="font-weight:bold; color:#1899a0;">
+        <label>@Session["AuditKVSSName"]</label>
+    </span>
+</div>
+
+<div>
+    <strong>Financial Year:</strong>
+    <span style="font-weight:bold; color:#1899a0;">
+        <label>@Session["FinancialYear"]</label>
+    </span>
+</div>
+
                         <button class="btn btn-primary dev-btn"
                                 ng-click="SaveAndNext()">
                             Save & Next
                         </button>
 
-                        <button class="btn btn-primary dev-btn"
+                        @*<button class="btn btn-primary dev-btn"
                                 ng-click="SaveAsDraft()">
                             Save as Draft
-                        </button>
+                        </button>*@
 
                         <button class="btn btn-primary dev-btn"
                                 ng-click="BackTo()">
@@ -242,8 +271,6 @@
                                 <tr>
                                     <th>Principal<br />(मूल राशि)</th>
                                     <th>Interest<br />(ब्याज)</th>
-                                    <th style="display:none;"></th>
-
                                     <th>Standard</th>
                                     <th>Sub-Standard</th>
                                     <th>Doubtful-I</th>
@@ -268,11 +295,11 @@
 
                                     <td>{{$parent.$index + 1}}.{{$index + 1}}</td>
 
-                                    <td>
+                                    <td class="header-name">
                                         {{row.HeaderNameEnglish}}
                                     </td>
 
-                                    <td>
+                                    <td class="asset-type">
                                         {{GetAssetType(parent)}}
                                     </td>
 
@@ -387,17 +414,17 @@
                                         TOTAL (कुल योग)
                                     </th>
 
-                                    <th>{{GetGrandTotal('Principal') | number:2}}</th>
-                                    <th>{{GetGrandTotal('Interest') | number:2}}</th>
-                                    <th>{{GetGrandTotal('TotalOverdue') | number:2}}</th>
-                                    <th></th>
+                                    <th class="text-right"  >{{GetGrandTotal('Principal') | number:2}}</th>
+                                    <th class="text-right">{{GetGrandTotal('Interest') | number:2}}</th>
+                                    <th class="text-right" >{{GetGrandTotal('TotalOverdue') | number:2}}</th>
+                                    <th ></th>
 
-                                    <th>{{GetGrandTotal('StandardAmount') | number:2}}</th>
-                                    <th>{{GetGrandTotal('SubStandardAmount') | number:2}}</th>
-                                    <th>{{GetGrandTotal('DoubtfulIAmount') | number:2}}</th>
-                                    <th>{{GetGrandTotal('DoubtfulIIAmount') | number:2}}</th>
-                                    <th>{{GetGrandTotal('DoubtfulIIIAmount') | number:2}}</th>
-                                    <th>{{GetGrandTotal('LossAssetAmount') | number:2}}</th>
+                                    <th class="text-right" >{{GetGrandTotal('StandardAmount') | number:2}}</th>
+                                    <th class="text-right" >{{GetGrandTotal('SubStandardAmount') | number:2}}</th>
+                                    <th class="text-right" >{{GetGrandTotal('DoubtfulIAmount') | number:2}}</th>
+                                    <th class="text-right" >{{GetGrandTotal('DoubtfulIIAmount') | number:2}}</thclass="text-right">
+                                    <th class="text-right" >{{GetGrandTotal('DoubtfulIIIAmount') | number:2}}</thclass="text-right">
+                                    <th class="text-right" >{{GetGrandTotal('LossAssetAmount') | number:2}}</th>
                                 </tr>
                             </tfoot>
 
@@ -432,17 +459,30 @@
                                 <tr ng-repeat="item in SummaryList">
                                     <td>{{$index + 1}}</td>
                                     <td>{{item.Category}}</td>
-                                    <td>{{item.AccountCount}}</td>
+                                    <td class="text-right" >
+                                        <input type="number"
+                                               class="form-control numeric"
+                                               min="0"
+                                               step="1"
+                                               ng-model="item.AccountCount" />
+                                    </td>
+
                                     <td class="text-right">
                                         {{item.Outstanding | number:2}}
                                     </td>
-                                    <td>{{item.Rate}}%</td>
+
+                                    <td class="text-right">
+                                        {{item.Rate | number:2}}%
+                                    </td>
+
                                     <td class="text-right">
                                         {{item.ProvisionRequired | number:2}}
                                     </td>
+
                                     <td class="text-right">
                                         {{item.OldProvision | number:2}}
                                     </td>
+
                                     <td class="text-right">
                                         {{item.RequiredProvision | number:2}}
                                     </td>
@@ -452,22 +492,37 @@
                             <tfoot>
                                 <tr class="total-row">
                                     <th colspan="2">GRAND TOTAL</th>
-                                    <th>{{GetSummaryTotal('AccountCount')}}</th>
-                                    <th>{{GetSummaryTotal('Outstanding') | number:2}}</th>
+                                    <th class="text-right" >{{GetSummaryTotal('AccountCount')}}</th>
+                                    <th class="text-right" >{{GetSummaryTotal('Outstanding') | number:2}}</th>
                                     <th></th>
-                                    <th>{{GetSummaryTotal('ProvisionRequired') | number:2}}</th>
-                                    <th>{{GetSummaryTotal('OldProvision') | number:2}}</th>
-                                    <th>{{GetSummaryTotal('RequiredProvision') | number:2}}</th>
+                                    <th class="text-right" >{{GetSummaryTotal('ProvisionRequired') | number:2}}</th>
+                                    <th class="text-right" >{{GetSummaryTotal('OldProvision') | number:2}}</th>
+                                    <th class="text-right" >{{GetSummaryTotal('RequiredProvision') | number:2}}</thclass="text-right">
                                 </tr>
 
                                 <tr class="total-row">
                                     <th colspan="2">OD Interest Provision</th>
                                     <th></th>
-                                    <th>{{GetGrandTotal('TotalOverdue') | number:2}}</th>
-                                    <th>100%</th>
-                                    <th>{{GetGrandTotal('TotalOverdue') | number:2}}</th>
-                                    <th>0.00</th>
-                                    <th>{{GetGrandTotal('TotalOverdue') | number:2}}</th>
+
+                                    <th class="text-right">
+                                        {{TotalOverdue | number:2}}
+                                    </th>
+
+                                    <th class="text-right" >
+                                        {{ODRate | number:2}}%
+                                    </th>
+
+                                    <th class="text-right">
+                                        {{ODProvisionRequired | number:2}}
+                                    </th>
+
+                                    <th class="text-right">
+                                        0.00
+                                    </th>
+
+                                    <th class="text-right">
+                                        {{ODProvisionRequired | number:2}}
+                                    </th>
                                 </tr>
                             </tfoot>
 
@@ -481,10 +536,10 @@
                         Save & Next
                     </button>
 
-                    <button class="btn btn-primary dev-btn"
+                    @*<button class="btn btn-primary dev-btn"
                             ng-click="SaveAsDraft()">
                         Save as Draft
-                    </button>
+                    </button>*@
 
                     <button class="btn btn-primary dev-btn"
                             ng-click="BackTo()">
@@ -496,3 +551,5 @@
         </div>
     </div>
 </div>
+
+    </div>

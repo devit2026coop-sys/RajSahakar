@@ -24,7 +24,7 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
 
     // on page load
     $scope.OnPageLoad = function () {
-       // alert("hello");
+        
         $scope._language = 'en-us';
         $(".se-pre-con").fadeIn("slow");
         if (_language == 'en-us') {

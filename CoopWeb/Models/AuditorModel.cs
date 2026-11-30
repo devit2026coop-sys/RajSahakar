@@ -1,19 +1,20 @@
 ﻿using CoopDAL;
 using Cooperative.Controllers;
+using Cooperative.Controllers;
 using Cooperative.DBConnector;
 using Newtonsoft.Json;
+using Newtonsoft.Json;
+using sun.security.util;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Data;
 using System.Data.SqlClient;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using Cooperative.Controllers;
-using Newtonsoft.Json;
-using sun.security.util;
 using System.Linq;
+using System.Web.Mvc;
 
 namespace Cooperative.Models
 {
@@ -2832,6 +2833,487 @@ namespace Cooperative.Models
 
             return ds;
         }
+
+
+
+
+
+        public DataSet GetAuditAccountHeaderMasterAssestClassificationData(
+     int? tabId,
+     int? kvssId,
+     string financialYear)
+        {
+            DataSet ds = new DataSet();
+            tabId = 1;
+            try
+            {
+                objDBAccess.OpenConnection();
+
+                SqlCommand cmd = objDBAccess.CreateCommand(
+                    "USP_GetAuditAccountHeaderMasterAssestClassification",
+                    DBFactoryCommandType.PROCEDURE_COMMAND
+                );
+
+                objDBAccess.AddParameterToCommand(
+                    "@TabId",
+                    DBFactoryParameterType.Int,
+                    tabId.HasValue ? (object)tabId.Value : DBNull.Value
+                );
+
+                objDBAccess.AddParameterToCommand(
+                    "@KVSSId",
+                    DBFactoryParameterType.Int,
+                    kvssId.HasValue ? (object)kvssId.Value : DBNull.Value
+                );
+
+                objDBAccess.AddParameterToCommand(
+                    "@FinancialYear",
+                    DBFactoryParameterType.VARCHAR,
+                    string.IsNullOrEmpty(financialYear)
+                        ? (object)DBNull.Value
+                        : financialYear
+                );
+
+                ds = objDBAccess.GetDataSet();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(
+                    new ErrorLogEntity()
+                    {
+                        PageName = "Cooperative.Models.AuditorModel",
+                        FunctionName =
+                            "GetAuditAccountHeaderMasterAssestClassificationData()"
+                    },
+                    ex
+                );
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return ds;
+        }
+
+
+
+        public DataTable SaveAuditAssetClassificationDetails(
+            AuditAssetClassificationSaveRequest request,
+            long userId)
+        {
+            DataTable dt = new DataTable();
+
+            try
+            {
+                // Prepare TVP DataTable
+                DataTable detailsTable = new DataTable();
+
+                detailsTable.Columns.Add("HeaderId", typeof(int));
+                detailsTable.Columns.Add("NatureOfFacility", typeof(string));
+                detailsTable.Columns.Add("DateOfAdvance", typeof(DateTime));
+                detailsTable.Columns.Add("Principal", typeof(decimal));
+                detailsTable.Columns.Add("Interest", typeof(decimal));
+                detailsTable.Columns.Add("TotalOverdue", typeof(decimal));
+                detailsTable.Columns.Add("PeriodOfOutstanding", typeof(int));
+                detailsTable.Columns.Add("StandardAmount", typeof(decimal));
+                detailsTable.Columns.Add("SubStandardAmount", typeof(decimal));
+                detailsTable.Columns.Add("DoubtfulIAmount", typeof(decimal));
+                detailsTable.Columns.Add("DoubtfulIIAmount", typeof(decimal));
+                detailsTable.Columns.Add("DoubtfulIIIAmount", typeof(decimal));
+                detailsTable.Columns.Add("LossAssetAmount", typeof(decimal));
+
+                foreach (var item in request.Details)
+                {
+                    detailsTable.Rows.Add(
+                        item.HeaderId,
+                        item.NatureOfFacility ?? "",
+                        item.DateOfAdvance.HasValue
+                            ? (object)item.DateOfAdvance.Value
+                            : DBNull.Value,
+                        item.Principal,
+                        item.Interest,
+                        item.TotalOverdue,
+                        item.PeriodOfOutstanding,
+                        item.StandardAmount,
+                        item.SubStandardAmount,
+                        item.DoubtfulIAmount,
+                        item.DoubtfulIIAmount,
+                        item.DoubtfulIIIAmount,
+                        item.LossAssetAmount
+                    );
+                }
+
+                objDBAccess.OpenConnection();
+
+                SqlCommand cmd = objDBAccess.CreateCommand(
+                    "USP_Save_AuditAssetClassificationDetails",
+                    DBFactoryCommandType.PROCEDURE_COMMAND);
+
+                objDBAccess.AddParameterToCommand(
+                    "@KVSSId",
+                    DBFactoryParameterType.Int,
+                    request.KVSSId);
+
+                objDBAccess.AddParameterToCommand(
+                    "@FinancialYear",
+                    DBFactoryParameterType.VARCHAR,
+                    request.FinancialYear);
+
+                objDBAccess.AddParameterToCommand(
+                    "@TabId",
+                    DBFactoryParameterType.Int,
+                    request.TabId.HasValue
+                        ? (object)request.TabId.Value
+                        : DBNull.Value);
+
+                objDBAccess.AddParameterToCommand(
+                    "@IsDraft",
+                    DBFactoryParameterType.Int,
+                    request.IsDraft ? 1 : 0);
+
+                objDBAccess.AddParameterToCommand(
+                    "@UserId",
+                    DBFactoryParameterType.BigInt,
+                    userId);
+
+                // Add Table-Valued Parameter
+                SqlParameter tvpParameter =
+                    cmd.Parameters.Add("@Details", SqlDbType.Structured);
+
+                tvpParameter.TypeName =
+                    "dbo.AuditAssetClassificationDetailType";
+
+                tvpParameter.Value = detailsTable;
+
+                dt = objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(
+                    new ErrorLogEntity()
+                    {
+                        PageName = "Cooperative.Models.AuditorModel",
+                        FunctionName = "SaveAuditAssetClassificationDetails()"
+                    }, ex);
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return dt;
+        }
+
+
+        public DataSet GetAuditAssetClassificationSummary(
+    int kvssId,
+    string financialYear,
+    int? tabId)
+        {
+            DataSet ds = new DataSet();
+
+            DBFactoryMSSQL objDBAccess = new DBFactoryMSSQL();
+
+            try
+            {
+                objDBAccess.OpenConnection();
+
+                objDBAccess.CreateCommand(
+                    "USP_Get_AuditAssetClassificationSummary",
+                    DBFactoryCommandType.PROCEDURE_COMMAND);
+
+                objDBAccess.AddParameterToCommand(
+                    "@KVSSId",
+                    DBFactoryParameterType.Int,
+                    kvssId);
+
+                objDBAccess.AddParameterToCommand(
+                    "@FinancialYear",
+                    DBFactoryParameterType.VARCHAR,
+                    financialYear);
+
+                objDBAccess.AddParameterToCommand(
+                    "@TabId",
+                    DBFactoryParameterType.Int,
+                    tabId.HasValue ? (object)tabId.Value : DBNull.Value);
+
+                ds = objDBAccess.GetDataSet();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity()
+                {
+                    PageName = "Cooperative.Models.AuditorModel",
+                    FunctionName = "GetAuditAssetClassificationSummary"
+                }, ex);
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return ds;
+        }
+
+
+
+        public DataTable SaveAuditAssetClassificationSummary(
+            AuditAssetClassificationSummarySaveRequest request,
+            long userId)
+        {
+            DataTable dt = new DataTable();
+
+            try
+            {
+                // Prepare TVP DataTable
+                DataTable detailsTable = new DataTable();
+
+                detailsTable.Columns.Add("SortOrder", typeof(int));
+                detailsTable.Columns.Add("Category", typeof(string));
+                detailsTable.Columns.Add("AccountCount", typeof(int));
+                detailsTable.Columns.Add("Outstanding", typeof(decimal));
+                detailsTable.Columns.Add("Rate", typeof(decimal));
+                detailsTable.Columns.Add("ProvisionRequired", typeof(decimal));
+                detailsTable.Columns.Add("OldProvision", typeof(decimal));
+                detailsTable.Columns.Add("RequiredProvision", typeof(decimal));
+
+                foreach (var item in request.Details)
+                {
+                    detailsTable.Rows.Add(
+                        item.SortOrder,
+                        item.Category ?? "",
+                        item.AccountCount,
+                        item.Outstanding,
+                        item.Rate,
+                        item.ProvisionRequired,
+                        item.OldProvision,
+                        item.RequiredProvision
+                    );
+                }
+
+                objDBAccess.OpenConnection();
+
+                SqlCommand cmd = objDBAccess.CreateCommand(
+                    "USP_Save_AuditAssetClassificationSummary",
+                    DBFactoryCommandType.PROCEDURE_COMMAND);
+
+                objDBAccess.AddParameterToCommand(
+                    "@KVSSId",
+                    DBFactoryParameterType.Int,
+                    request.KVSSId);
+
+                objDBAccess.AddParameterToCommand(
+                    "@FinancialYear",
+                    DBFactoryParameterType.VARCHAR,
+                    request.FinancialYear);
+
+                objDBAccess.AddParameterToCommand(
+                    "@TabId",
+                    DBFactoryParameterType.Int,
+                    request.TabId.HasValue
+                        ? (object)request.TabId.Value
+                        : DBNull.Value);
+
+                objDBAccess.AddParameterToCommand(
+                    "@IsDraft",
+                    DBFactoryParameterType.Int,
+                    request.IsDraft ? 1 : 0);
+
+                
+
+                objDBAccess.AddParameterToCommand(
+                    "@ODRate",
+                    DBFactoryParameterType.Float,
+                    request.ODRate);
+
+                objDBAccess.AddParameterToCommand(
+                    "@ODProvisionRequired",
+                    DBFactoryParameterType.Float,
+                    request.ODProvisionRequired);
+
+                objDBAccess.AddParameterToCommand(
+                    "@UserId",
+                    DBFactoryParameterType.BigInt,
+                    userId);
+
+                // Add Table-Valued Parameter
+                SqlParameter tvpParameter =
+                    cmd.Parameters.Add("@Details", SqlDbType.Structured);
+
+                tvpParameter.TypeName =
+                    "dbo.AuditAssetClassificationSummaryDetailType";
+
+                tvpParameter.Value = detailsTable;
+
+ 
+
+                dt = objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(
+                    new ErrorLogEntity()
+                    {
+                        PageName = "Cooperative.Models.AuditorModel",
+                        FunctionName = "SaveAuditAssetClassificationSummary()"
+                    }, ex);
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return dt;
+        }
+
+        // Other Provision 
+        public DataSet GetAuditOtherProvision(
+    int kvssId,
+    string financialYear)
+        {
+            DataSet ds = new DataSet();
+
+            DBFactoryMSSQL objDBAccess = new DBFactoryMSSQL();
+
+            try
+            {
+                objDBAccess.OpenConnection();
+
+                objDBAccess.CreateCommand(
+                    "USP_GetAuditOtherProvision",
+                    DBFactoryCommandType.PROCEDURE_COMMAND);
+
+                objDBAccess.AddParameterToCommand(
+                    "@KVSSId",
+                    DBFactoryParameterType.Int,
+                    kvssId);
+
+                objDBAccess.AddParameterToCommand(
+                    "@FinancialYear",
+                    DBFactoryParameterType.VARCHAR,
+                    financialYear);
+
+                ds = objDBAccess.GetDataSet();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity()
+                {
+                    PageName = "Cooperative.Models.AuditorModel",
+                    FunctionName = "GetAuditOtherProvision"
+                }, ex);
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return ds;
+        }
+
+
+
+
+
+        public DataTable SaveAuditOtherProvision(
+            AuditorOtherProvisionSaveRequest request,
+            long userId)
+        {
+            DataTable dt = new DataTable();
+
+            try
+            {
+                objDBAccess.OpenConnection();
+
+                SqlCommand cmd = objDBAccess.CreateCommand(
+                    "USP_Save_AuditOtherProvision",
+                    DBFactoryCommandType.PROCEDURE_COMMAND);
+
+                objDBAccess.AddParameterToCommand(
+                    "@Id",
+                    DBFactoryParameterType.Int,
+                    request.Id);
+
+                objDBAccess.AddParameterToCommand(
+                    "@KVSSId",
+                    DBFactoryParameterType.Int,
+                    request.KVSSId);
+
+                objDBAccess.AddParameterToCommand(
+                    "@FinancialYear",
+                    DBFactoryParameterType.VARCHAR,
+                    request.FinancialYear);
+
+                objDBAccess.AddParameterToCommand(
+                    "@HeaderId",
+                    DBFactoryParameterType.Int,
+                    request.HeaderId);
+
+                objDBAccess.AddParameterToCommand(
+                    "@Provision",
+                    DBFactoryParameterType.Float,
+                    request.Provision);
+
+                objDBAccess.AddParameterToCommand(
+                    "@ProvisionForAuditFees",
+                    DBFactoryParameterType.Float,
+                    request.ProvisionForAuditFees);
+
+                objDBAccess.AddParameterToCommand(
+                    "@ProvisionForTaxes",
+                    DBFactoryParameterType.Float,
+                    request.ProvisionForTaxes);
+
+                objDBAccess.AddParameterToCommand(
+                    "@ProvisionForGratuity",
+                    DBFactoryParameterType.Float,
+                    request.ProvisionForGratuity);
+
+                objDBAccess.AddParameterToCommand(
+                    "@PLLeaveEncashmentProvision",
+                    DBFactoryParameterType.Float,
+                    request.PLLeaveEncashmentProvision);
+
+                objDBAccess.AddParameterToCommand(
+                    "@ProvisionForBadDebts",
+                    DBFactoryParameterType.Float,
+                    request.ProvisionForBadDebts);
+
+                objDBAccess.AddParameterToCommand(
+                    "@ProvisionForOverdueInterest",
+                    DBFactoryParameterType.Float,
+                    request.ProvisionForOverdueInterest);
+
+                objDBAccess.AddParameterToCommand(
+                    "@IsDraft",
+                    DBFactoryParameterType.Int,
+                    request.IsDraft ? 1 : 0);
+
+                objDBAccess.AddParameterToCommand(
+                    "@UserId",
+                    DBFactoryParameterType.BigInt,
+                    userId);
+
+                dt = objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(
+                    new ErrorLogEntity()
+                    {
+                        PageName = "Cooperative.Models.AuditorModel",
+                        FunctionName = "SaveAuditOtherProvision()"
+                    }, ex);
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return dt;
+        }
+
 
     }
 }

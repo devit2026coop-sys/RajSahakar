@@ -1,731 +1,742 @@
-﻿var AssetClassificationMod = angular.module('assetClassificationMod', []);
+﻿
+var app = angular.module('assetClassificationMod', []);
 
-AssetClassificationMod.controller(
-    "assetClassificationCtrl",
-    function ($scope, $http) {
+app.controller('assetClassificationCtrl', ['$scope', '$http', '$timeout', function ($scope, $http, $timeout) {
 
-        // ------------------------------------------------
-        // SCOPE VARIABLES
-        // ------------------------------------------------
+    // =========================================================
+    // INITIALIZATION
+    // =========================================================
 
-        $scope._language = 'en-us';
+    $scope.KVSSSocietyID = $scope.KVSSSocietyID || 0;
+    $scope.FinancialYear = $scope.FinancialYear || '';
+    $scope.FinancialYearEnd = '';
+    $scope.SelectedTabId = 1;
+    $scope.SelectedViewTab = 1;
 
-        $scope.TabList = [];
-        $scope.HeaderList = [];
-        $scope.DetailList = [];
+    $scope.HeaderList = [];
+    $scope.TabList = [];
+    $scope.SummaryList = [];
 
-        $scope.SelectedTabId = 1;
-        $scope.SelectedViewTab = 1;
+    $scope.translation = $scope.translation || {};
 
-        $scope.KVSSSocietyID = $scope.KVSSSocietyID || 0;
-        $scope.FinancialYear = $scope.FinancialYear || '';
+    // Set financial year ending year
+    $scope.SetFinancialYearEnd = function () {
 
-        $scope.FinancialYearEnd = '';
+        if (!$scope.FinancialYear) {
+            $scope.FinancialYearEnd = '';
+            return;
+        }
+
+        var parts = $scope.FinancialYear.split('-');
+
+        if (parts.length === 2) {
+            $scope.FinancialYearEnd = parts[1];
+        }
+        else {
+            $scope.FinancialYearEnd = $scope.FinancialYear;
+        }
+    };
+
+    $scope.SetFinancialYearEnd();
+
+
+    // =========================================================
+    // INITIAL PAGE LOAD
+    // =========================================================
+
+    $timeout(function () {
+
+        console.log('Detailed Asset Classification - Initial Load');
+        console.log('KVSSSocietyID:', $scope.KVSSSocietyID);
+        console.log('FinancialYear:', $scope.FinancialYear);
+        //$scope.KVSSSocietyID = 1;
+        $scope.FinancialYear = '2025-26';
+
+        if ($scope.KVSSSocietyID && $scope.FinancialYear) {
+
+            $scope.GetAuditAssetClassificationDetails();
+        }
+
+    }, 0);
+
+
+    // =========================================================
+    // GET DATA
+    // =========================================================
+
+
+    $scope.GetAuditAssetClassificationDetails = function () {
+
+        if (!$scope.KVSSSocietyID || !$scope.FinancialYear) {
+            console.log('KVSS or FinancialYear missing.');
+            return;
+        }
+
+        $('.se-pre-con').show();
+
+        $http({
+            method: 'GET',
+            url: SiteUrl + 'Auditor/GetAuditAssetClassificationDetails',
+            params: {
+                kvssId: $scope.KVSSSocietyID,
+                financialYear: $scope.FinancialYear,
+                tabId: $scope.SelectedTabId
+            }
+        }).then(function (response) {
+
+            console.log('API Response:', response.data);
+
+            var data = response.data;
+
+            if (!data) {
+                $scope.HeaderList = [];
+                $scope.TabList = [];
+                return;
+            }
+
+            $scope.TabList = data.TabList || [];
+            $scope.HeaderList = data.HeaderList || [];
+
+            console.log('TabList:', $scope.TabList);
+            console.log('HeaderList:', $scope.HeaderList);
+
+            // Map database fields into AssetDetail
+            angular.forEach($scope.HeaderList, function (header) {
+
+                header.AssetDetail = {
+
+                    HeaderId: header.HeaderId,
+
+                    NatureOfFacility: header.NatureOfFacility || '',
+
+                    DateOfAdvance: $scope.ConvertToDate(header.DateOfAdvance),
+
+                    Principal: $scope.ToNumber(header.Principal),
+                    Interest: $scope.ToNumber(header.Interest),
+
+                    TotalOverdue: $scope.ToNumber(header.TotalOverdue),
+                    PeriodOfOutstanding: $scope.ToNumber(header.PeriodOfOutstanding),
+
+                    StandardAmount: $scope.ToNumber(header.StandardAmount),
+                    SubStandardAmount: $scope.ToNumber(header.SubStandardAmount),
+                    DoubtfulIAmount: $scope.ToNumber(header.DoubtfulIAmount),
+                    DoubtfulIIAmount: $scope.ToNumber(header.DoubtfulIIAmount),
+                    DoubtfulIIIAmount: $scope.ToNumber(header.DoubtfulIIIAmount),
+                    LossAssetAmount: $scope.ToNumber(header.LossAssetAmount)
+
+                };
+
+            });
+
+            // Set default tab
+            if (!$scope.SelectedTabId && $scope.TabList.length > 0) {
+                $scope.SelectedTabId = $scope.TabList[0].TabId;
+            }
+
+            console.log('SelectedTabId:', $scope.SelectedTabId);
+
+            // $scope.CalculateSummary();
+
+        }, function (error) {
+
+            console.error('API Error:', error);
+
+            alert('Unable to load asset classification data.');
+
+        }).finally(function () {
+
+            $('.se-pre-con').hide();
+
+        });
+
+    };
+
+
+    // =========================================================
+    // INITIALIZE DETAIL OBJECT
+    // =========================================================
+
+    $scope.InitializeAssetDetail = function (header) {
+
+        if (!header.AssetDetail) {
+            header.AssetDetail = {};
+        }
+
+        var detail = header.AssetDetail;
+
+        detail.HeaderId = header.HeaderId;
+        detail.NatureOfFacility = detail.NatureOfFacility || '';
+        detail.DateOfAdvance = $scope.ConvertToDate(detail.DateOfAdvance);
+
+        detail.Principal = $scope.ToNumber(detail.Principal);
+        detail.Interest = $scope.ToNumber(detail.Interest);
+        detail.TotalOverdue = $scope.ToNumber(detail.TotalOverdue);
+        detail.PeriodOfOutstanding = $scope.ToNumber(detail.PeriodOfOutstanding);
+
+        detail.StandardAmount = $scope.ToNumber(detail.StandardAmount);
+        detail.SubStandardAmount = $scope.ToNumber(detail.SubStandardAmount);
+        detail.DoubtfulIAmount = $scope.ToNumber(detail.DoubtfulIAmount);
+        detail.DoubtfulIIAmount = $scope.ToNumber(detail.DoubtfulIIAmount);
+        detail.DoubtfulIIIAmount = $scope.ToNumber(detail.DoubtfulIIIAmount);
+        detail.LossAssetAmount = $scope.ToNumber(detail.LossAssetAmount);
+
+    };
+
+
+    // =========================================================
+    // HELPER FUNCTIONS
+    // =========================================================
+
+    $scope.ToNumber = function (value) {
+
+        if (value === null || value === undefined || value === '') {
+            return 0;
+        }
+
+        var result = parseFloat(value);
+
+        return isNaN(result) ? 0 : result;
+    };
+
+
+    $scope.ConvertToDate = function (value) {
+
+        if (!value) {
+            return null;
+        }
+
+        // Already a Date object
+        if (value instanceof Date) {
+            return value;
+        }
+
+        // SQL JSON date format: /Date(123456789)/
+        if (typeof value === 'string' && value.indexOf('/Date(') === 0) {
+
+            var milliseconds = parseInt(value.replace('/Date(', '').replace(')/', ''), 10);
+
+            if (!isNaN(milliseconds)) {
+                return new Date(milliseconds);
+            }
+        }
+
+        var date = new Date(value);
+
+        return isNaN(date.getTime()) ? null : date;
+    };
+
+
+    // =========================================================
+    // TAB FUNCTIONS
+    // =========================================================
+
+    $scope.SelectViewTab = function (viewTab) {
+
+        $scope.SelectedViewTab = viewTab;
+
+        if (viewTab === 2) {
+            $scope.CalculateSummary();
+        }
+
+    };
+
+
+    // =========================================================
+    // PARENT HEADER FUNCTIONS
+    // =========================================================
+
+    $scope.GetParentHeadersByTab = function (tabId) {
+
+        console.log('GetParentHeadersByTab called with:', tabId);
+
+        var parents = $scope.HeaderList.filter(function (header) {
+
+            var isParent =
+                header.ParentHeaderId === null ||
+                header.ParentHeaderId === undefined ||
+                Number(header.ParentHeaderId) === 0;
+
+            var matchesTab = Number(header.TabId) === Number(tabId);
+
+            console.log(
+                header.HeaderId,
+                header.HeaderNameEnglish,
+                'TabId:', header.TabId,
+                'IsParent:', isParent,
+                'MatchesTab:', matchesTab
+            );
+
+            return isParent && matchesTab;
+
+        });
+
+        console.log('Filtered Parent Headers:', parents);
+
+        return parents;
+    };
+
+
+    // =========================================================
+    // LEAF HEADER FUNCTIONS
+    // =========================================================
+
+    $scope.GetLeafHeadersByParent = function (parentHeaderId) {
+
+        return $scope.HeaderList.filter(function (header) {
+
+            return header.ParentHeaderId == parentHeaderId;
+
+        });
+
+    };
+
+
+    // =========================================================
+    // ASSET TYPE
+    // =========================================================
+
+    $scope.GetAssetType = function (parent) {
+
+        if (!parent) {
+            return '';
+        }
+
+        return parent.HeaderNameEnglish || '';
+    };
+
+
+    // =========================================================
+    // ROW CALCULATION
+    // =========================================================
+
+    $scope.CalculateRow = function (row) {
+
+        if (!row.AssetDetail) {
+            row.AssetDetail = {};
+        }
+
+        row.AssetDetail.Principal = $scope.ToNumber(row.AssetDetail.Principal);
+        row.AssetDetail.Interest = $scope.ToNumber(row.AssetDetail.Interest);
+
+        $scope.CalculateSummary();
+
+    };
+
+
+    // =========================================================
+    // GRAND TOTAL
+    // =========================================================
+
+    $scope.GetGrandTotal = function (field) {
+
+        var total = 0;
+
+        angular.forEach($scope.HeaderList, function (header) {
+
+            if (header.ParentHeaderId !== null &&
+                header.ParentHeaderId !== undefined &&
+                header.ParentHeaderId !== 0) {
+
+                var detail = header.AssetDetail || {};
+
+                total += $scope.ToNumber(detail[field]);
+
+            }
+
+        });
+
+        return total;
+
+    };
+
+
+    // =========================================================
+    // SUMMARY CALCULATION
+    // =========================================================
+
+    $scope.CalculateSummary = function () {
+
+        $scope.GetAuditAssetClassificationSummary();
+
+    };
+
+    // =========================================================
+    // SUMMARY TOTAL
+    // =========================================================
+
+    $scope.GetSummaryTotal = function (field) {
+
+        var total = 0;
+
+        angular.forEach($scope.SummaryList, function (item) {
+
+            total += $scope.ToNumber(item[field]);
+
+        });
+
+        return total;
+    };
+
+
+    $scope.GetAuditAssetClassificationSummary = function () {
+
+        if (!$scope.KVSSSocietyID || !$scope.FinancialYear) {
+            return;
+        }
 
         $scope.SummaryList = [];
 
-        // ------------------------------------------------
-        // PAGE LOAD
-        // ------------------------------------------------
+        var url = SiteUrl +
+            "Auditor/GetAuditAssetClassificationSummary";
 
-        $scope.OnPageLoad = function () {
+        $.ajax({
+            url: url,
+            type: "GET",
+            data: {
+                kvssId: $scope.KVSSSocietyID,
+                financialYear: $scope.FinancialYear,
+                tabId: $scope.SelectedTabId
+            },
+            success: function (data) {
 
-            $(".se-pre-con").fadeIn("slow");
+                if (data && data.Status == 1) {
 
-            $scope._language = 'en-us';
+                    $scope.$applyAsync(function () {
 
-            var translationUrl =
-                $scope._language == 'en-us'
-                    ? "/Translations/Translation_EN.json"
-                    : "/Translations/Translation_HI.json";
+                        $scope.SummaryList = data.SummaryList || [];
 
-            $http.get(SiteUrl + translationUrl)
-                .success(function (data) {
-                    $scope.translation = data;
-                })
-                .error(function () {
-                    alert("Error while loading translation.");
-                });
-
-            if (!$scope.KVSSSocietyID || $scope.KVSSSocietyID == 0) {
-                alert("Society not selected.");
-                $(".se-pre-con").fadeOut("slow");
-                return;
-            }
-
-            if (!$scope.FinancialYear) {
-                alert("Financial year not found.");
-                $(".se-pre-con").fadeOut("slow");
-                return;
-            }
-
-            var fyParts = $scope.FinancialYear.split('-');
-
-            if (fyParts.length > 0) {
-                $scope.FinancialYearEnd =
-                    "31 March 20" + fyParts[1];
-            }
-
-            $scope.GetAuditAccountHeaderMaster(1);
-        };
-
-
-        // ------------------------------------------------
-        // GET HEADERS / TABS
-        // ------------------------------------------------
-
-        $scope.GetAuditAccountHeaderMaster = function (tabId) {
-
-            $(".se-pre-con").fadeIn("slow");
-
-            $http.get(
-                SiteUrl + "/Auditor/GetAuditAccountHeaderMasterAssestClassification",
-                {
-                    params: {
-                        tabId: tabId,
-                        kvssId: $scope.KVSSSocietyID,
-                        financialYear: $scope.FinancialYear
-                    }
-                }
-            )
-                .success(function (data) {
-
-                    $scope.TabList = data.TabList || [];
-                    $scope.HeaderList = data.HeaderList || [];
-
-                    if ($scope.TabList.length > 0) {
-
-                        var selectedTabExists = $scope.TabList.some(function (tab) {
-                            return tab.TabId == tabId;
-                        });
-
-                        $scope.SelectedTabId =
-                            selectedTabExists
-                                ? tabId
-                                : $scope.TabList[0].TabId;
-                    }
-
-                    // Load saved classification entries
-                    $scope.GetAssetClassificationDetails();
-
-                })
-                .error(function () {
-
-                    $(".se-pre-con").fadeOut("slow");
-
-                    alert("Error while loading account headings.");
-
-                });
-        };
-
-
-        // ------------------------------------------------
-        // GET SAVED DETAIL RECORDS
-        // ------------------------------------------------
-
-        $scope.GetAssetClassificationDetails = function () {
-
-            $http.get(
-                SiteUrl + "/Auditor/GetAuditAssetClassificationDetails",
-                {
-                    params: {
-                        kvssId: $scope.KVSSSocietyID,
-                        financialYear: $scope.FinancialYear,
-                        tabId: $scope.SelectedTabId
-                    }
-                }
-            )
-                .success(function (data) {
-
-                    $scope.DetailList = data || [];
-
-                    // Attach saved details to corresponding headings
-                    angular.forEach($scope.HeaderList, function (header) {
-
-                        var saved = $scope.DetailList.find(function (item) {
-                            return item.HeaderId == header.HeaderId;
-                        });
-
-                        if (saved) {
-
-                            saved.DateOfAdvance = saved.DateOfAdvance
-                                ? new Date(saved.DateOfAdvance + "T00:00:00")
-                                : null;
-
-                            header.AssetDetail = saved;
-
-                        }
-                        else {
-
-                            header.AssetDetail = $scope.GetEmptyAssetDetail(
-                                header.HeaderId
-                            );
-
-                        }
+                        $scope.TotalOverdue = data.TotalOverdue || 0;
+                        $scope.ODRate = data.ODRate || 100;
+                        $scope.ODProvisionRequired =
+                            data.ODProvisionRequired || 0;
 
                     });
 
-                    $scope.CalculateSummary();
-
-                    $(".se-pre-con").fadeOut("slow");
-
-                })
-                .error(function () {
-
-                    $(".se-pre-con").fadeOut("slow");
-
-                    alert("Error while loading asset classification details.");
-
-                });
-        };
-
-
-        // ------------------------------------------------
-        // EMPTY DETAIL OBJECT
-        // ------------------------------------------------
-
-        $scope.GetEmptyAssetDetail = function (headerId) {
-
-            return {
-                Id: 0,
-                HeaderId: headerId,
-                NatureOfFacility: '',
-                DateOfAdvance: null,
-                Principal: 0,
-                Interest: 0,
-                TotalOverdue: 0,
-                PeriodOfOutstanding: null,
-                StandardAmount: 0,
-                SubStandardAmount: 0,
-                DoubtfulIAmount: 0,
-                DoubtfulIIAmount: 0,
-                DoubtfulIIIAmount: 0,
-                LossAssetAmount: 0
-            };
-
-        };
-
-
-        // ------------------------------------------------
-        // PARENT HEADERS
-        // ------------------------------------------------
-
-        $scope.GetParentHeadersByTab = function (tabId) {
-
-            return $scope.HeaderList.filter(function (item) {
-
-                return item.TabId == tabId &&
-                    (item.ParentHeaderId == null ||
-                        item.ParentHeaderId == undefined);
-
-            });
-
-        };
-
-
-        // ------------------------------------------------
-        // CHILD HEADERS
-        // ------------------------------------------------
-
-        $scope.GetChildHeaders = function (parentHeaderId) {
-
-            return $scope.HeaderList.filter(function (item) {
-
-                return item.ParentHeaderId == parentHeaderId;
-
-            });
-
-        };
-
-
-        // ------------------------------------------------
-        // ALL DESCENDANTS
-        // ------------------------------------------------
-
-        $scope.GetAllDescendants = function (parentHeaderId) {
-
-            var result = [];
-
-            function GetChildren(parentId, level) {
-
-                var children =
-                    $scope.GetChildHeaders(parentId) || [];
-
-                angular.forEach(children, function (child) {
-
-                    child.Level = level;
-
-                    result.push(child);
-
-                    GetChildren(child.HeaderId, level + 1);
-
-                });
-
+                }
+                else {
+                    console.log(data.Message);
+                }
+            },
+            error: function (xhr) {
+                console.log("Error fetching asset classification summary", xhr);
             }
-
-            GetChildren(parentHeaderId, 1);
-
-            return result;
-
-        };
+        });
+    };
 
 
-        // ------------------------------------------------
-        // LEAF HEADINGS
-        // Only leaf headings are editable
-        // ------------------------------------------------
 
-        $scope.GetLeafHeadersByParent = function (parentHeaderId) {
+    // =========================================================
+    // SAVE BASED ON SELECTED TAB
+    // =========================================================
 
-            var descendants =
-                $scope.GetAllDescendants(parentHeaderId);
+    $scope.SaveData = function (isDraft) {
 
-            return descendants.filter(function (item) {
+        if (!$scope.KVSSSocietyID || !$scope.FinancialYear) {
+            alert('Please select KVSS and Financial Year.');
+            return;
+        }
 
-                return $scope.GetChildHeaders(item.HeaderId).length == 0;
+        // TAB 1: DETAILED CLASSIFICATION
+        if ($scope.SelectedViewTab == 1) {
+            $scope.SaveDetailedClassification(isDraft);
+        }
 
-            });
-
-        };
-
-
-        // ------------------------------------------------
-        // ASSET TYPE
-        // ------------------------------------------------
-
-        $scope.GetAssetType = function (parent) {
-
-            return parent.HeaderNameEnglish || '';
-
-        };
+        // TAB 2: CLASSIFICATION SUMMARY
+        else if ($scope.SelectedViewTab == 2) {
+            $scope.SaveClassificationSummary(isDraft);
+        }
+    };
 
 
-        // ------------------------------------------------
-        // CHANGE VIEW TAB
-        // ------------------------------------------------
+    // =========================================================
+    // SAVE DETAILED CLASSIFICATION
+    // =========================================================
 
-        $scope.SelectViewTab = function (tabId) {
+    $scope.SaveDetailedClassification = function (isDraft) {
 
-            $scope.SelectedViewTab = tabId;
+        var saveData = $scope.GetSaveData();
 
-            if (tabId == 2) {
-                $scope.CalculateSummary();
-            }
+        if (!saveData.Details || saveData.Details.length === 0) {
+            alert('No asset classification details found to save.');
+            return;
+        }
 
-        };
+        $('.se-pre-con').show();
 
+        $http.post(
+            SiteUrl + 'Auditor/SaveAuditAssetClassificationDetails',
+            saveData
+        ).then(function (response) {
 
-        // ------------------------------------------------
-        // CHANGE DATABASE TAB
-        // ------------------------------------------------
+            var data = response.data;
 
-        $scope.SelectAccountTab = function (tabId) {
+            if (data && Number(data.Status) === 1) {
 
-            $scope.SelectedTabId = tabId;
+                alert(isDraft
+                    ? 'Detailed Classification Draft saved successfully.'
+                    : 'Detailed Classification saved successfully.');
 
-            $scope.GetAuditAccountHeaderMaster(tabId);
-
-        };
-
-
-        // ------------------------------------------------
-        // CALCULATE ROW
-        // ------------------------------------------------
-
-        $scope.CalculateRow = function (row) {
-
-            if (!row.AssetDetail) {
-                row.AssetDetail =
-                    $scope.GetEmptyAssetDetail(row.HeaderId);
-            }
-
-            row.AssetDetail.Principal =
-                parseFloat(row.AssetDetail.Principal) || 0;
-
-            row.AssetDetail.Interest =
-                parseFloat(row.AssetDetail.Interest) || 0;
-
-            $scope.CalculateSummary();
-
-        };
-
-
-        // ------------------------------------------------
-        // GET ALL EDITABLE LEAF HEADERS
-        // ------------------------------------------------
-
-        $scope.GetAllAssetRows = function () {
-
-            var result = [];
-
-            var parents =
-                $scope.GetParentHeadersByTab($scope.SelectedTabId);
-
-            angular.forEach(parents, function (parent) {
-
-                var rows =
-                    $scope.GetLeafHeadersByParent(parent.HeaderId);
-
-                angular.forEach(rows, function (row) {
-
-                    if (!row.AssetDetail) {
-                        row.AssetDetail =
-                            $scope.GetEmptyAssetDetail(row.HeaderId);
-                    }
-
-                    result.push(row);
-
-                });
-
-            });
-
-            return result;
-
-        };
-
-
-        // ------------------------------------------------
-        // GRAND TOTAL
-        // ------------------------------------------------
-
-        $scope.GetGrandTotal = function (fieldName) {
-
-            var total = 0;
-
-            var rows = $scope.GetAllAssetRows();
-
-            angular.forEach(rows, function (row) {
-
-                if (row.AssetDetail) {
-
-                    total +=
-                        parseFloat(row.AssetDetail[fieldName]) || 0;
-
+                if (!isDraft) {
+                    $scope.NavigateToNext();
                 }
 
-            });
+            } else {
+                alert(data && data.Message
+                    ? data.Message
+                    : 'Unable to save Detailed Classification.');
+            }
 
-            return total;
+        }, function (error) {
 
-        };
+            console.error(error);
+            alert('Error while saving Detailed Classification.');
 
-
-        // ------------------------------------------------
-        // CLASSIFICATION SUMMARY
-        // ------------------------------------------------
-
-        $scope.CalculateSummary = function () {
-
-            var categories = [
-
-                {
-                    Category: 'Standard Assets',
-                    Field: 'StandardAmount',
-                    Rate: 0.25
-                },
-                {
-                    Category: 'Sub-Standard Assets (<= 12 Months)',
-                    Field: 'SubStandardAmount',
-                    Rate: 10
-                },
-                {
-                    Category: 'Doubtful-I (1 to 3 Years NPA)',
-                    Field: 'DoubtfulIAmount',
-                    Rate: 20
-                },
-                {
-                    Category: 'Doubtful-II (3 to 5 Years NPA)',
-                    Field: 'DoubtfulIIAmount',
-                    Rate: 30
-                },
-                {
-                    Category: 'Doubtful-III (Above 5 Years NPA)',
-                    Field: 'DoubtfulIIIAmount',
-                    Rate: 100
-                },
-                {
-                    Category: 'Loss Assets',
-                    Field: 'LossAssetAmount',
-                    Rate: 100
-                }
-
-            ];
-
-            var rows = $scope.GetAllAssetRows();
-
-            $scope.SummaryList = [];
-
-            angular.forEach(categories, function (category) {
-
-                var outstanding = 0;
-                var accountCount = 0;
-
-                angular.forEach(rows, function (row) {
-
-                    var amount = 0;
-
-                    if (row.AssetDetail) {
-
-                        amount =
-                            parseFloat(
-                                row.AssetDetail[category.Field]
-                            ) || 0;
-
-                    }
-
-                    outstanding += amount;
-
-                    if (amount > 0) {
-                        accountCount++;
-                    }
-
-                });
-
-                var provisionRequired =
-                    outstanding * category.Rate / 100;
-
-                // Old provision is currently not stored in the detail table.
-                var oldProvision = 0;
-
-                $scope.SummaryList.push({
-
-                    Category: category.Category,
-                    AccountCount: accountCount,
-                    Outstanding: outstanding,
-                    Rate: category.Rate,
-                    ProvisionRequired: provisionRequired,
-                    OldProvision: oldProvision,
-                    RequiredProvision:
-                        Math.max(0, provisionRequired - oldProvision)
-
-                });
-
-            });
-
-        };
+        }).finally(function () {
+            $('.se-pre-con').hide();
+        });
+    };
 
 
-        // ------------------------------------------------
-        // SUMMARY TOTAL
-        // ------------------------------------------------
 
-        $scope.GetSummaryTotal = function (fieldName) {
+    // =========================================================
+    // PREPARE SAVE DATA
+    // =========================================================
 
-            var total = 0;
+    $scope.GetSaveData = function () {
 
-            angular.forEach($scope.SummaryList, function (item) {
+        var details = [];
 
-                total += parseFloat(item[fieldName]) || 0;
+        angular.forEach($scope.HeaderList, function (header) {
 
-            });
+            // Only save leaf headers.
+            if (header.ParentHeaderId !== null &&
+                header.ParentHeaderId !== undefined &&
+                Number(header.ParentHeaderId) !== 0) {
 
-            return total;
-
-        };
-
-
-        // ------------------------------------------------
-        // PREPARE SAVE DETAILS
-        // ------------------------------------------------
-
-        $scope.GetAssetClassificationSaveDetails = function () {
-
-            var details = [];
-
-            var rows = $scope.GetAllAssetRows();
-
-            angular.forEach(rows, function (row) {
-
-                var item = row.AssetDetail ||
-                    $scope.GetEmptyAssetDetail(row.HeaderId);
+                var detail = header.AssetDetail || {};
 
                 details.push({
 
-                    HeaderId: row.HeaderId,
+                    HeaderId: header.HeaderId,
 
                     NatureOfFacility:
-                        item.NatureOfFacility || '',
+                        detail.NatureOfFacility || '',
 
-                    DateOfAdvance: item.DateOfAdvance
-                        ? item.DateOfAdvance.toISOString().substring(0, 10)
+                    DateOfAdvance: detail.DateOfAdvance
+                        ? detail.DateOfAdvance
                         : null,
 
-                    Principal:
-                        parseFloat(item.Principal) || 0,
+                    Principal: $scope.ToNumber(
+                        detail.Principal
+                    ),
 
-                    Interest:
-                        parseFloat(item.Interest) || 0,
+                    Interest: $scope.ToNumber(
+                        detail.Interest
+                    ),
 
-                    TotalOverdue:
-                        parseFloat(item.TotalOverdue) || 0,
+                    TotalOverdue: $scope.ToNumber(
+                        detail.TotalOverdue
+                    ),
 
-                    PeriodOfOutstanding:
-                        item.PeriodOfOutstanding
-                            ? parseInt(item.PeriodOfOutstanding, 10)
-                            : null,
+                    PeriodOfOutstanding: $scope.ToNumber(
+                        detail.PeriodOfOutstanding
+                    ),
 
-                    StandardAmount:
-                        parseFloat(item.StandardAmount) || 0,
+                    StandardAmount: $scope.ToNumber(
+                        detail.StandardAmount
+                    ),
 
-                    SubStandardAmount:
-                        parseFloat(item.SubStandardAmount) || 0,
+                    SubStandardAmount: $scope.ToNumber(
+                        detail.SubStandardAmount
+                    ),
 
-                    DoubtfulIAmount:
-                        parseFloat(item.DoubtfulIAmount) || 0,
+                    DoubtfulIAmount: $scope.ToNumber(
+                        detail.DoubtfulIAmount
+                    ),
 
-                    DoubtfulIIAmount:
-                        parseFloat(item.DoubtfulIIAmount) || 0,
+                    DoubtfulIIAmount: $scope.ToNumber(
+                        detail.DoubtfulIIAmount
+                    ),
 
-                    DoubtfulIIIAmount:
-                        parseFloat(item.DoubtfulIIIAmount) || 0,
+                    DoubtfulIIIAmount: $scope.ToNumber(
+                        detail.DoubtfulIIIAmount
+                    ),
 
-                    LossAssetAmount:
-                        parseFloat(item.LossAssetAmount) || 0
-
-                });
-
-            });
-
-            return details;
-
-        };
-
-
-        // ------------------------------------------------
-        // COMMON SAVE FUNCTION
-        // ------------------------------------------------
-
-        $scope.SaveAssetClassification = function (moveNext) {
-
-            if (!$scope.KVSSSocietyID ||
-                $scope.KVSSSocietyID == 0) {
-
-                alert("Please select society.");
-                return;
-
-            }
-
-            if (!$scope.FinancialYear) {
-
-                alert("Please select financial year.");
-                return;
-
-            }
-
-            var details =
-                $scope.GetAssetClassificationSaveDetails();
-
-            if (!details || details.length == 0) {
-
-                alert("No asset classification headings found.");
-                return;
-
-            }
-
-            var request = {
-
-                KVSSId: $scope.KVSSSocietyID,
-                TabId: $scope.SelectedTabId,
-                FinancialYear: $scope.FinancialYear,
-                Details: details
-
-            };
-
-            $(".se-pre-con").fadeIn("slow");
-
-            $http.post(
-                SiteUrl + "/Auditor/SaveAuditAssetClassificationDetails",
-                request
-            )
-                .success(function (response) {
-
-                    $(".se-pre-con").fadeOut("slow");
-
-                    if (response.Status == 1) {
-
-                        alert(response.Message);
-
-                        $scope.GetAssetClassificationDetails();
-
-                        if (moveNext) {
-                            $scope.NextStep();
-                        }
-
-                    }
-                    else {
-
-                        alert(response.Message ||
-                            "Unable to save asset classification.");
-
-                    }
-
-                })
-                .error(function () {
-
-                    $(".se-pre-con").fadeOut("slow");
-
-                    alert("Error while saving asset classification.");
+                    LossAssetAmount: $scope.ToNumber(
+                        detail.LossAssetAmount
+                    )
 
                 });
 
-        };
+            }
 
+        });
 
-        // ------------------------------------------------
-        // SAVE & NEXT
-        // ------------------------------------------------
+        return {
 
-        $scope.SaveAndNext = function () {
+            KVSSId: $scope.KVSSSocietyID,
 
-            $scope.SaveAssetClassification(true);
+            FinancialYear: $scope.FinancialYear,
 
-        };
+            TabId: $scope.SelectedTabId,
 
-
-        // ------------------------------------------------
-        // SAVE AS DRAFT
-        // ------------------------------------------------
-
-        $scope.SaveAsDraft = function () {
-
-            $scope.SaveAssetClassification(false);
+            Details: details
 
         };
 
+    };
 
-        // ------------------------------------------------
-        // NEXT PAGE
-        // ------------------------------------------------
 
-        $scope.NextStep = function () {
+    // =========================================================
+    // PREPARE SUMMARY SAVE DATA
+    // =========================================================
 
-            // Replace this URL with the actual next audit form route.
-            // Do not navigate until the save operation succeeds.
+    $scope.GetSummarySaveData = function () {
 
-            // window.location.href =
-            //     SiteUrl + "/Auditor/YourNextAuditForm";
+        return {
+            KVSSId: Number($scope.KVSSSocietyID),
+            FinancialYear: $scope.FinancialYear,
+            TabId: Number($scope.SelectedTabId),
+            IsDraft: true,
 
+            Details: ($scope.SummaryList || []).map(function (item, index) {
+
+                return {
+                    SortOrder: Number(item.SortOrder || index + 1),
+                    Category: item.Category || '',
+                    AccountCount: parseInt(item.AccountCount, 10) || 0,
+                    Outstanding: Number(item.Outstanding || 0),
+                    Rate: Number(item.Rate || 0),
+                    ProvisionRequired: Number(item.ProvisionRequired || 0),
+                    OldProvision: Number(item.OldProvision || 0),
+                    RequiredProvision: Number(item.RequiredProvision || 0)
+                };
+
+            }),
+
+            TotalOverdue: Number($scope.TotalOverdue || 0),
+            ODRate: Number($scope.ODRate || 0),
+            ODProvisionRequired: Number($scope.ODProvisionRequired || 0)
         };
+    };
 
 
-        // ------------------------------------------------
-        // BACK
-        // ------------------------------------------------
+    // =========================================================
+    // SAVE CLASSIFICATION SUMMARY
+    // =========================================================
 
-        $scope.BackTo = function () {
+    $scope.SaveClassificationSummary = function (isDraft) {
 
-            // Replace this URL with the actual previous audit form route.
+        if (!$scope.SummaryList || $scope.SummaryList.length === 0) {
+            alert('No Classification Summary data found.');
+            return;
+        }
 
-            window.history.back();
+        var saveData = $scope.GetSummarySaveData();
 
-        };
+        $('.se-pre-con').show();
+
+        $http.post(
+            SiteUrl + 'Auditor/SaveAuditAssetClassificationSummary',
+            saveData
+        ).then(function (response) {
+
+            var data = response.data;
+
+            if (data && Number(data.Status) === 1) {
+
+                alert(isDraft
+                    ? 'Classification Summary Draft saved successfully.'
+                    : 'Classification Summary saved successfully.');
+
+                if (!isDraft) {
+                    $scope.NavigateToNext();
+                }
+
+            } else {
+
+                alert(data && data.Message
+                    ? data.Message
+                    : 'Unable to save Classification Summary.');
+
+            }
+
+        }, function (error) {
+
+            console.error('Summary Save Error:', error);
+            alert('Error while saving Classification Summary.');
+
+        }).finally(function () {
+            $('.se-pre-con').hide();
+        });
+    };
 
 
-        // ------------------------------------------------
-        // INITIALIZE
-        // ------------------------------------------------
 
-        $scope.OnPageLoad();
+    // =========================================================
+    // SAVE AS DRAFT
+    // =========================================================
 
-    }
-);
+    $scope.SaveAsDraft = function () {
+
+        $scope.SaveData(true);
+
+    };
+
+
+    // =========================================================
+    // SAVE & NEXT
+    // =========================================================
+
+    $scope.SaveAndNext = function () {
+
+        $scope.SaveData(false);
+
+    };
+
+
+    // =========================================================
+    // NAVIGATION
+    // =========================================================
+
+
+    $scope.NavigateToNext = function () {
+
+        if ($scope.SelectedViewTab == 1) {
+
+            // Activate Tab 2
+            $scope.SelectedViewTab = 2;
+
+            // Keep selected classification tab
+            $scope.CalculateSummary();
+
+        }
+        else if ($scope.SelectedViewTab == 2) {
+            window.location.href =
+                SiteUrl + 'Auditor/Auditorotherprovision';   
+          //  alert('This is the last tab.');
+
+        }
+
+    };
+    
+
+    $scope.BackTo = function () {
+
+        // If Tab 2 is active, go back to Tab 1
+        if ($scope.SelectedViewTab == 2) {
+
+            $scope.SelectedViewTab = 1;
+
+        }
+        // If Tab 1 is active, show message
+        else if ($scope.SelectedViewTab == 1) {
+
+            alert('This is the first tab.');
+
+        }
+
+    };
+
+
+}]);

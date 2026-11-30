@@ -1667,118 +1667,595 @@ namespace Cooperative.Controllers
                 Session["AuditKVSSName"] = auditKVSSName;
             }
 
-            // Financial Year Session
-            if (Session["FinancialYear"] == null && !string.IsNullOrEmpty(financialYear))
+        public JsonResult GetAuditAssetClassificationDetails(
+            int? kvssId,
+            string financialYear,
+            int? tabId)
+        {
+            try
             {
-                Session["FinancialYear"] = financialYear;
+                tabId = 1;
+                // KVSS Session
+                if (Session["KVSSId"] == null && kvssId > 0)
+                {
+                    Session["KVSSId"] = kvssId;
+                }
+                else if (Session["KVSSId"] != null)
+                {
+                    kvssId = Convert.ToInt32(Session["KVSSId"]);
+                }
+
+                // Financial Year Session
+                if (Session["FinancialYear"] == null &&
+                    !string.IsNullOrEmpty(financialYear))
+                {
+                    Session["FinancialYear"] = financialYear;
+                }
+                else if (Session["FinancialYear"] != null)
+                {
+                    financialYear = Convert.ToString(Session["FinancialYear"]);
+                }
+
+
+                string auditKVSSName = "";
+                // If Session is null, assign the selected KVSS ID
+                if (Session["KVSSId"] == null && kvssId > 0)
+                {
+                    Session["KVSSId"] = kvssId;
+                }
+                else
+                {
+                    // Otherwise, use the existing Session value
+                    kvssId = Convert.ToInt32(Session["KVSSId"]);
+                    SocietyModel objMenuActionModel = new SocietyModel(new FileLogger());
+                    DataTable DT = null;
+                    DT = objMenuActionModel.ServiceGetSocietyNameById(kvssId);
+                    if (DT != null && DT.Rows.Count > 0)
+                    {
+                        auditKVSSName = Convert.ToString(DT.Rows[0]["SocietyName"]);
+                    }
+                    Session["AuditKVSSName"] = auditKVSSName;
+                }
+
+
+                // Pass values to View
+                ViewBag.KVSSId = Convert.ToInt32(Session["KVSSId"]);
+                ViewBag.FinancialYear = Session["FinancialYear"];
+
+                // Validate
+                if (!kvssId.HasValue || kvssId.Value <= 0 ||
+                    string.IsNullOrEmpty(financialYear))
+                {
+                    return Json(new
+                    {
+                        TabList = new List<Dictionary<string, object>>(),
+                        HeaderList = new List<Dictionary<string, object>>()
+                    }, JsonRequestBehavior.AllowGet);
+                }
+
+                // Get Data
+                DataSet ds = new AuditorModel()
+                    .GetAuditAccountHeaderMasterAssestClassificationData(
+                        tabId,
+                        kvssId.Value,
+                        financialYear
+                    );
+
+                // Two Result Sets
+                var result = new
+                {
+                    TabList = ds != null && ds.Tables.Count > 0
+                        ? csCommon.ConvertDataTableToDynamic(ds.Tables[0])
+                        : new List<Dictionary<string, object>>(),
+
+                    HeaderList = ds != null && ds.Tables.Count > 1
+                        ? csCommon.ConvertDataTableToDynamic(ds.Tables[1])
+                        : new List<Dictionary<string, object>>()
+                };
+
+                return Json(result, JsonRequestBehavior.AllowGet);
             }
-            else if (Session["FinancialYear"] != null)
+            catch (Exception ex)
             {
-                financialYear = Convert.ToString(Session["FinancialYear"]);
+                return Json(new
+                {
+                    TabList = new List<Dictionary<string, object>>(),
+                    HeaderList = new List<Dictionary<string, object>>(),
+                    Message = ex.Message
+                }, JsonRequestBehavior.AllowGet);
             }
-
-
-            // Pass KVSS ID to View
-            ViewBag.KVSSId = Convert.ToInt32(Session["KVSSId"]);
-
-            ViewBag.FinancialYear = Session["FinancialYear"];
-
-            ViewBag.AuditKVSSName = Session["AuditKVSSName"];
-
-            AuditorModel auditorModel = new AuditorModel();
-            return COMMON_FUNCTION.DataTableToJSONWithJSONNet(auditorModel.GetAppropriationDetails(KVSSId, financialYear));
         }
+
+
 
         [HttpPost]
-        public int SaveAuditorAppropriation(AuditorAppropriationRequest request)
+        public JsonResult SaveAuditAssetClassificationDetails(
+            AuditAssetClassificationSaveRequest request)
         {
-            if (Session["FinancialYear"] != null)
+            try
             {
-                request.FinancialYear = Convert.ToString(Session["FinancialYear"]);
-            }
-            if (Session["KVSSId"] != null && Convert.ToInt32(Session["KVSSId"]) > 0)
-            {
-                request.KVSSId = Convert.ToInt32(Session["KVSSId"]);
-            }
+                if (request == null)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "Invalid request."
+                    });
+                }
 
-            int result = new AuditorModel().SaveAuditorAppropriation(request);
-            return result;
+                if (request.KVSSId <= 0)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "Please select KVSS society."
+                    });
+                }
+
+                if (string.IsNullOrWhiteSpace(request.FinancialYear))
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "Financial Year is required."
+                    });
+                }
+
+                if (request.Details == null || request.Details.Count == 0)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "No asset classification details found."
+                    });
+                }
+
+                UserEntity _LoggedInUser =
+                    (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
+
+                if (_LoggedInUser == null)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "Session expired. Please login again."
+                    });
+                }
+
+                long userId = _LoggedInUser.UserId;
+
+                // Validate detail records
+                foreach (var item in request.Details)
+                {
+                    if (item.HeaderId <= 0)
+                    {
+                        return Json(new
+                        {
+                            Status = 0,
+                            Message = "Invalid asset header found."
+                        });
+                    }
+
+                    if (item.Principal < 0 ||
+                        item.Interest < 0 ||
+                        item.TotalOverdue < 0 ||
+                        item.StandardAmount < 0 ||
+                        item.SubStandardAmount < 0 ||
+                        item.DoubtfulIAmount < 0 ||
+                        item.DoubtfulIIAmount < 0 ||
+                        item.DoubtfulIIIAmount < 0 ||
+                        item.LossAssetAmount < 0)
+                    {
+                        return Json(new
+                        {
+                            Status = 0,
+                            Message = "Negative amounts are not allowed."
+                        });
+                    }
+                }
+
+                DataTable dt = new AuditorModel()
+                    .SaveAuditAssetClassificationDetails(request, userId);
+
+                if (dt != null && dt.Rows.Count > 0)
+                {
+                    return Json(new
+                    {
+                        Status = Convert.ToInt32(dt.Rows[0]["Status"]),
+                        Message = Convert.ToString(dt.Rows[0]["Message"])
+                    });
+                }
+
+                return Json(new
+                {
+                    Status = 0,
+                    Message = "Unable to save asset classification details."
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    Status = 0,
+                    Message = ex.Message
+                });
+            }
         }
 
-        //    public JsonResult GetAuditAccountHeaderMasterAssestClassification(
-        //int? tabId,
-        //int? kvssId,
-        //string financialYear)
-        //    {
-        //        try
-        //        {
-        //            // Society session
-        //            if (Session["KVSSId"] == null && kvssId.HasValue && kvssId > 0)
-        //            {
-        //                Session["KVSSId"] = kvssId.Value;
-        //            }
+        public JsonResult GetAuditAssetClassificationSummary(
+    int? kvssId,
+    string financialYear,
+    int? tabId)
+        {
+            try
+            {
+                if (Session["KVSSId"] == null && kvssId.HasValue && kvssId.Value > 0)
+                {
+                    Session["KVSSId"] = kvssId.Value;
+                }
 
-        //            if (Session["KVSSId"] != null)
-        //            {
-        //                kvssId = Convert.ToInt32(Session["KVSSId"]);
-        //            }
+                if (!kvssId.HasValue || kvssId.Value <= 0)
+                {
+                    kvssId = Session["KVSSId"] != null
+                        ? Convert.ToInt32(Session["KVSSId"])
+                        : (int?)null;
+                }
 
-        //            // Financial year session
-        //            if (Session["FinancialYear"] == null &&
-        //                !string.IsNullOrEmpty(financialYear))
-        //            {
-        //                Session["FinancialYear"] = financialYear;
-        //            }
+                if (!kvssId.HasValue || kvssId.Value <= 0)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "Please select KVSS society."
+                    }, JsonRequestBehavior.AllowGet);
+                }
 
-        //            if (Session["FinancialYear"] != null)
-        //            {
-        //                financialYear = Convert.ToString(Session["FinancialYear"]);
-        //            }
+                if (string.IsNullOrWhiteSpace(financialYear))
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "Financial Year is required."
+                    }, JsonRequestBehavior.AllowGet);
+                }
 
-        //            if (!kvssId.HasValue || kvssId.Value <= 0 ||
-        //                string.IsNullOrEmpty(financialYear))
-        //            {
-        //                return Json(new
-        //                {
-        //                    TabList = new List<Dictionary<string, object>>(),
-        //                    HeaderList = new List<Dictionary<string, object>>(),
-        //                    Message = "Society or financial year not found."
-        //                }, JsonRequestBehavior.AllowGet);
-        //            }
+                DataSet ds = new AuditorModel()
+    .GetAuditOtherProvision(
+        kvssId.Value,
+        financialYear);
 
-        //            ViewBag.KVSSId = kvssId.Value;
-        //            ViewBag.FinancialYear = financialYear;
+                var summaryList = new List<object>();
 
-        //            DataSet ds = new AuditorModel()
-        //                .GetAuditAssetClassificationDetailsData(
-        //                    tabId,
-        //                    kvssId,
-        //                    financialYear
-        //                );
+                decimal totalOverdue = 0;
+                decimal odProvisionRequired = 0;
+                decimal odRate = 100;
 
-        //            var result = new
-        //            {
-        //                TabList = ds != null && ds.Tables.Count > 0
-        //                    ? csCommon.ConvertDataTableToDynamic(ds.Tables[0])
-        //                    : new List<Dictionary<string, object>>(),
+                // Result Set 1: Asset Classification Summary
+                if (ds != null && ds.Tables.Count > 0)
+                {
+                    DataTable dtSummary = ds.Tables[0];
 
-        //                HeaderList = ds != null && ds.Tables.Count > 1
-        //                    ? csCommon.ConvertDataTableToDynamic(ds.Tables[1])
-        //                    : new List<Dictionary<string, object>>()
-        //            };
+                    foreach (DataRow row in dtSummary.Rows)
+                    {
+                        summaryList.Add(new
+                        {
+                            SortOrder = Convert.ToInt32(row["SortOrder"]),
+                            Category = Convert.ToString(row["Category"]),
+                            AccountCount = Convert.ToInt32(row["AccountCount"]),
+                            Outstanding = Convert.ToDecimal(row["Outstanding"]),
+                            Rate = Convert.ToDecimal(row["Rate"]),
+                            ProvisionRequired = Convert.ToDecimal(row["ProvisionRequired"]),
 
-        //            return Json(result, JsonRequestBehavior.AllowGet);
-        //        }
-        //        catch (Exception ex)
-        //        {
-        //            return Json(new
-        //            {
-        //                TabList = new List<Dictionary<string, object>>(),
-        //                HeaderList = new List<Dictionary<string, object>>(),
-        //                Message = ex.Message
-        //            }, JsonRequestBehavior.AllowGet);
-        //        }
-        //    }
+                            // Not available from current procedure
+                            OldProvision = 0m,
+                            RequiredProvision = Convert.ToDecimal(row["ProvisionRequired"])
+                        });
+                    }
+                }
+
+                // Result Set 2: OD Interest Provision
+                if (ds != null && ds.Tables.Count > 1 &&
+                    ds.Tables[1].Rows.Count > 0)
+                {
+                    DataRow odRow = ds.Tables[1].Rows[0];
+
+                    totalOverdue = Convert.ToDecimal(odRow["TotalOverdue"]);
+                    odRate = Convert.ToDecimal(odRow["Rate"]);
+                    odProvisionRequired = Convert.ToDecimal(odRow["ProvisionRequired"]);
+                }
+
+                return Json(new
+                {
+                    Status = 1,
+                    Message = "Summary fetched successfully.",
+
+                    SummaryList = summaryList,
+
+                    TotalOverdue = totalOverdue,
+                    ODRate = odRate,
+                    ODProvisionRequired = odProvisionRequired
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                 
+
+                return Json(new
+                {
+                    Status = 0,
+                    Message = "Unable to fetch asset classification summary."
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+        [HttpPost]
+        public JsonResult SaveAuditAssetClassificationSummary(
+    AuditAssetClassificationSummarySaveRequest request)
+        {
+            try
+            {
+                if (request == null)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "Invalid request."
+                    });
+                }
+
+                if (request.Details == null || request.Details.Count == 0)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "No Classification Summary data found."
+                    });
+                }
+
+                if (request.KVSSId <= 0 || string.IsNullOrEmpty(request.FinancialYear))
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "KVSS and Financial Year are required."
+                    });
+                }
+
+                // Get logged-in user ID
+                long userId = Convert.ToInt64(Session["UserId"]);
+
+                AuditorModel objModel = new AuditorModel();
+
+                DataTable dt = objModel.SaveAuditAssetClassificationSummary(
+                    request,
+                    userId
+                );
+
+                if (dt != null && dt.Rows.Count > 0)
+                {
+                    return Json(new
+                    {
+                        Status = 1,
+                        Message = request.IsDraft
+                            ? "Classification Summary Draft saved successfully."
+                            : "Classification Summary saved successfully."
+                    });
+                }
+
+                return Json(new
+                {
+                    Status = 0,
+                    Message = "Unable to save Classification Summary."
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    Status = 0,
+                    Message = "Error while saving Classification Summary."
+                });
+            }
+        }
+
+        // Other provision
+
+        public JsonResult GetAuditOtherProvision(
+            int? kvssId,
+            string financialYear)
+        {
+            try
+            {
+                // =====================================
+                // 1. Get KVSSId from Session
+                // =====================================
+                if (Session["KVSSId"] == null &&
+                    kvssId.HasValue && kvssId.Value > 0)
+                {
+                    Session["KVSSId"] = kvssId.Value;
+                }
+
+                if (!kvssId.HasValue || kvssId.Value <= 0)
+                {
+                    kvssId = Session["KVSSId"] != null
+                        ? Convert.ToInt32(Session["KVSSId"])
+                        : (int?)null;
+                }
+
+                if (!kvssId.HasValue || kvssId.Value <= 0)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "Please select KVSS society."
+                    }, JsonRequestBehavior.AllowGet);
+                }
+
+                // =====================================
+                // 2. Validate Financial Year
+                // =====================================
+                if (string.IsNullOrWhiteSpace(financialYear))
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "Financial Year is required."
+                    }, JsonRequestBehavior.AllowGet);
+                }
+
+                // =====================================
+                // 3. Get Other Provision Records
+                // =====================================
+                DataSet ds = new AuditorModel()
+                    .GetAuditOtherProvision(
+                        kvssId.Value,
+                        financialYear);
+
+                var provisionList = new List<object>();
+
+                // =====================================
+                // 4. Result Set: Other Provision Details
+                // =====================================
+                if (ds != null &&
+                    ds.Tables.Count > 0)
+                {
+                    DataTable dt = ds.Tables[0];
+
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        provisionList.Add(new
+                        {
+                            HeaderId = Convert.ToInt32(row["HeaderId"]),
+
+                            ParentHeaderId = row["ParentHeaderId"] == DBNull.Value
+                                ? 0
+                                : Convert.ToInt32(row["ParentHeaderId"]),
+
+                            HeaderCode = Convert.ToString(row["HeaderCode"]),
+
+                            HeaderNameHindi = Convert.ToString(row["HeaderNameHindi"]),
+
+                            HeaderNameEnglish = Convert.ToString(row["HeaderNameEnglish"]),
+
+                            OtherProvisionId = Convert.ToInt64(row["Id"]),
+
+                            Provision = Convert.ToDecimal(row["Provision"]),
+
+                            ProvisionForAuditFees =
+                                Convert.ToDecimal(row["ProvisionForAuditFees"]),
+
+                            ProvisionForTaxes =
+                                Convert.ToDecimal(row["ProvisionForTaxes"]),
+
+                            ProvisionForGratuity =
+                                Convert.ToDecimal(row["ProvisionForGratuity"]),
+
+                            PLLeaveEncashmentProvision =
+                                Convert.ToDecimal(row["PLLeaveEncashmentProvision"]),
+
+                            OtherProvisions =
+                                Convert.ToDecimal(row["OtherProvisions"]),
+
+                            IsDraft = Convert.ToBoolean(row["IsDraft"]),
+
+                            HierarchyLevel = Convert.ToInt32(row["HierarchyLevel"])
+                        });
+                    }
+                }
+
+                return Json(new
+                {
+                    Status = 1,
+                    Message = "Other Provision records fetched successfully.",
+                    Data = provisionList
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                // Log ex here if your project has a logging mechanism
+
+                return Json(new
+                {
+                    Status = 0,
+                    Message = "Unable to fetch Other Provision records."
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+    //            if (Session["FinancialYear"] != null)
+    //            {
+    //                financialYear = Convert.ToString(Session["FinancialYear"]);
+    //            }
+
+        [HttpPost]
+        public JsonResult SaveAuditOtherProvision(AuditorOtherProvisionSaveRequest request)
+        {
+            try
+            {
+                if (request == null ||
+                    request.KVSSId <= 0 ||
+                    request.HeaderId <= 0 ||
+                    string.IsNullOrWhiteSpace(request.FinancialYear))
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "Required information is missing."
+                    });
+                }
+
+                long userId = Convert.ToInt64(Session["UserId"]);
+                AuditorModel objModel = new AuditorModel();
+                DataTable dt = objModel.SaveAuditOtherProvision(
+                    request,
+                    userId);
+
+                if (dt != null && dt.Rows.Count > 0)
+                {
+                    return Json(new
+                    {
+                        Status = Convert.ToInt32(dt.Rows[0]["Status"]),
+                        Message = Convert.ToString(dt.Rows[0]["Message"]),
+                        OtherProvisionId = Convert.ToInt32(
+                            dt.Rows[0]["OtherProvisionId"])
+                    });
+                }
+
+                return Json(new
+                {
+                    Status = 0,
+                    Message = "Unable to save Other Provision."
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    Status = 0,
+                    Message = "Error while saving Other Provision."
+                });
+            }
+        }
+
+    //                HeaderList = ds != null && ds.Tables.Count > 1
+    //                    ? csCommon.ConvertDataTableToDynamic(ds.Tables[1])
+    //                    : new List<Dictionary<string, object>>()
+    //            };
+
+    //            return Json(result, JsonRequestBehavior.AllowGet);
+    //        }
+    //        catch (Exception ex)
+    //        {
+    //            return Json(new
+    //            {
+    //                TabList = new List<Dictionary<string, object>>(),
+    //                HeaderList = new List<Dictionary<string, object>>(),
+    //                Message = ex.Message
+    //            }, JsonRequestBehavior.AllowGet);
+    //        }
+    //    }
 
         public JsonResult GetAuditorBSHeaderMaster(int? tabId, int? kvssId, string financialYear)
         {
