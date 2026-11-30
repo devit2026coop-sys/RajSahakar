@@ -257,6 +257,172 @@ namespace Cooperative.Models
             return Result;
         }
 
+        public class KVSSDepreciationSaveRequest
+        {
+            public int SocietyId { get; set; }
+            public string FinancialYear { get; set; }
+            public string SaveMode { get; set; }
+            public List<KVSSDepreciationSaveRow> Rows { get; set; }
+        }
+
+        public class KVSSDepreciationSaveRow
+        {
+            public int AssetId { get; set; }
+            public decimal OpeningWDV { get; set; }
+            public decimal AdditionsFull { get; set; }
+            public decimal AdditionsHalf { get; set; }
+            public decimal Sales { get; set; }
+        }
+
+        public DataTable SaveDepreciationSchedule(
+    int SocietyId,
+    string FinancialYear,
+    List<KVSSDepreciationSaveRow> Rows)
+        {
+            UserEntity _LoggedInUser = (UserEntity)
+                System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
+
+            if (_LoggedInUser == null)
+            {
+                return new DataTable();
+            }
+
+            if (Rows == null || Rows.Count == 0)
+            {
+                return new DataTable();
+            }
+
+            try
+            {
+                // Prepare DataTable for Table Valued Parameter
+
+                DataTable dtRows = new DataTable();
+
+                dtRows.Columns.Add("AssetId", typeof(int));
+                dtRows.Columns.Add("OpeningWDV", typeof(decimal));
+                dtRows.Columns.Add("AdditionsFull", typeof(decimal));
+                dtRows.Columns.Add("AdditionsHalf", typeof(decimal));
+                dtRows.Columns.Add("Sales", typeof(decimal));
+
+                foreach (var item in Rows)
+                {
+                    dtRows.Rows.Add(
+                        item.AssetId,
+                        item.OpeningWDV,
+                        item.AdditionsFull,
+                        item.AdditionsHalf,
+                        item.Sales
+                    );
+                }
+
+                objDBAccess.OpenConnection();
+
+                SqlCommand cmd = objDBAccess.CreateCommand(
+                    "USP_SaveKVSSDepreciationSchedule",
+                    DBFactoryCommandType.PROCEDURE_COMMAND
+                );
+
+                objDBAccess.AddParameterToCommand(
+                    "@SocietyId",
+                    DBFactoryParameterType.Int,
+                    SocietyId
+                );
+
+                objDBAccess.AddParameterToCommand(
+                    "@FinancialYear",
+                    DBFactoryParameterType.NVarchar,
+                    FinancialYear
+                );
+
+                objDBAccess.AddParameterToCommand(
+                    "@CreatedBy",
+                    DBFactoryParameterType.Int,
+                    _LoggedInUser.UserId
+                );
+
+                // Pass Table Valued Parameter
+
+                SqlParameter rowsParameter = cmd.Parameters.Add(
+                    "@Rows",
+                    SqlDbType.Structured
+                );
+
+                rowsParameter.TypeName =
+                    "dbo.KVSSDepreciationScheduleRows";
+
+                rowsParameter.Value = dtRows;
+
+                return objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity()
+                {
+                    PageName = "Cooperative.Models.KVSSAuditAccountModel",
+                    FunctionName = "SaveDepreciationSchedule"
+                }, ex);
+
+                throw;
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+        }
+
+        public DataTable GetDepreciationSchedule(int SocietyId, string FinancialYear)
+        {
+            DataTable dt1 = new DataTable();
+
+            try
+            {
+                SqlCommand cmd = new SqlCommand();
+
+                objDBAccess.OpenConnection();
+
+                cmd = objDBAccess.CreateCommand(
+                    "USP_GetKVSSDepreciationSchedule",
+                    DBFactoryCommandType.PROCEDURE_COMMAND
+                );
+
+                objDBAccess.AddParameterToCommand(
+                    "@SocietyId",
+                    DBFactoryParameterType.Int,
+                    SocietyId
+                );
+
+                objDBAccess.AddParameterToCommand(
+                    "@FinancialYear",
+                    DBFactoryParameterType.NVarchar,
+                    FinancialYear
+                );
+
+                dt1 = objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(
+                    new ErrorLogEntity()
+                    {
+                        PageName =
+                            "Cooperative.Models.KVSSAuditAccountModel",
+
+                        FunctionName =
+                            "DataTable GetDepreciationSchedule"
+                    },
+                    ex
+                );
+
+                throw;
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return dt1;
+        }
+
         public DataTable GetAuditAllDetails(int officeId, int month, int DistrictId, bool isDevelopment = false, int resionId = 0, int DivisionId = 0)
         {
             DataTable dt = new DataTable();
