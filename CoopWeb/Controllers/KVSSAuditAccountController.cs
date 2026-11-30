@@ -40,8 +40,8 @@ namespace Cooperative.Controllers
             int KVSSId = 0;
             string finYear = "";
             //
-            Session["FinancialYear"] = "2025-26";
-            Session["KVSSId"] = 1;
+            Session["FinancialYear"].ToString();
+            Session["KVSSId"].ToString();
             //
             if (Session["FinancialYear"] != null)
             {
@@ -160,6 +160,231 @@ namespace Cooperative.Controllers
             return View();
         }
 
+        [HttpGet]
+        public JsonResult GetAccount(
+     int societyId,
+     string financialYear,
+     int accountId)
+        {
+            try
+            {
+                // 1. Validate request
+                if (societyId <= 0 ||
+                    accountId <= 0 ||
+                    string.IsNullOrWhiteSpace(financialYear))
+                {
+                    Response.StatusCode = 400;
+
+                    return Json(new
+                    {
+                        Success = false,
+                        Message = "Invalid request parameters."
+                    }, JsonRequestBehavior.AllowGet);
+                }
+
+                // Enforce the same authorized society scope on reads and writes.
+                var authorized = Session["KVSSAuthorizedSocietyId"];
+                int allowedSocietyId;
+                if (authorized == null ||
+                    !int.TryParse(Convert.ToString(authorized), out allowedSocietyId) ||
+                    allowedSocietyId != societyId)
+                {
+                    Response.StatusCode = 403;
+                    return Json(new { Success = false, Message = "Society access denied." },
+                        JsonRequestBehavior.AllowGet);
+                }
+
+                var result = new KVSSAuditAccountResponseModel
+                {
+                    Header = new KVSSAuditAccountHeaderModel(),
+
+                    Particulars =
+                        new List<KVSSAuditAccountParticularModel>(),
+
+                    Breakups =
+                        new List<KVSSAuditAccountBreakupModel>()
+                };
+
+                using (SqlConnection con =
+                    new SqlConnection(_connectionString))
+                using (SqlCommand cmd =
+                    new SqlCommand(
+                        "dbo.USP_GetKVSSAuditAccount", con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.Add(
+                        "@SocietyId", SqlDbType.Int
+                    ).Value = societyId;
+
+                    cmd.Parameters.Add(
+                        "@FinancialYear", SqlDbType.VarChar, 10
+                    ).Value = financialYear.Trim();
+
+                    cmd.Parameters.Add(
+                        "@KVSSAuditAccountId", SqlDbType.Int
+                    ).Value = accountId;
+
+                    con.Open();
+
+                    using (SqlDataReader dr = cmd.ExecuteReader())
+                    {
+                        // =====================================
+                        // RESULT SET 1: HEADER
+                        // =====================================
+
+                        if (dr.Read())
+                        {
+                            result.Header = new KVSSAuditAccountHeaderModel
+                            {
+                                EntryId = GetLong(dr, "EntryId"),
+
+                                SocietyId = GetInt(dr, "SocietyId"),
+
+                                FinancialYear =
+                                    GetString(dr, "FinancialYear"),
+
+                                KVSSAuditAccountId =
+                                    GetInt(dr, "KVSSAuditAccountId"),
+
+                                EntryStatus =
+                                    GetString(dr, "EntryStatus")
+                            };
+                        }
+
+                        // =====================================
+                        // RESULT SET 2: PARTICULAR MASTER
+                        // =====================================
+
+                        if (dr.NextResult())
+                        {
+                            while (dr.Read())
+                            {
+                                var item =
+                                    new KVSSAuditAccountParticularModel
+                                    {
+                                        ParticularId =
+                                            GetInt(dr, "ParticularId"),
+
+                                        KVSSAuditAccountId =
+                                            GetInt(dr, "KVSSAuditAccountId"),
+
+                                        ParentParticularId =
+                                            GetNullableInt(
+                                                dr, "ParentParticularId"),
+
+                                        ParticularNameHindi =
+                                            GetString(
+                                                dr, "ParticularNameHindi"),
+
+                                        ParticularNameEnglish =
+                                            GetString(
+                                                dr, "ParticularNameEnglish"),
+
+                                        EntrySide =
+                                            GetString(dr, "EntrySide"),
+
+                                        DisplayOrder =
+                                            GetInt(dr, "DisplayOrder"),
+
+                                        IsAmountApplicable =
+                                            GetBool(
+                                                dr, "IsAmountApplicable"),
+
+                                        IsBreakupAllowed =
+                                            GetBool(
+                                                dr, "IsBreakupAllowed"),
+
+                                        IsCalculated =
+                                            GetBool(
+                                                dr, "IsCalculated"),
+
+                                        IsActive =
+                                            GetBool(dr, "IsActive"),
+
+                                        DetailId =
+                                            GetLong(dr, "DetailId"),
+
+                                        Amount =
+                                            GetDecimal(dr, "Amount"),
+
+                                        PreviousYearAmount =
+                                            GetDecimal(
+                                                dr, "PreviousYearAmount")
+                                    };
+
+                                result.Particulars.Add(item);
+                            }
+                        }
+
+                        // =====================================
+                        // RESULT SET 3: BREAKUP DETAILS
+                        // =====================================
+
+                        if (dr.NextResult())
+                        {
+                            while (dr.Read())
+                            {
+                                var breakup =
+                                    new KVSSAuditAccountBreakupModel
+                                    {
+                                        BreakupId =
+                                            GetLong(dr, "BreakupId"),
+
+                                        DetailId =
+                                            GetLong(dr, "DetailId"),
+
+                                        ParticularId =
+                                            GetInt(dr, "ParticularId"),
+
+                                        BreakupName =
+                                            GetString(dr, "BreakupName"),
+
+                                        Amount =
+                                            GetDecimal(dr, "Amount")
+                                    };
+
+                                result.Breakups.Add(breakup);
+                            }
+                        }
+                    }
+                }
+
+                // 2. Return AngularJS-compatible response
+                return Json(
+                    result,
+                    JsonRequestBehavior.AllowGet
+                );
+            }
+            catch (SqlException ex)
+            {
+                Trace.TraceError(
+                    "KVSS GetAccount SQL Error: " + ex
+                );
+
+                Response.StatusCode = 500;
+
+                return Json(new
+                {
+                    Success = false,
+                    Message = "Database error while loading account."
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError(
+                    "KVSS GetAccount Error: " + ex
+                );
+
+                Response.StatusCode = 500;
+
+                return Json(new
+                {
+                    Success = false,
+                    Message = "Unable to load account details."
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
 
         [HttpPost]
         [ActionName("GetDepreciationSchedule")]

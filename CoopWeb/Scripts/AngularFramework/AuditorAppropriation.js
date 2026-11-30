@@ -167,7 +167,7 @@ MasterMod.controller("auditorAppropriationCtrl", function ($scope, $http) {
     };
 
     $scope.BackTo = function () {
-        window.location.href = '/Auditor/AuditorProfitAndLossAc';
+        window.location.href = '/Auditor/Auditorotherprovision';
     };
 
     $scope.NextStep = function () {

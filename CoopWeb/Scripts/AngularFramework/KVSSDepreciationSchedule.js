@@ -453,9 +453,9 @@ MasterMod.controller("KVSSDepreciationScheduleCtrl",
 
                         alert(message);
                     }
-
+                     
                     window.location.href = SiteUrl +
-                        "/KVSSAuditAccount/KVSSDepreciationSchedule";
+                        "/Auditor/AuditorDetailedAssetClassification";
 
                 }
                 else {

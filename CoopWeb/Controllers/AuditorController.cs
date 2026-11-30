@@ -1905,9 +1905,9 @@ namespace Cooperative.Controllers
                 }
 
                 DataSet ds = new AuditorModel()
-    .GetAuditOtherProvision(
-        kvssId.Value,
-        financialYear);
+.GetAuditAssetClassificationSummary(
+  kvssId.Value,
+  financialYear, 1);
 
                 var summaryList = new List<object>();
 
