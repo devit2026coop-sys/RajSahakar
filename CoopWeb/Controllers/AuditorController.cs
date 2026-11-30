@@ -1041,22 +1041,22 @@ namespace Cooperative.Controllers
 
         public ActionResult AuditorliabilityAndIncome()
         {
-            Session["FinancialYear"] = "2025-26";
-            Session["KVSSId"] = 128090;
+            Session["FinancialYear"].ToString();
+            Session["KVSSId"].ToString();
             return View();
         }
 
         public ActionResult AuditorAssestAndExpences()
         {
-            Session["FinancialYear"] = "2025-26";
-            Session["KVSSId"] = 128090;
+            Session["FinancialYear"].ToString();
+            Session["KVSSId"].ToString();
             return View();
         }
 
         public ActionResult AuditorBankReconciliotion()
         {
-            Session["FinancialYear"] = "2025-26";
-            Session["KVSSId"] = 128090;
+            Session["FinancialYear"].ToString();
+            Session["KVSSId"].ToString();
             return View();
         }
 
@@ -2651,6 +2651,44 @@ namespace Cooperative.Controllers
         [ActionName("GetAppropriationDetails")]
         public string GetAppropriationDetails(int KVSSId, string financialYear)
         {
+            string auditKVSSName = "";
+            // If Session is null, assign the selected KVSS ID
+            if (Session["KVSSId"] == null && KVSSId > 0)
+            {
+                Session["KVSSId"] = KVSSId;
+            }
+            else
+            {
+                // Otherwise, use the existing Session value
+                KVSSId = Convert.ToInt32(Session["KVSSId"]);
+                SocietyModel objMenuActionModel = new SocietyModel(new FileLogger());
+                DataTable DT = null;
+                DT = objMenuActionModel.ServiceGetSocietyNameById(KVSSId);
+                if (DT != null && DT.Rows.Count > 0)
+                {
+                    auditKVSSName = Convert.ToString(DT.Rows[0]["SocietyName"]);
+                }
+                Session["AuditKVSSName"] = auditKVSSName;
+            }
+
+            // Financial Year Session
+            if (Session["FinancialYear"] == null && !string.IsNullOrEmpty(financialYear))
+            {
+                Session["FinancialYear"] = financialYear;
+            }
+            else if (Session["FinancialYear"] != null)
+            {
+                financialYear = Convert.ToString(Session["FinancialYear"]);
+            }
+
+
+            // Pass KVSS ID to View
+            ViewBag.KVSSId = Convert.ToInt32(Session["KVSSId"]);
+
+            ViewBag.FinancialYear = Session["FinancialYear"];
+
+            ViewBag.AuditKVSSName = Session["AuditKVSSName"];
+
             AuditorModel auditorModel = new AuditorModel();
             return COMMON_FUNCTION.DataTableToJSONWithJSONNet(auditorModel.GetAppropriationDetails(KVSSId, financialYear));
         }
@@ -2675,6 +2713,32 @@ namespace Cooperative.Controllers
         {
             try
             {
+                // If Session is null, assign the selected KVSS ID
+                if (Session["KVSSId"] == null && kvssId > 0)
+                {
+                    Session["KVSSId"] = kvssId;
+                }
+                else
+                {
+                    // Otherwise, use the existing Session value
+                    kvssId = Convert.ToInt32(Session["KVSSId"]);
+                }
+
+                // Financial Year Session
+                if (Session["FinancialYear"] == null && !string.IsNullOrEmpty(financialYear))
+                {
+                    Session["FinancialYear"] = financialYear;
+                }
+                else if (Session["FinancialYear"] != null)
+                {
+                    financialYear = Convert.ToString(Session["FinancialYear"]);
+                }
+
+                // Pass KVSS ID to View
+                ViewBag.KVSSId = Convert.ToInt32(Session["KVSSId"]);
+
+                ViewBag.FinancialYear = Session["FinancialYear"];
+
                 DataSet ds = new AuditorModel().GetAuditorBSHeaderMaster(tabId, kvssId, financialYear);
 
                 var result = new

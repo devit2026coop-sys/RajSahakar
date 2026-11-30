@@ -137,7 +137,7 @@ MasterMod.controller("auditorAssestAndExpencesCtrl", function ($scope, $http) {
                 let res = JSON.parse(response.data.Result.Data.resData);
                 if (res != null && res.length > 0) {
                     if (res[0].Status == "1") {
-                        ShowOkMessage("Success", res[0].Message, function () { location.reload(); });
+                        ShowOkMessage("Success", res[0].Message, function () { $scope.NextStep(); });
                     } else {
                         ShowOkMessage("Warning", "Record not saved", function () { location.reload(); });
                     }

@@ -171,7 +171,7 @@ MasterMod.controller("auditorliabilityAndIncomeCtrl", function ($scope, $http) {
                 if (res != null && res.length > 0) {
                     if (res[0].Status == "1") {
                         ShowOkMessage("Success", res[0].Message, function () {
-                            location.reload();
+                            window.location.href = '/Auditor/AuditorAssestAndExpences';
                         });
                     } else {
                         ShowOkMessage("Warning", "Record not saved", function () {

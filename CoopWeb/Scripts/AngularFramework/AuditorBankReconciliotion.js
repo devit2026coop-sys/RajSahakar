@@ -121,7 +121,7 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
                         }
                     }
                     else {
-                        ShowOkMessage("Success", "All tabs saved successfully.", function () { location.reload(); });
+                        ShowOkMessage("Success", "All tabs saved successfully.", function () { window.location.href = SiteUrl + 'Auditor/AuditorDetailedAssetClassification'; });
                     }
                 } else {
                     ShowOkMessage("Success", res != null && res.length > 0 ? res[0].Message : "Data not saved.", function () {
