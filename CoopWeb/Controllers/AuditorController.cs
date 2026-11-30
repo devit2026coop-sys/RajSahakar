@@ -1031,12 +1031,7 @@ namespace Cooperative.Controllers
         {
             return View();
         }
-
-        //public ActionResult AuditorAuditFees()
-        //{
-        //    return View();
-        //}
-
+         
         public ActionResult AuditorliabilityAndIncome()
         {
             return View();
@@ -1555,31 +1550,7 @@ namespace Cooperative.Controllers
                 });
             }
         }
-
-
-
-        //public int SaveAuditMprCommitteeCurrentYear( AuditMprCommitteeCurrentYear entity)
-        //{
-        //    try
-        //    {
-        //        // Set the logged-in user ID
-        //        // entity.CreatedBy = _LoggedInUser.UserId;
-
-        //        // Call the database/business model method 
-        //        AuditorModel obj = new AuditorModel(); 
-
-
-        //        return obj.AuditMprCommitteeCurrentYearInsert(entity);
-        //    }
-        //    catch (Exception ex)
-        //    {
-
-        //        return 0;
-        //        // Log the exception as per your existing logging mechanism
-        //        // throw;
-        //    }
-        //}
-
+         
         [HttpGet]
         [ActionName("GetAllAuditorSalePurchaseList")]
         public string GetAllAuditorSalePurchaseList(int? KVSSId, string financialYear)
@@ -2221,12 +2192,7 @@ namespace Cooperative.Controllers
                 }, JsonRequestBehavior.AllowGet);
             }
         }
-
-    //            if (Session["FinancialYear"] != null)
-    //            {
-    //                financialYear = Convert.ToString(Session["FinancialYear"]);
-    //            }
-
+         
         [HttpPost]
         public JsonResult SaveAuditOtherProvision(AuditorOtherProvisionSaveRequest request)
         {
@@ -2277,24 +2243,7 @@ namespace Cooperative.Controllers
             }
         }
 
-    //                HeaderList = ds != null && ds.Tables.Count > 1
-    //                    ? csCommon.ConvertDataTableToDynamic(ds.Tables[1])
-    //                    : new List<Dictionary<string, object>>()
-    //            };
-
-    //            return Json(result, JsonRequestBehavior.AllowGet);
-    //        }
-    //        catch (Exception ex)
-    //        {
-    //            return Json(new
-    //            {
-    //                TabList = new List<Dictionary<string, object>>(),
-    //                HeaderList = new List<Dictionary<string, object>>(),
-    //                Message = ex.Message
-    //            }, JsonRequestBehavior.AllowGet);
-    //        }
-    //    }
-
+    
         public JsonResult GetAuditorBSHeaderMaster(int? tabId, int? kvssId, string financialYear)
         {
             try
