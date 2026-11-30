@@ -11424,8 +11424,8 @@ namespace Cooperative.Models
             {
 
                 objDBAccess.OpenConnection();
-                SqlCommand cmd = objDBAccess.CreateCommand("USP_GetKVSSSocietyBySSOID", DBFactoryCommandType.PROCEDURE_COMMAND); 
-                objDBAccess.AddParameterToCommand("@SSOID", DBFactoryParameterType.NVarchar, SSOID);  
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_GetKVSSSocietyBySSOID", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@SSOID", DBFactoryParameterType.NVarchar, SSOID);
                 dt = objDBAccess.GetTable();
             }
             catch (Exception ex)
@@ -11603,7 +11603,7 @@ namespace Cooperative.Models
                         dtFertilizerDemandDetails.Rows.Add(row);
                     }
                 }
-                 
+
                 objDBAccess.OpenConnection();
                 SqlCommand cmd = objDBAccess.CreateCommand("InsertFertilizerDemandRequest", DBFactoryCommandType.PROCEDURE_COMMAND);
                 objDBAccess.AddParameterToCommand("@FDRId", DBFactoryParameterType.Int, obj.FDRId);
@@ -11756,9 +11756,9 @@ namespace Cooperative.Models
             {
                 objDBAccess.OpenConnection();
                 SqlCommand cmd = new SqlCommand();
-                cmd = objDBAccess.CreateCommand("USP_GetTaggingItemByUser", DBFactoryCommandType.PROCEDURE_COMMAND); 
+                cmd = objDBAccess.CreateCommand("USP_GetTaggingItemByUser", DBFactoryCommandType.PROCEDURE_COMMAND);
                 objDBAccess.AddParameterToCommand("@MappingId", DBFactoryParameterType.BigInt, _LoggedInUser.UserRoleDeptMappingId);
-                objDBAccess.AddParameterToCommand("@UserId", DBFactoryParameterType.BigInt, _LoggedInUser.UserId); 
+                objDBAccess.AddParameterToCommand("@UserId", DBFactoryParameterType.BigInt, _LoggedInUser.UserId);
                 return objDBAccess.GetDataSet();
             }
             catch (Exception ex)
@@ -12098,8 +12098,8 @@ namespace Cooperative.Models
 
                 SqlCommand cmd = objDBAccess.CreateCommand("USP_GetUserDetailsBySSO", DBFactoryCommandType.PROCEDURE_COMMAND);
                 objDBAccess.AddParameterToCommand("@SSO_ID", DBFactoryParameterType.VARCHAR, _LoggedInUser.SSOID);
-                objDBAccess.AddParameterToCommand("@RoleId", DBFactoryParameterType.Int, _LoggedInUser.RoleId);        
-                objDBAccess.AddParameterToCommand("@UserRoleDeptMappingId", DBFactoryParameterType.Int, _LoggedInUser.UserRoleDeptMappingId);        
+                objDBAccess.AddParameterToCommand("@RoleId", DBFactoryParameterType.Int, _LoggedInUser.RoleId);
+                objDBAccess.AddParameterToCommand("@UserRoleDeptMappingId", DBFactoryParameterType.Int, _LoggedInUser.UserRoleDeptMappingId);
                 dt = objDBAccess.GetTable();
             }
             catch (Exception ex)
@@ -12282,29 +12282,6 @@ namespace Cooperative.Models
                 objDBAccess.CloseConnection();
             }
             return null;
-        }
-
-        public DataTable ServiceGetSocietyNameById(int? sid)
-        {
-            dt.Clear();
-            try
-            {
-
-                objDBAccess.OpenConnection();
-                SqlCommand cmd = objDBAccess.CreateCommand("USP_GetSocietyNameById", DBFactoryCommandType.PROCEDURE_COMMAND);
-                objDBAccess.AddParameterToCommand("@SocietyId", DBFactoryParameterType.Int, sid);
-                dt = objDBAccess.GetTable();
-            }
-            catch (Exception ex)
-            {
-                objILogger.ErrorHandle(new ErrorLogEntity() { PageName = "Cooperative.Models.SocietyModel", FunctionName = "ServiceGetSocietyNameById(int? sid)" }, ex);
-            }
-            finally
-            {
-                objDBAccess.CloseConnection();
-            }
-            return dt;
-
         }
     }
 }

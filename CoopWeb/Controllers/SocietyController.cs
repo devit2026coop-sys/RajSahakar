@@ -12939,7 +12939,7 @@ namespace Cooperative.Controllers
                         FunctionName = "GSSGenerateSanctionLetter(data table  " + JsonConvert.SerializeObject(Dt) + ")"
                     }, new System.Exception(JsonConvert.SerializeObject(Dt)));
 
-                    DBLogger objDBLogger = new DBLogger();
+                   // DBLogger objDBLogger = new DBLogger();
 
                     objDBLogger.ErrorHandle(new ErrorLogEntity()
 

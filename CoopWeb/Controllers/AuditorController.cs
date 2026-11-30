@@ -5,8 +5,6 @@ using Cooperative.Models;
 using FactoryAndBoiler.Payment;
 using iTextSharp.tool.xml.html;
 using Newtonsoft.Json;
-using sun.reflect.generics.scope;
-using sun.security.timestamp;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -27,8 +25,6 @@ namespace Cooperative.Controllers
     public class AuditorController : BaseController
     {
         UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
-        AuditorModel _auditorService = new AuditorModel(new FileLogger());
-        SocietyModel _societyService = new SocietyModel(new FileLogger());
         // GET: Auditor
         #region Auditor
         [HttpGet]
@@ -1035,26 +1031,24 @@ namespace Cooperative.Controllers
         {
             return View();
         }
-         
+
+        //public ActionResult AuditorAuditFees()
+        //{
+        //    return View();
+        //}
+
         public ActionResult AuditorliabilityAndIncome()
         {
-            Session["FinancialYear"] = "2025-26";
-            Session["KVSSId"] = 128090;
             return View();
-
         }
 
         public ActionResult AuditorAssestAndExpences()
         {
-            Session["FinancialYear"] = "2025-26";
-            Session["KVSSId"] = 128090;
             return View();
         }
 
         public ActionResult AuditorBankReconciliotion()
         {
-            Session["FinancialYear"] = "2025-26";
-            Session["KVSSId"] = 128090;
             return View();
         }
 
@@ -1246,7 +1240,7 @@ namespace Cooperative.Controllers
         public JsonResult GetAuditAccountHeaderMaster(int? tabId, int? kvssId, string financialYear)
         {
             try
-            {   
+            {
 
                 // If Session is null, assign the selected KVSS ID
                 if (Session["KVSSId"] == null && kvssId > 0)
@@ -1258,7 +1252,7 @@ namespace Cooperative.Controllers
                     // Otherwise, use the existing Session value
                     kvssId = Convert.ToInt32(Session["KVSSId"]);
                 }
-                 
+
                 // Financial Year Session
                 if (Session["FinancialYear"] == null && !string.IsNullOrEmpty(financialYear))
                 {
@@ -1268,14 +1262,14 @@ namespace Cooperative.Controllers
                 {
                     financialYear = Convert.ToString(Session["FinancialYear"]);
                 }
-                 
+
                 // Pass KVSS ID to View
                 ViewBag.KVSSId = Convert.ToInt32(Session["KVSSId"]);
 
                 ViewBag.FinancialYear = Session["FinancialYear"];
-                 
+
                 DataSet ds = new AuditorModel()
-                    .GetAuditAccountHeaderMasterData( 
+                    .GetAuditAccountHeaderMasterData(
                         tabId,
                         kvssId,
                         financialYear
@@ -1307,7 +1301,7 @@ namespace Cooperative.Controllers
 
 
         [HttpPost]
-        public JsonResult SaveAuditAccountOpeningBalance( AuditAccountOpeningBalanceRequest request)
+        public JsonResult SaveAuditAccountOpeningBalance(AuditAccountOpeningBalanceRequest request)
         {
             try
             {
@@ -1394,8 +1388,8 @@ namespace Cooperative.Controllers
 
                 DateTime today = DateTime.Today;
                 UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
-                
-               
+
+
                 // Replace UserId below with your actual logged-in user ID property
                 // if it has a different name in UserEntity.
                 long userId = _LoggedInUser.UserId;
@@ -1457,7 +1451,7 @@ namespace Cooperative.Controllers
 
                 UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
                 // Replace UserId with the actual user ID property in your UserEntity, if different.
-                
+
 
                 if (_LoggedInUser == null)
                 {
@@ -1561,73 +1555,34 @@ namespace Cooperative.Controllers
                 });
             }
         }
-         
+
+
+
+        //public int SaveAuditMprCommitteeCurrentYear( AuditMprCommitteeCurrentYear entity)
+        //{
+        //    try
+        //    {
+        //        // Set the logged-in user ID
+        //        // entity.CreatedBy = _LoggedInUser.UserId;
+
+        //        // Call the database/business model method 
+        //        AuditorModel obj = new AuditorModel(); 
+
+
+        //        return obj.AuditMprCommitteeCurrentYearInsert(entity);
+        //    }
+        //    catch (Exception ex)
+        //    {
+
+        //        return 0;
+        //        // Log the exception as per your existing logging mechanism
+        //        // throw;
+        //    }
+        //}
+
         [HttpGet]
         [ActionName("GetAllAuditorSalePurchaseList")]
         public string GetAllAuditorSalePurchaseList(int? KVSSId, string financialYear)
-        {
-            string auditKVSSName = "";
-            // If Session is null, assign the selected KVSS ID
-            if (Session["KVSSId"] == null && KVSSId > 0)
-            {
-                Session["KVSSId"] = KVSSId;
-            }
-            else
-            {
-                // Otherwise, use the existing Session value
-                KVSSId = Convert.ToInt32(Session["KVSSId"]);
-                SocietyModel objMenuActionModel = new SocietyModel(new FileLogger());
-                DataTable DT = null; 
-                DT = objMenuActionModel.ServiceGetSocietyNameById(KVSSId);
-                if (DT != null && DT.Rows.Count > 0)
-                {
-                    auditKVSSName = Convert.ToString(DT.Rows[0]["SocietyName"]);
-                }
-                Session["AuditKVSSName"] = auditKVSSName;
-            }
-
-            // Financial Year Session
-            if (Session["FinancialYear"] == null && !string.IsNullOrEmpty(financialYear))
-            {
-                Session["FinancialYear"] = financialYear;
-            }
-            else if (Session["FinancialYear"] != null)
-            {
-                financialYear = Convert.ToString(Session["FinancialYear"]);
-            }
-           
-
-            // Pass KVSS ID to View
-            ViewBag.KVSSId = Convert.ToInt32(Session["KVSSId"]);
-
-            ViewBag.FinancialYear = Session["FinancialYear"];
-
-            ViewBag.AuditKVSSName = Session["AuditKVSSName"];
-
-            AuditorModel auditorModel = new AuditorModel();
-            return COMMON_FUNCTION.DataTableToJSONWithJSONNet(auditorModel.GetAllAuditorSalePurchaseList(KVSSId, financialYear));
-        }
-
-        [HttpPost]
-        public int SaveAuditorSalePurchase(AuditSPRequest request)
-        {
-            if (Session["FinancialYear"] != null)
-            {
-                request.FinancialYear = Convert.ToString(Session["FinancialYear"]);
-            }
-            if (Session["KVSSId"] != null && Convert.ToInt32(Session["KVSSId"]) > 0)
-            {
-                request.KVSSId = Convert.ToInt32(Session["KVSSId"]);
-            }
-             
-            int result = new AuditorModel().SaveAuditorSalePurchase(request);
-            return result;
-        }
-
-
-        [HttpGet]
-        [ActionName("GetAppropriationDetails")]
-        public string GetAppropriationDetails(int KVSSId, string financialYear)
         {
             string auditKVSSName = "";
             // If Session is null, assign the selected KVSS ID
@@ -1668,11 +1623,11 @@ namespace Cooperative.Controllers
             ViewBag.AuditKVSSName = Session["AuditKVSSName"];
 
             AuditorModel auditorModel = new AuditorModel();
-            return COMMON_FUNCTION.DataTableToJSONWithJSONNet(auditorModel.GetAppropriationDetails(KVSSId, financialYear));
+            return COMMON_FUNCTION.DataTableToJSONWithJSONNet(auditorModel.GetAllAuditorSalePurchaseList(KVSSId, financialYear));
         }
 
         [HttpPost]
-        public int SaveAuditorAppropriation(AuditorAppropriationRequest request)
+        public int SaveAuditorSalePurchase(AuditSPRequest request)
         {
             if (Session["FinancialYear"] != null)
             {
@@ -1683,9 +1638,11 @@ namespace Cooperative.Controllers
                 request.KVSSId = Convert.ToInt32(Session["KVSSId"]);
             }
 
-            int result = new AuditorModel().SaveAuditorAppropriation(request);
+            int result = new AuditorModel().SaveAuditorSalePurchase(request);
             return result;
         }
+
+
 
         public JsonResult GetAuditAssetClassificationDetails(
             int? kvssId,
@@ -1998,7 +1955,7 @@ namespace Cooperative.Controllers
             }
             catch (Exception ex)
             {
-                 
+
 
                 return Json(new
                 {
@@ -2203,7 +2160,8 @@ namespace Cooperative.Controllers
                 }, JsonRequestBehavior.AllowGet);
             }
         }
-         
+
+
         [HttpPost]
         public JsonResult SaveAuditOtherProvision(AuditorOtherProvisionSaveRequest request)
         {
@@ -2254,166 +2212,7 @@ namespace Cooperative.Controllers
             }
         }
 
-    
-        public JsonResult GetAuditorBSHeaderMaster(int? tabId, int? kvssId, string financialYear)
-        {
-            try
-            { 
-                DataSet ds = new AuditorModel().GetAuditorBSHeaderMaster(tabId, kvssId, financialYear);
 
-                var result = new
-                {
-                    TabList = ds.Tables.Count > 0 ? csCommon.ConvertDataTableToDynamic(ds.Tables[0]) : new List<Dictionary<string, object>>(),
-
-                    HeaderList = ds.Tables.Count > 1 ? csCommon.ConvertDataTableToDynamic(ds.Tables[1]) : new List<Dictionary<string, object>>()
-                };
-
-                return Json(result, JsonRequestBehavior.AllowGet);
-            }
-            catch (Exception ex)
-            {
-                return Json(new
-                {
-                    TabList = new List<Dictionary<string, object>>(),
-                    HeaderList = new List<Dictionary<string, object>>(),
-                    Message = ex.Message
-                }, JsonRequestBehavior.AllowGet);
-            }
-        }
-
-        [HttpPost]
-        public JsonResult SaveAuditBalanceSheet(AuditAccountOpeningBalanceRequest request)
-        {
-            try
-            {
-                if (request == null ||
-                    request.Details == null ||
-                    request.Details.Count == 0)
-                {
-                    return Json(new
-                    {
-                        Status = 0,
-                        Message = "No balance sheet entries found."
-                    });
-                }
-
-                // testing 
-
-
-                if (request == null)
-                {
-                    return Json(new
-                    {
-                        Status = 0,
-                        Message = "Invalid request."
-                    });
-                }
-
-                if (request.Details == null || request.Details.Count == 0)
-                {
-                    return Json(new
-                    {
-                        Status = 0,
-                        Message = "No balance sheet entries found."
-                    });
-                }
-
-                if (string.IsNullOrWhiteSpace(request.FinancialYear))
-                {
-                    return Json(new
-                    {
-                        Status = 0,
-                        Message = "Financial year is required."
-                    });
-                }
-
-                if (request.KVSSId <= 0 || request.TabId <= 0)
-                {
-                    return Json(new
-                    {
-                        Status = 0,
-                        Message = "Invalid society or tab selection."
-                    });
-                }
-
-                // end testing 
-
-
-
-                // Get logged-in user from session
-                UserEntity loggedInUser =
-                    (UserEntity)Session[SessionIdentity.Admin];
-
-                if (loggedInUser == null)
-                {
-                    return Json(new
-                    {
-                        Status = 0,
-                        Message = "Session expired. Please login again."
-                    });
-                }
-
-                DataTable dtDetails = new DataTable();
-
-                dtDetails.Columns.Add("HeaderId", typeof(int));
-                dtDetails.Columns.Add("OpeningBalance", typeof(decimal));
-                dtDetails.Columns.Add("CurrentYearBalance", typeof(decimal));
-
-                foreach (var item in request.Details)
-                {
-                    dtDetails.Rows.Add(
-                        item.HeaderId,
-                        item.OpeningBalance,
-                        item.CurrentYearBalance
-                    );
-                }
-
-
-                DateTime today = DateTime.Today;
-                UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
-
-
-                // Replace UserId below with your actual logged-in user ID property
-                // if it has a different name in UserEntity.
-                long userId = _LoggedInUser.UserId;
-
-
-
-
-                DataTable result = new AuditorModel()
-                        .SaveAuditBalanceSheet(
-                            request.KVSSId,
-                            request.TabId,
-                            request.FinancialYear,
-                            userId,
-                            dtDetails
-                        );
-
-                if (result != null && result.Rows.Count > 0)
-                {
-                    return Json(new
-                    {
-                        Status = Convert.ToInt32(result.Rows[0]["Status"]),
-                        Message = Convert.ToString(result.Rows[0]["Message"])
-                    });
-                }
-
-                return Json(new
-                {
-                    Status = 0,
-                    Message = "Unable to save opening balance."
-                });
-            }
-            catch (Exception ex)
-            {
-
-                return Json(new
-                {
-                    Status = 0,
-                    Message = "administrator." + ex.Message.ToString()
-                });
-            }
-        }
 
     }
 }
