@@ -274,7 +274,7 @@ namespace Cooperative.Models
             public decimal Sales { get; set; }
         }
 
-        public DataTable SaveDepreciationSchedule(
+        public DataTable SaveDepreciationSchedule( 
     int SocietyId,
     string FinancialYear,
     List<KVSSDepreciationSaveRow> Rows)

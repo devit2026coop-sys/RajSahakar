@@ -35,7 +35,7 @@ namespace Cooperative.Controllers
             ].ConnectionString;
 
         [HttpGet]
-        public ActionResult KVSSDepreciationSchedule()
+        public ActionResult KVSSDepreciationSchedule() 
         {
             int KVSSId = 0;
             string finYear = "";
