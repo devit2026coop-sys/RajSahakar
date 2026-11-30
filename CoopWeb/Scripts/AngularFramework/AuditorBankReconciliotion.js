@@ -448,8 +448,17 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
             item.NetDifference = (difference - reconciliationAmount).toFixed(2);
         });
     };
-     
-    $scope.OnPageLoad(); 
+
+    //$scope.BackTo = function () {
+    //    window.location.href = '/Auditor/AuditorAssestAndExpences';
+    //};
+
+    //$scope.NextStep = function () {
+    //    window.location.href = '/Auditor/AuditorDepreciationSchedule';
+    //};
+
+
+    $scope.OnPageLoad();
 
 
 });
