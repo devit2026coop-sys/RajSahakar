@@ -9485,9 +9485,10 @@ namespace Cooperative.Controllers
                                 strbld.Replace("##BankName##", row["BankName"]?.ToString() ?? "");
                                 strbld.Replace("##SanctionNo##", row["SenctionNo"]?.ToString() ?? "");
                                 strbld.Replace("##SanctionDate##", DateTime.Now.ToString("dd-MM-yyyy"));
-                                strbld.Replace("##CommitteeApprovalDate##", row["DateOfApproval"] != DBNull.Value
-                                   ? Convert.ToDateTime(row["DateOfApproval"]).ToString("dd-MM-yyyy")
-                                   : "");
+                                //strbld.Replace("##CommitteeApprovalDate##", row["DateOfApproval"] != DBNull.Value
+                                //   ? Convert.ToDateTime(row["DateOfApproval"]).ToString("dd-MM-yyyy")
+                                //   : "");
+                                strbld.Replace("##CommitteeApprovalDate##", row["DateOfApproval"].ToString());
                                 strbld.Replace("##DR2JrPlanForwardedDate##", DR2JrPlanForwardedDate);
                                 //strbld.Replace("##DR2JrPlanForwardedDate##", row["DR2JrPlanForwardedDate"] != DBNull.Value
                                 // ? Convert.ToDateTime(row["DR2JrPlanForwardedDate"]).ToString("dd-MM-yyyy")
@@ -12884,6 +12885,13 @@ namespace Cooperative.Controllers
                     var Details = new DataPagingModel { PageNumber = 10, PageSize = 100000 };
                     SocietyModel objSocietyModel = new SocietyModel(new DBLogger());
                     DataTable Dt = objSocietyModel.GetInspactorTargetsDetails(Details, "0", "13", InspactorTargetsId, 0, -1);
+                    DBLogger objDBLogger = new DBLogger();
+                    objDBLogger.ErrorHandle(new ErrorLogEntity()
+                    {
+                        PageName = "Society Controller start setup : 1",
+                        FunctionName = "GSSGenerateSanctionLetter(data table  " + JsonConvert.SerializeObject(Dt) + ")"
+                    }, new System.Exception(JsonConvert.SerializeObject(Dt)));
+
 
                     bool isMahila = Convert.ToBoolean(Dt.Rows[0]["IsMahilaMpacs"]);
                     bool isTsp = Convert.ToBoolean(Dt.Rows[0]["IsTspArea"]);
@@ -12963,15 +12971,21 @@ namespace Cooperative.Controllers
                                 strbld.Replace("##BankName##", row["BankName"]?.ToString() ?? "");
                                 strbld.Replace("##SanctionNo##", row["SenctionNo"]?.ToString() ?? "");
                                 strbld.Replace("##SanctionDate##", DateTime.Now.ToString("dd-MM-yyyy"));
-                                strbld.Replace("##CommitteeApprovalDate##", row["DateOfApproval"] != DBNull.Value
-                                   ? Convert.ToDateTime(row["DateOfApproval"]).ToString("dd-MM-yyyy")
-                                   : "");
+                                strbld.Replace("##CommitteeApprovalDate##", row["DateOfApproval"].ToString());
+                                //strbld.Replace("##CommitteeApprovalDate##", row["DateOfApproval"] != DBNull.Value
+                                //   ? Convert.ToDateTime(row["DateOfApproval"]).ToString("dd-MM-yyyy")
+                                //   : "");
                                 strbld.Replace("##DR2JrPlanForwardedDate##", DR2JrPlanForwardedDate);
                             }
                             i++;
                         }
                     }
                     strbld.Replace("##SocietyData##", rowBuilder.ToString());
+                    objDBLogger.ErrorHandle(new ErrorLogEntity()
+                    {
+                        PageName = "Society Controller start setup : 2",
+                        FunctionName = "GSSGenerateSanctionLetter(str builder  " + strbld.ToString() + ")"
+                    }, new System.Exception(strbld.ToString()));
 
 
                     var gccRegNo = Server.MapPath("~/Content/InspactorDocument/");
