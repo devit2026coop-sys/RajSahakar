@@ -6806,6 +6806,7 @@ namespace Cooperative.Models
                 objDBAccess.OpenConnection();
 
                 string whereCase = "";
+                int AmountId = 0;
 
                 if (Details.SearchParameter.Where(x => x.Key == "FinancialYearId").Any())
                 {
@@ -6821,6 +6822,20 @@ namespace Cooperative.Models
                 {
                     whereCase += " and a.PldbId = " + Details.SearchParameter.Where(x => x.Key == "PLDB_ID").Select(x => x.Value).FirstOrDefault();
                 }
+                //
+                if (Details.SearchParameter.Where(x => x.Key == "sectorid").Any())
+                {
+                    whereCase += " and a.SectorId = " + Details.SearchParameter.Where(x => x.Key == "sectorid").Select(x => x.Value).FirstOrDefault();
+                }
+                if (Details.SearchParameter.Where(x => x.Key == "PurposeId").Any())
+                {
+                    whereCase += " and a.PurposeId = " + Details.SearchParameter.Where(x => x.Key == "PurposeId").Select(x => x.Value).FirstOrDefault();
+                }
+                if (Details.SearchParameter.Where(x => x.Key == "AmountId").Any())
+                {
+                    AmountId = Convert.ToInt32((Details.SearchParameter.Where(x => x.Key == "AmountId").Select(x => x.Value).FirstOrDefault()));
+                }
+                //
 
                 if (Details.SearchParameter.Where(x => x.Key == "BRANCH_ID").Any())
                 {
@@ -6854,6 +6869,7 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@PldbId", DBFactoryParameterType.NVarchar, _LoggedInUser.PLDBId);
                 objDBAccess.AddParameterToCommand("@BranchId", DBFactoryParameterType.NVarchar, _LoggedInUser.PLDBBrancchId);
                 objDBAccess.AddParameterToCommand("@WhereCase", DBFactoryParameterType.NVarchar, whereCase);
+                objDBAccess.AddParameterToCommand("@AmountId", DBFactoryParameterType.Int, AmountId);
                 dt = objDBAccess.GetTable();
 
                 if (dt.Rows != null && dt.Rows.Count > 0)
@@ -6893,6 +6909,100 @@ namespace Cooperative.Models
         }
 
         #endregion GetPLBDLoanApplicationPldbWiseList
+
+        #region GetPLBDLoanApplicationAgeandAmountWise
+        public List<Dictionary<string, object>> GetPLBDLoanApplicationAgeandAmountWise(ref DataPagingModel Details)
+
+        {
+
+            DataTable dt = new DataTable();
+            List<Dictionary<string, object>> list = new List<Dictionary<string, object>>();
+            try
+            {
+                objDBAccess.OpenConnection();
+
+                string whereCase = "";
+                int IsAmountWise = 0;
+
+                if (Details.SearchParameter.Where(x => x.Key == "FinancialYearId").Any())
+                {
+                    var financialYearId = Details.SearchParameter.Where(x => x.Key == "FinancialYearId").Select(x => x.Value).FirstOrDefault();
+
+                    if (financialYearId != "0")
+                    {
+                        whereCase += " and a.FinancialYearId = " + financialYearId;
+                    }
+                }
+
+                if (Details.SearchParameter.Where(x => x.Key == "PLDB_ID").Any())
+                {
+                    whereCase += " and a.PldbId = " + Details.SearchParameter.Where(x => x.Key == "PLDB_ID").Select(x => x.Value).FirstOrDefault();
+                }
+                //
+                //
+
+                if (Details.SearchParameter.Where(x => x.Key == "BRANCH_ID").Any())
+                {
+                    whereCase += " and a.BranchId = " + Details.SearchParameter.Where(x => x.Key == "BRANCH_ID").Select(x => x.Value).FirstOrDefault();
+                }
+               
+                if (Details.SearchParameter.Where(x => x.Key == "IsAmount").Any())
+                {
+                    IsAmountWise = Convert.ToInt32((Details.SearchParameter.Where(x => x.Key == "IsAmount").Select(x => x.Value).FirstOrDefault()));
+                }
+
+
+                UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
+
+                SqlCommand cmd = objDBAccess.CreateCommand("sp_PLBDLoanApplicationAgeandAmountWise", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@IsRowCount", DBFactoryParameterType.Bit, false);
+                objDBAccess.AddParameterToCommand("@UserRoleDeptMappingId", DBFactoryParameterType.NVarchar, _LoggedInUser.UserRoleDeptMappingId);
+                objDBAccess.AddParameterToCommand("@UserId", DBFactoryParameterType.NVarchar, _LoggedInUser.UserId);
+                objDBAccess.AddParameterToCommand("@RoleId", DBFactoryParameterType.NVarchar, _LoggedInUser.RoleId);
+                objDBAccess.AddParameterToCommand("@LevelId", DBFactoryParameterType.NVarchar, _LoggedInUser.LevelId);
+                objDBAccess.AddParameterToCommand("@PldbId", DBFactoryParameterType.NVarchar, _LoggedInUser.PLDBId);
+                objDBAccess.AddParameterToCommand("@BranchId", DBFactoryParameterType.NVarchar, _LoggedInUser.PLDBBrancchId);
+                objDBAccess.AddParameterToCommand("@WhereCase", DBFactoryParameterType.NVarchar, whereCase);
+                objDBAccess.AddParameterToCommand("@IsAmountWise", DBFactoryParameterType.Int, IsAmountWise);
+                dt = objDBAccess.GetTable();
+
+                if (dt.Rows != null && dt.Rows.Count > 0)
+                {
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        var dict = new Dictionary<string, object>();
+
+                        if (dt.Columns != null && dt.Columns.Count > 0)
+                        {
+                            foreach (DataColumn col in dt.Columns)
+                            {
+                                dict[col.ColumnName] = row[col];
+                            }
+                        }
+                        list.Add(dict);
+                    }
+                }
+
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity()
+                {
+                    PageName = "Cooperative.Models.MisModel",
+                    FunctionName = "GetPLBDLoanApplicationAgeandAmountWise"
+                }, ex);
+
+                throw;
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return list;
+        }
+
+        #endregion GetPLBDLoanApplicationAgeandAmountWise
 
 
         #region GetPLBDLoanApplicationSectorWiseList
@@ -7274,7 +7384,7 @@ namespace Cooperative.Models
 
 
         #region GetLoanApplicationPLDBCountDetail
-        public DataTable GetLoanApplicationPLDBCountDetail(DataPagingModel Details, int pldbId = 0, int branchId = 0, int FinancialYearId = 0,bool IsAvadhipaar = false)
+        public DataTable GetLoanApplicationPLDBCountDetail(DataPagingModel Details, int pldbId = 0, int branchId = 0, int FinancialYearId = 0,bool IsAvadhipaar = false, int Amount =0, int SectorId =0, int PurposeId =0)
         {
             DataTable ds = new DataTable();
             UserEntity user = (UserEntity)HttpContext.Current.Session[SessionIdentity.Admin];
@@ -7295,6 +7405,9 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@LevelId", DBFactoryParameterType.NVarchar, user.LevelId);
                 objDBAccess.AddParameterToCommand("@RoleId", DBFactoryParameterType.NVarchar, user.RoleId);
                 objDBAccess.AddParameterToCommand("@IsAvadhipaar", DBFactoryParameterType.Bit, IsAvadhipaar);
+                objDBAccess.AddParameterToCommand("@Amount", DBFactoryParameterType.Int, Amount);
+                objDBAccess.AddParameterToCommand("@SectorId", DBFactoryParameterType.Int, SectorId);
+                objDBAccess.AddParameterToCommand("@PurposeId", DBFactoryParameterType.Int, PurposeId);
                 Details.TotalRecords = Convert.ToInt32(objDBAccess.ExecuteScalarCommand());
             }
             if (Details.IsAllRecords)
@@ -7313,6 +7426,9 @@ namespace Cooperative.Models
             objDBAccess.AddParameterToCommand("@LevelId", DBFactoryParameterType.NVarchar, user.LevelId);
             objDBAccess.AddParameterToCommand("@RoleId", DBFactoryParameterType.NVarchar, user.RoleId);
             objDBAccess.AddParameterToCommand("@IsAvadhipaar", DBFactoryParameterType.Bit, IsAvadhipaar);
+            objDBAccess.AddParameterToCommand("@Amount", DBFactoryParameterType.Int, Amount);
+            objDBAccess.AddParameterToCommand("@SectorId", DBFactoryParameterType.Int, SectorId);
+            objDBAccess.AddParameterToCommand("@PurposeId", DBFactoryParameterType.Int, PurposeId);
 
             ds = objDBAccess.GetTable();
 
@@ -8040,7 +8156,7 @@ namespace Cooperative.Models
         }
 
         #region GetLoanApplicationPLDBStatusCountDetail
-        public DataTable GetLoanApplicationPLDBStatusCountDetail(DataPagingModel Details, int pldbId = 0, string statusType = "", int financialYearId = 0, int branchId = 0)
+        public DataTable GetLoanApplicationPLDBStatusCountDetail(DataPagingModel Details, int pldbId = 0, string statusType = "", int financialYearId = 0, int branchId = 0, int Amount = 0, int SectorId = 0, int PurposeId = 0,bool IsAvadhipaar = false)
         {
             DataTable ds = new DataTable();
             UserEntity user = (UserEntity)HttpContext.Current.Session[SessionIdentity.Admin];
@@ -8061,6 +8177,10 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@IsRowCount", DBFactoryParameterType.Int, true);
                 objDBAccess.AddParameterToCommand("@LevelId", DBFactoryParameterType.NVarchar, user.LevelId);
                 objDBAccess.AddParameterToCommand("@RoleId", DBFactoryParameterType.NVarchar, user.RoleId);
+                objDBAccess.AddParameterToCommand("@Amount", DBFactoryParameterType.Int, Amount);
+                objDBAccess.AddParameterToCommand("@SectorId", DBFactoryParameterType.Int, SectorId);
+                objDBAccess.AddParameterToCommand("@PurposeId", DBFactoryParameterType.Int, PurposeId);
+                objDBAccess.AddParameterToCommand("@IsAvadhipaar", DBFactoryParameterType.Bit, IsAvadhipaar);
                 Details.TotalRecords = Convert.ToInt32(objDBAccess.ExecuteScalarCommand());
             }
             if (Details.IsAllRecords)
@@ -8079,6 +8199,10 @@ namespace Cooperative.Models
             objDBAccess.AddParameterToCommand("@IsRowCount", DBFactoryParameterType.Int, false);
             objDBAccess.AddParameterToCommand("@LevelId", DBFactoryParameterType.NVarchar, user.LevelId);
             objDBAccess.AddParameterToCommand("@RoleId", DBFactoryParameterType.NVarchar, user.RoleId);
+            objDBAccess.AddParameterToCommand("@Amount", DBFactoryParameterType.Int, Amount);
+            objDBAccess.AddParameterToCommand("@SectorId", DBFactoryParameterType.Int, SectorId);
+            objDBAccess.AddParameterToCommand("@PurposeId", DBFactoryParameterType.Int, PurposeId);
+            objDBAccess.AddParameterToCommand("@IsAvadhipaar", DBFactoryParameterType.Bit, IsAvadhipaar);
 
             ds = objDBAccess.GetTable();
 
@@ -8939,7 +9063,7 @@ namespace Cooperative.Models
             return Result;
         }
 
-        public DataTable GetKPIReport(string KPIFor, int Month, string FY, int OfficeId, int DistrictId, int ResionId = 0, int DivisionId = 0)
+        public DataTable GetKPIReport(string KPIFor, int Month, string FY, int OfficeId, int DistrictId, int ResionId = 0, int DivisionId = 0, string UnitResionId = "" , string ActId = "")
         {
             DataTable dt = new DataTable();
             UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
@@ -8954,6 +9078,8 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@DistrictId", DBFactoryParameterType.Int, DistrictId);
                 objDBAccess.AddParameterToCommand("@ResionId", DBFactoryParameterType.Int, ResionId);
                 objDBAccess.AddParameterToCommand("@DivisionId", DBFactoryParameterType.Int, DivisionId);
+                objDBAccess.AddParameterToCommand("@UnitResionId", DBFactoryParameterType.NVarchar, UnitResionId);
+                objDBAccess.AddParameterToCommand("@ActId", DBFactoryParameterType.NVarchar, ActId);
 
                 dt = objDBAccess.GetTable();
             }
@@ -9000,7 +9126,7 @@ namespace Cooperative.Models
             return dt;
         }
 
-        public DataTable GetKPIOverallRating(string KPIFor, int Month, string FY, int OfficeId, int DistrictId = 0, int DivisionId = 0, int ResionId = 0)
+        public DataTable GetKPIOverallRating(string KPIFor, int Month, string FY, int OfficeId, int DistrictId = 0, int DivisionId = 0, int ResionId = 0 , string UnitResionId = "" , string ActId = "")
         {
             DataTable dt = new DataTable();
 
@@ -9016,6 +9142,8 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@DistrictId", DBFactoryParameterType.Int, DistrictId);
                 objDBAccess.AddParameterToCommand("@DivisionId", DBFactoryParameterType.Int, DivisionId);
                 objDBAccess.AddParameterToCommand("@ResionId", DBFactoryParameterType.Int, ResionId);
+                objDBAccess.AddParameterToCommand("@UnitResionId", DBFactoryParameterType.NVarchar, UnitResionId);
+                objDBAccess.AddParameterToCommand("@ActId", DBFactoryParameterType.NVarchar, ActId);
 
                 dt = objDBAccess.GetTable();
 
@@ -9406,7 +9534,7 @@ namespace Cooperative.Models
             return dt;
         }
 
-        public DataTable GetAuditMPRVIAReport(int districtId, int commiteeType)
+        public DataTable GetAuditMPRVIAReport(int commiteeType = 0, string FinancialYearId="", int Month = 0)
         {
             DataTable dt = new DataTable();
 
@@ -9427,7 +9555,8 @@ namespace Cooperative.Models
                 objDBAccess.OpenConnection(); 
                 SqlCommand cmd = objDBAccess.CreateCommand("USP_GetAuditMPRVIAReport", DBFactoryCommandType.PROCEDURE_COMMAND);
                 objDBAccess.AddParameterToCommand("@LevelId", DBFactoryParameterType.Int, _LoggedInUser.LevelId);
-                objDBAccess.AddParameterToCommand("@DistrictId", DBFactoryParameterType.Int, districtId);
+                objDBAccess.AddParameterToCommand("@Month", DBFactoryParameterType.Int, Month);
+                objDBAccess.AddParameterToCommand("@FinancialYearId", DBFactoryParameterType.VARCHAR, FinancialYearId);
                 objDBAccess.AddParameterToCommand("@CommiteeType", DBFactoryParameterType.Int, commiteeType);
                 objDBAccess.AddParameterToCommand("@UserRoleMappingId", DBFactoryParameterType.Int, _LoggedInUser.UserRoleDeptMappingId);
 
@@ -9445,7 +9574,7 @@ namespace Cooperative.Models
             return dt;
         }
 
-        public DataTable GetAuditMPRVIIReport()
+        public DataTable GetAuditMPRVIIReport(string FinancialYearId, int Month = 0)
         {
             DataTable dt = new DataTable();
 
@@ -9458,6 +9587,8 @@ namespace Cooperative.Models
                 SqlCommand cmd = objDBAccess.CreateCommand("USP_GetAuditMPRVIIReport", DBFactoryCommandType.PROCEDURE_COMMAND);
                 objDBAccess.AddParameterToCommand("@LevelId", DBFactoryParameterType.Int, _LoggedInUser.LevelId);
                 objDBAccess.AddParameterToCommand("@UserRoleMappingId", DBFactoryParameterType.Int, _LoggedInUser.UserRoleDeptMappingId);
+                objDBAccess.AddParameterToCommand("@FinancialYearId", DBFactoryParameterType.VARCHAR, FinancialYearId);
+                objDBAccess.AddParameterToCommand("@Month", DBFactoryParameterType.Int, Month);
 
                 dt = objDBAccess.GetTable();
             }
@@ -9473,7 +9604,7 @@ namespace Cooperative.Models
             return dt;
         }
 
-        public DataTable GetAuditMPRVIIIReport()
+        public DataTable GetAuditMPRVIIIReport(string FinancialYearId, int Month = 0)
         {
             DataTable dt = new DataTable();
 
@@ -9486,6 +9617,8 @@ namespace Cooperative.Models
                 SqlCommand cmd = objDBAccess.CreateCommand("USP_GetAuditMPRVIIIReport", DBFactoryCommandType.PROCEDURE_COMMAND);
                 objDBAccess.AddParameterToCommand("@LevelId", DBFactoryParameterType.Int, _LoggedInUser.LevelId);
                 objDBAccess.AddParameterToCommand("@UserRoleMappingId", DBFactoryParameterType.Int, _LoggedInUser.UserRoleDeptMappingId);
+                objDBAccess.AddParameterToCommand("@FinancialYearId", DBFactoryParameterType.VARCHAR, FinancialYearId);
+                objDBAccess.AddParameterToCommand("@Month", DBFactoryParameterType.Int, Month);
 
                 dt = objDBAccess.GetTable();
             }

@@ -4931,6 +4931,308 @@ namespace Cooperative.Models
         public decimal CurrentMonthCurrentYearRecovery { get; set; }
     }
 
+    public class AuditSPModel
+    {
+        public long StockRegisterId { get; set; }
+
+        public int ItemId { get; set; }
+        public int? ParentItemId { get; set; }
+        public string ItemName_Hi { get; set; }
+        public string ItemName_En { get; set; }
+
+        public string FinancialYear { get; set; }
+        public int KVSSId { get; set; }
+
+        // Opening Stock
+        public decimal OpeningQty { get; set; }
+        public decimal OpeningRate { get; set; }
+        public decimal OpeningAmount { get; set; }
+
+        // Receipts / Purchase
+        public decimal ReceiptQty { get; set; }
+        public decimal ReceiptRate { get; set; }
+        public decimal ReceiptAmount { get; set; }
+
+        // Sales / Issued
+        public decimal SalesQty { get; set; }
+        public decimal SalesRate { get; set; }
+        public decimal SalesAmount { get; set; }
+
+        // Closing Stock
+        public decimal ClosingQty { get; set; }
+        public decimal ClosingRate { get; set; }
+        public decimal ClosingAmount { get; set; }
+        public string ItemUnit { get; set; }
+
+    }
+
+    public class AuditSPRequest
+    {
+        public string FinancialYear { get; set; }
+        public int KVSSId { get; set; }
+         
+        public List<AuditSPModel> StockDetails { get; set; }
+    }
+    public class AuditorAppropriationRequest
+    {
+        public string FinancialYear { get; set; }
+
+        public int KVSSId { get; set; } 
+
+        public List<AuditorAppropriationItem> AppropriationList { get; set; }
+    }
+
+    public class AuditorAppropriationItem
+    {
+        public int ParticularId { get; set; }
+
+        public decimal CurrentYearAmount { get; set; }
+    }
+
+    public class AccountTabMaster
+    {
+        public int TabId { get; set; }
+        public string TabCode { get; set; }
+        public string TabNameEnglish { get; set; }
+        public string TabNameHindi { get; set; }
+        public int DisplayOrder { get; set; }
+    }
+
+    public class AuditAccountHeaderMaster
+    {
+        public int HeaderId { get; set; }
+        public int? ParentHeaderId { get; set; }
+        public string HeaderCode { get; set; }
+        public string HeaderNameHindi { get; set; }
+        public string HeaderNameEnglish { get; set; }
+        public int TabId { get; set; }
+        public int? SocietyTypeId { get; set; }
+        public int DisplayOrder { get; set; }
+        public bool IsActive { get; set; }
+    }
+
+
+    public class AuditAccountOpeningBalanceRequest
+    {
+        public int KVSSId { get; set; }
+        public int TabId { get; set; }
+        public string FinancialYear { get; set; }
+
+        public List<AuditAccountOpeningBalanceItem> Details { get; set; }
+    }
+
+    public class AuditAccountOpeningBalanceItem
+    {
+        public int HeaderId { get; set; }
+        public decimal OpeningBalance { get; set; }
+    }
+
+
+
+    public class AuditAccountCustomHeaderRequest
+    {
+        public int HeaderId { get; set; }
+        public int ParentHeaderId { get; set; }
+        public int TabId { get; set; }
+        public int SocietyTypeId { get; set; }
+        public string HeaderNameEnglish { get; set; }
+        public string HeaderNameHindi { get; set; }
+        public int KVSSId { get; set; }
+        public string FinancialYear { get; set; }
+        public decimal OpeningBalance { get; set; }
+    }
+
+
+    public class AuditAccountCustomHeaderDeleteRequest
+    {
+        public int HeaderId { get; set; }
+        public int KVSSSocietyId { get; set; }
+    }
+
+
+    public class AssetClassificationSaveRequest
+    {
+        public int KVSSId { get; set; }
+        public int TabId { get; set; }
+        public string FinancialYear { get; set; }
+
+        public List<AssetClassificationDetailModel> Details { get; set; }
+    }
+
+    public class AssetClassificationDetailModel
+    {
+        public int HeaderId { get; set; }
+
+        public string NatureOfFacility { get; set; }
+
+        public DateTime? DateOfAdvance { get; set; }
+
+        public decimal Principal { get; set; }
+        public decimal Interest { get; set; }
+        public decimal TotalOverdue { get; set; }
+
+        public int? PeriodOfOutstanding { get; set; }
+
+        public decimal StandardAmount { get; set; }
+        public decimal SubStandardAmount { get; set; }
+
+        public decimal DoubtfulIAmount { get; set; }
+        public decimal DoubtfulIIAmount { get; set; }
+        public decimal DoubtfulIIIAmount { get; set; }
+
+        public decimal LossAssetAmount { get; set; }
+    }
+
+
+
+
+    public class AuditAssetClassificationSaveRequest
+    {
+        public int KVSSId { get; set; }
+
+        public string FinancialYear { get; set; }
+
+        public int? TabId { get; set; }
+
+        public bool IsDraft { get; set; }
+
+        public List<AuditAssetClassificationDetailRequest> Details { get; set; }
+    }
+
+    public class AuditAssetClassificationDetailRequest
+    {
+        public int HeaderId { get; set; }
+
+        public string NatureOfFacility { get; set; }
+
+        public DateTime? DateOfAdvance { get; set; }
+
+        public decimal Principal { get; set; }
+
+        public decimal Interest { get; set; }
+
+        public decimal TotalOverdue { get; set; }
+
+        public int PeriodOfOutstanding { get; set; }
+
+        public decimal StandardAmount { get; set; }
+
+        public decimal SubStandardAmount { get; set; }
+
+        public decimal DoubtfulIAmount { get; set; }
+
+        public decimal DoubtfulIIAmount { get; set; }
+
+        public decimal DoubtfulIIIAmount { get; set; }
+
+        public decimal LossAssetAmount { get; set; }
+    }
+
+
+
+    public class AuditAssetClassificationSummarySaveRequest
+    {
+        public int KVSSId { get; set; }
+
+        public string FinancialYear { get; set; }
+
+        public int? TabId { get; set; }
+
+        public bool IsDraft { get; set; }
+
+        public List<AuditAssetClassificationSummaryDetail> Details { get; set; }
+
+        public decimal TotalOverdue { get; set; }
+
+        public decimal ODRate { get; set; }
+
+        public decimal ODProvisionRequired { get; set; }
+    }
+
+
+    public class AuditAssetClassificationSummaryDetail
+    {
+        public int SortOrder { get; set; }
+
+        public string Category { get; set; }
+
+        public int AccountCount { get; set; }
+
+        public decimal Outstanding { get; set; }
+
+        public decimal Rate { get; set; }
+
+        public decimal ProvisionRequired { get; set; }
+
+        public decimal OldProvision { get; set; }
+
+        public decimal RequiredProvision { get; set; }
+    }
+
+
+
+
+
+    // Another provision 
+
+    public class AuditorOtherProvisionModel
+    {
+        public long  Id { get; set; }
+
+        public int KVSSId { get; set; }
+
+        public string FinancialYear { get; set; }
+
+        public int HeaderId { get; set; }
+
+        public decimal? Provision { get; set; }
+
+        public decimal? ProvisionForAuditFees { get; set; }
+
+        public decimal? ProvisionForTaxes { get; set; }
+
+        public decimal? ProvisionForGratuity { get; set; }
+
+        public decimal? PLLeaveEncashmentProvision { get; set; }
+
+        public decimal? OtherProvisions { get; set; }
+
+        public bool IsDraft { get; set; }
+    }
+
+
+
+
+
+
+    public class AuditorOtherProvisionSaveRequest
+    {
+        public int Id { get; set; }
+
+        public int KVSSId { get; set; }
+
+        public string FinancialYear { get; set; }
+
+        public int HeaderId { get; set; }
+
+        public decimal Provision { get; set; }
+
+        public decimal ProvisionForAuditFees { get; set; }
+
+        public decimal ProvisionForTaxes { get; set; }
+
+        public decimal ProvisionForGratuity { get; set; }
+
+        public decimal PLLeaveEncashmentProvision { get; set; }
+
+        public decimal ProvisionForBadDebts { get; set; }
+
+        public decimal ProvisionForOverdueInterest { get; set; }
+
+        public bool IsDraft { get; set; }
+    }
+
+
 
 }
 

@@ -70,23 +70,23 @@ namespace Cooperative.Controllers
         }
 
         //old (running Live)
-        [HttpPost]
-        public int SaveKPIResult(List<KPIResultModel> model)
-        {
-            // bool isLocal = Request.Url.Host.Contains("localhost");
-            int result = new KPIModel().SaveKPIResult(model);
-
-            return result;
-        }
-
-        //new (running Local)
         //[HttpPost]
         //public int SaveKPIResult(List<KPIResultModel> model)
         //{
-        //    bool isLocal = Request.Url.Host.Contains("localhost");
-        //    int result = new KPIModel().SaveKPIResult(model, isLocal);
+        //    // bool isLocal = Request.Url.Host.Contains("localhost");
+        //    int result = new KPIModel().SaveKPIResult(model);
+
         //    return result;
         //}
+
+        //new (running Local)
+        [HttpPost]
+        public int SaveKPIResult(List<KPIResultModel> model)
+        {
+            bool isLocal = Request.Url.Host.Contains("localhost");
+            int result = new KPIModel().SaveKPIResult(model, isLocal);
+            return result;
+        }
 
 
         [HttpGet]
@@ -161,10 +161,10 @@ namespace Cooperative.Controllers
 
         [HttpGet]
         [ActionName("GetKPIDetails")]
-        public string GetSAKPIDetails(int officeId, int? pldbId, int month, string kpiFor, int DistrictId, int resionId = 0)
+        public string GetSAKPIDetails(int officeId, int? pldbId, int month, string kpiFor, int DistrictId, int resionId = 0 , string UnitResionId = "")
         {
             bool isLocal = Request.Url.Host.Contains("localhost");
-            DataTable dt = new KPIModel().GetKPIAllDetails(officeId, pldbId, month, kpiFor, DistrictId, isLocal, resionId);
+            DataTable dt = new KPIModel().GetKPIAllDetails(officeId, pldbId, month, kpiFor, DistrictId, isLocal, resionId, UnitResionId);
             return COMMON_FUNCTION.DataTableToJSONString(dt);
         }
 
@@ -172,7 +172,6 @@ namespace Cooperative.Controllers
         [ActionName("GetKPIValidationDate")]
         public string GetKPIValidationDate(string kpiFor)
         {
-
             DataTable dt = new KPIModel().GetKPIValidationDate(kpiFor);
             return COMMON_FUNCTION.DataTableToJSONString(dt);
         }
