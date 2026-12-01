@@ -11,8 +11,10 @@ MasterMod.controller("auditorBalanceSheetCtrl", function ($scope, $http) {
     $scope.TabList = [];
     $scope.HeaderList = []; 
 
-    $scope.KVSSSocietyID = '128090';
-    $scope.FinancialYear = '2025-26';
+    //$scope.KVSSSocietyID = '128090';
+    //$scope.FinancialYear = '2025-26';
+    $scope.KVSSSocietyID = 0;
+    $scope.FinancialYear = "";
     $scope.SelectedTabId = 1;
 
     // Change selected tab
@@ -29,8 +31,7 @@ MasterMod.controller("auditorBalanceSheetCtrl", function ($scope, $http) {
     };
 
     // Load tabs and parent/child headings from database
-    $scope.GetAuditAccountHeaderMaster = function (tabId) {
-
+    $scope.GetAuditAccountHeaderMaster = function (tabId) { 
         $http.get(SiteUrl + "/Auditor/GetAuditorBSHeaderMaster", {
             params: {
                 tabId: tabId,
@@ -319,6 +320,12 @@ MasterMod.controller("auditorBalanceSheetCtrl", function ($scope, $http) {
 
     // on page load
     $scope.OnPageLoad = function () {
+
+        var society = document.getElementById("hdnKVSSId");
+        var fy = document.getElementById("hdnFinancialYear");
+        $scope.KVSSSocietyID = society ? Number(society.value) : 0;
+        $scope.FinancialYear = fy ? fy.value : "";
+
         $scope._language = 'en-us';
         //$(".se-pre-con").fadeIn("slow");
         if (_language == 'en-us') {

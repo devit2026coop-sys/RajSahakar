@@ -109,10 +109,8 @@ MasterMod.controller("KVSSDepreciationScheduleCtrl",
 
             ).then(function (response) {
 
-                var data = response.data;
-
-                if (data.Success) {
-
+                var data = response.data; 
+                if (data.Success) { 
                     $scope.rows = angular.isString(data.DataList)
                         ? JSON.parse(data.DataList)
                         : (data.DataList || []);
@@ -454,8 +452,7 @@ MasterMod.controller("KVSSDepreciationScheduleCtrl",
                         alert(message);
                     }
                      
-                    window.location.href = SiteUrl +
-                        "/Auditor/AuditorDetailedAssetClassification";
+                    window.location.href = "/Auditor/AuditorDetailedAssetClassification";
 
                 }
                 else {
@@ -488,9 +485,7 @@ MasterMod.controller("KVSSDepreciationScheduleCtrl",
 
         $scope.BackTo = function () {
 
-            window.location.href =
-                SiteUrl +
-                "/KVSSAuditAccount/KVSSDepreciationSchedule";
+            window.location.href = "/Auditor/AuditorBankReconciliotion";
         };
 
        
