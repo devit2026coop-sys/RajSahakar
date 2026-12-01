@@ -3502,6 +3502,7 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.BigInt, model.KVSSId);
                 objDBAccess.AddParameterToCommand("@FinYearId", DBFactoryParameterType.NVarchar, model.FinYearId);
                 objDBAccess.AddParameterToCommand("@TabNo", DBFactoryParameterType.Int, model.TabNo);
+                objDBAccess.AddParameterToCommand("@BankId", DBFactoryParameterType.Int, model.BankId);
                 ds = objDBAccess.GetDataSet();
                 return ds;
             }
@@ -3536,6 +3537,7 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.BigInt, model.KVSSId);
                 objDBAccess.AddParameterToCommand("@FinYearId", DBFactoryParameterType.NVarchar, model.FinYearId);
                 objDBAccess.AddParameterToCommand("@TabNo", DBFactoryParameterType.Int, model.TabNo);
+                objDBAccess.AddParameterToCommand("@BankId", DBFactoryParameterType.Int, model.BankId);
                 ds = objDBAccess.GetDataSet();
                 return ds;
             }
@@ -3570,6 +3572,7 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.BigInt, model.KVSSId);
                 objDBAccess.AddParameterToCommand("@FinYearId", DBFactoryParameterType.NVarchar, model.FinYearId);
                 objDBAccess.AddParameterToCommand("@TabNo", DBFactoryParameterType.Int, model.TabNo);
+                objDBAccess.AddParameterToCommand("@BankId", DBFactoryParameterType.Int, model.BankId);
                 ds = objDBAccess.GetDataSet();
                 return ds;
             }
@@ -3604,6 +3607,7 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.BigInt, model.KVSSId);
                 objDBAccess.AddParameterToCommand("@FinYearId", DBFactoryParameterType.NVarchar, model.FinYearId);
                 objDBAccess.AddParameterToCommand("@TabNo", DBFactoryParameterType.Int, model.TabNo);
+                objDBAccess.AddParameterToCommand("@BankId", DBFactoryParameterType.Int, model.BankId);
                 ds = objDBAccess.GetDataSet();
                 return ds;
             }
@@ -3638,6 +3642,7 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.BigInt, model.KVSSId);
                 objDBAccess.AddParameterToCommand("@FinYearId", DBFactoryParameterType.NVarchar, model.FinYearId);
                 objDBAccess.AddParameterToCommand("@TabNo", DBFactoryParameterType.Int, model.TabNo);
+                objDBAccess.AddParameterToCommand("@BankId", DBFactoryParameterType.Int, model.BankId);
                 ds = objDBAccess.GetDataSet();
                 return ds;
             }
@@ -3672,6 +3677,7 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.BigInt, model.KVSSId);
                 objDBAccess.AddParameterToCommand("@FinYearId", DBFactoryParameterType.NVarchar, model.FinYearId);
                 objDBAccess.AddParameterToCommand("@TabNo", DBFactoryParameterType.Int, model.TabNo);
+                objDBAccess.AddParameterToCommand("@BankId", DBFactoryParameterType.Int, model.BankId);
                 ds = objDBAccess.GetDataSet();
                 return ds;
             }
@@ -3705,7 +3711,6 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@IsPermanent", DBFactoryParameterType.Bit, model.IsPermanent);
                 objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.BigInt, model.KVSSId);
                 objDBAccess.AddParameterToCommand("@FinYearId", DBFactoryParameterType.NVarchar, model.FinYearId);
-                objDBAccess.AddParameterToCommand("@TabNo", DBFactoryParameterType.Int, model.TabNo);
                 ds = objDBAccess.GetDataSet();
                 return ds;
             }
@@ -3741,6 +3746,7 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.BigInt, model.KVSSId);
                 objDBAccess.AddParameterToCommand("@FinYearId", DBFactoryParameterType.NVarchar, model.FinYearId);
                 objDBAccess.AddParameterToCommand("@TabNo", DBFactoryParameterType.Int, model.TabNo);
+                objDBAccess.AddParameterToCommand("@BankId", DBFactoryParameterType.Int, model.BankId);
                 ds = objDBAccess.GetDataSet();
                 return ds;
             }
@@ -3864,5 +3870,6 @@ namespace Cooperative.Models
         public long KVSSId { get; set; }
         public string FinYearId { get; set; }
         public int TabNo { get; set; }
+        public int BankId { get; set; }
     }
 }

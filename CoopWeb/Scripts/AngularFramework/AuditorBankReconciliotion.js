@@ -14,7 +14,6 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
     $scope.DirectDeposits = [];
     $scope.BankCharges = [];
     $scope.DishonouredCheques = [];
-    $scope.BankAccountDetails = [];
     $scope.BankSummaryDetails = [];
     $scope.IssuedCheckTotalAmt = "0.00";
     $scope.UnclearedChequeTotalAmt = "0.00";
@@ -23,8 +22,10 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
     $scope.BankChargeTotalAmt = "0.00";
     $scope.DishonouredChequeTotalAmt = "0.00";
     $scope.KVSSName = "";
-    $scope.FinYearName = "2025-26";
-    $scope.KVSSId = 128090;
+    $scope.FinYearName = "";
+    $scope.KVSSId = 0;
+    $scope.RedirectPage = "";
+    $scope.MasterId = 0;
 
 
     // on page load
@@ -57,6 +58,20 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
         $scope.directDepositeAddRow();
         $scope.bankChargesAddRow();
         $scope.dishonouredChequeAddRow();
+        let urlParams = new URLSearchParams(window.location.search);
+        $scope.MasterId = urlParams.get('HeaderId');
+        if ($scope.MasterId != null && $scope.MasterId > 0) {
+            $scope.GetAuditorKVSSData();
+        }
+
+        $scope.RedirectPage = $("#hdnAlert").val();
+        if ($scope.RedirectPage != null && $scope.RedirectPage != "") {
+            ShowOkMessage("Warning", $scope.RedirectPage, function () {
+                setTimeout(function () {
+                    window.location.href = SiteUrl + 'Auditor/AuditorEquityLiabilities';
+                }, 5000);
+            });
+        }
     };
 
     $scope.getTabsData = function () {
@@ -67,8 +82,7 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
             { Id: 4, Name: "Direct Deposits", IsSaved: false },
             { Id: 5, Name: "Bank Charges", IsSaved: false },
             { Id: 6, Name: "Dishonoured Cheques", IsSaved: false },
-            { Id: 7, Name: "Summary", IsSaved: false },
-            { Id: 8, Name: "Bank Details", IsSaved: false }
+            { Id: 7, Name: "Summary", IsSaved: false }
 
         ];
     };
@@ -76,14 +90,12 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
     $scope.OpenTab = function (tabId) {
         if ($scope.IsSaving) return;
 
-        //if (tabId > $scope.MaxAllowedTab) {
-        //    ShowOkMessage("Warning", "Please save the previous tab first.", function () { return; });
-        //    return;
-        //}
+        if (tabId > $scope.MaxAllowedTab) {
+            ShowOkMessage("Warning", "Please save the previous tab first.", function () { return; });
+            return;
+        }
 
         $scope.ActiveTab = tabId;
-        if ($scope.ActiveTab == 7) { $scope.GetAuditorBankSummaryData(); }
-        if ($scope.ActiveTab == 8) { $scope.GetAuditorBankDetailData(); }
     };
     $scope.PreviousTab = function () {
         if ($scope.IsSaving) return;
@@ -108,21 +120,22 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
                 let res = JSON.parse(response.data.Result.Data.resData);
                 if (res != null && res.length > 0 && res[0].Status == "1") {
                     currentTab.IsSaved = true;
-                    var currentIndex = $scope.TabsList.indexOf(currentTab);
-                    if (currentIndex < $scope.TabsList.length - 1) {
-                        var nextTab = $scope.TabsList[currentIndex + 1];
-                        $scope.MaxAllowedTab = Math.max($scope.MaxAllowedTab, nextTab.Id);
-                        $scope.ActiveTab = nextTab.Id;
-                        if (currentTab.Id == 7) {
-                            $scope.GetAuditorBankSummaryData();
+                    ShowOkMessage("Success", res[0].Message, function () {
+                        var currentIndex = $scope.TabsList.indexOf(currentTab);
+                        if (currentIndex < $scope.TabsList.length - 1) {
+                            var nextTab = $scope.TabsList[currentIndex + 1];
+                            $scope.MaxAllowedTab = Math.max($scope.MaxAllowedTab, nextTab.Id);
+                            $scope.ActiveTab = nextTab.Id;
+                            if (nextTab.Id == 7) {
+                                $scope.GetAuditorBankSummaryData();
+                            }
                         }
-                        if (currentTab.Id == 8) {
-                            $scope.GetAuditorBankDetailData();
+                        else {
+                            ShowOkMessage("Success", "All tabs saved successfully.", function () {
+                                window.location.href = '/auditor/AuditorBankReconciliotionDetail';
+                            });
                         }
-                    }
-                    else {
-                        ShowOkMessage("Success", "All tabs saved successfully.", function () { window.location.href = SiteUrl + 'KVSSAuditAccount/KVSSDepreciationSchedule'; });
-                    }
+                    });
                 } else {
                     ShowOkMessage("Success", res != null && res.length > 0 ? res[0].Message : "Data not saved.", function () {
 
@@ -141,7 +154,6 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
     };
 
     $scope.SaveCurrentTab = function (tabId, isFinal) {
-        debugger;
         switch (tabId) {
             case 1:
                 let issuesCheckValidatedField = ["ChequeDate", "ChequeNo", "PartyName", "BankName", "Amount"];
@@ -154,7 +166,8 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
                     IsPermanent: isFinal,
                     KVSSId: $scope.KVSSId,
                     FinYearId: $scope.FinYearName,
-                    TabNo: tabId //tabId
+                    TabNo: tabId, //tabId
+                    BankId: $scope.MasterId
                 };
 
                 return $http.post(SiteUrl + "/Auditor/SaveAuditorBankReconciliation", requestData);
@@ -170,7 +183,8 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
                     IsPermanent: isFinal,
                     KVSSId: $scope.KVSSId,
                     FinYearId: $scope.FinYearName,
-                    TabNo: tabId //tabId
+                    TabNo: tabId, //tabId
+                    BankId: $scope.MasterId
                 };
 
                 return $http.post(SiteUrl + "/Auditor/SaveAuditorBankReconciliation", requestData);
@@ -181,7 +195,8 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
                     IsPermanent: isFinal,
                     KVSSId: $scope.KVSSId,
                     FinYearId: $scope.FinYearName,
-                    TabNo: tabId //tabId
+                    TabNo: tabId, //tabId
+                    BankId: $scope.MasterId
                 };
                 return $http.post(SiteUrl + "/Auditor/SaveAuditorBankReconciliation", requestData);
 
@@ -191,7 +206,8 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
                     IsPermanent: isFinal,
                     KVSSId: $scope.KVSSId,
                     FinYearId: $scope.FinYearName,
-                    TabNo: tabId //tabId
+                    TabNo: tabId,//tabId
+                    BankId: $scope.MasterId
                 };
                 return $http.post(SiteUrl + "/Auditor/SaveAuditorBankReconciliation", requestData);
 
@@ -201,7 +217,8 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
                     IsPermanent: isFinal,
                     KVSSId: $scope.KVSSId,
                     FinYearId: $scope.FinYearName,
-                    TabNo: tabId //tabId
+                    TabNo: tabId, //tabId
+                    BankId: $scope.MasterId
                 };
                 return $http.post(SiteUrl + "/Auditor/SaveAuditorBankReconciliation", requestData);
 
@@ -211,7 +228,8 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
                     IsPermanent: isFinal,
                     KVSSId: $scope.KVSSId,
                     FinYearId: $scope.FinYearName,
-                    TabNo: tabId //tabId
+                    TabNo: tabId,//tabId
+                    BankId: $scope.MasterId
                 };
                 return $http.post(SiteUrl + "/Auditor/SaveAuditorBankReconciliation", requestData);
             case 7:
@@ -220,18 +238,11 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
                     IsPermanent: isFinal,
                     KVSSId: $scope.KVSSId,
                     FinYearId: $scope.FinYearName,
-                    TabNo: tabId //tabId
+                    TabNo: tabId, //tabId
+                    BankId: $scope.MasterId
                 };
                 return $http.post(SiteUrl + "/Auditor/SaveAuditorBankReconciliation", requestData);
-            case 8:
-                var requestData = {
-                    JsonData: angular.toJson($scope.BankAccountDetails || []),
-                    IsPermanent: isFinal,
-                    KVSSId: $scope.KVSSId,
-                    FinYearId: $scope.FinYearName,
-                    TabNo: tabId //tabId
-                };
-                return $http.post(SiteUrl + "/Auditor/SaveAuditorBankReconciliation", requestData);
+
             default:
                 return $q.reject("Invalid tab");
         }
@@ -408,22 +419,15 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
 
     };
 
-    $scope.GetAuditorBankDetailData = function () {
-        $scope.AuditorliabilityData = [];
+    $scope.GetAuditorKVSSData = function () {
         $(".se-pre-con").fadeIn("slow");
-        $http.get(SiteUrl + "/Auditor/GetAuditorBankReconciliotionDetail?ParentHeaderId=" + 43).success(function (data) {
-            if (data.Result.Data && data.Result.Data.bankAccountData) {
-                $scope.BankAccountDetails = JSON.parse(data.Result.Data.bankAccountData);
+        $http.get(SiteUrl + "/Auditor/GetAuditorSocietyDetails").success(function (data) {
+            if (data.Result.Data && data.Result.Data.societyDetail) {
                 if (data.Result.Data.societyDetail) {
                     $scope.KVSSName = data.Result.Data.societyDetail.AuditKVSSName;
                     $scope.FinYearName = data.Result.Data.societyDetail.FinancialYearName;
                     $scope.KVSSId = data.Result.Data.societyDetail.KVSSId;
                 }
-                console.table($scope.BankAccountDetails);
-                $scope.CalculateNetDifferenceAmt();
-                //$scope.CalculteDebitAmt();
-                //$scope.CalculteOpeningAmt();
-                //$scope.CalculteClosingAmt();
             }
             $(".se-pre-con").fadeOut("slow");
         }).error(function () {
@@ -432,26 +436,9 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
 
     };
 
-    $scope.CalculateDiffrentAmt = function () {
-        $scope.BankAccountDetails.forEach(function (item) {
-            let balanceSheet = parseFloat(item.BalanceAsPerBalanceSheet) || 0;
-            let bankStatement = parseFloat(item.BalanceAsPerBankStatement) || 0;
-            item.Difference = (balanceSheet - bankStatement).toFixed(2);
-            $scope.CalculateNetDifferenceAmt();
-        });
-
+    $scope.BackTo = function () {
+        window.location.href = '/Auditor/AuditorBankReconciliotiondetail';
     };
-    $scope.CalculateNetDifferenceAmt = function () {
-        $scope.BankAccountDetails.forEach(function (item) {
-            let difference = parseFloat(item.Difference) || 0;
-            let reconciliationAmount = parseFloat(item.BankReconciliationAmount) || 0;
-            item.NetDifference = (difference - reconciliationAmount).toFixed(2);
-        });
-    };
-
-    //$scope.BackTo = function () {
-    //    window.location.href = '/Auditor/AuditorAssestAndExpences';
-    //};
 
     //$scope.NextStep = function () {
     //    window.location.href = '/Auditor/AuditorDepreciationSchedule';

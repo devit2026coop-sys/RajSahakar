@@ -35,7 +35,7 @@ namespace Cooperative.Controllers
             ].ConnectionString;
 
         [HttpGet]
-        public ActionResult KVSSDepreciationSchedule() 
+        public ActionResult KVSSDepreciationSchedule()
         {
             int KVSSId = 0;
             string finYear = "";
@@ -50,10 +50,7 @@ namespace Cooperative.Controllers
 
             if (Session["KVSSId"] != null)
             {
-                int.TryParse(
-                    Convert.ToString(Session["KVSSId"]),
-                    out KVSSId
-                );
+                int.TryParse(Convert.ToString(Session["KVSSId"]), out KVSSId);
             }
 
             if (KVSSId <= 0)
