@@ -203,7 +203,7 @@ MasterMod.controller("auditorAssestAndExpencesCtrl", function ($scope, $http) {
         window.location.href = '/Auditor/AuditorliabilityAndIncome';
     };
     $scope.NextStep = function () {
-        window.location.href = '/Auditor/AuditorBankReconciliotion';
+        window.location.href = '/Auditor/AuditorBankReconciliotionDetail';
     };
 
 
