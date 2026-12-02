@@ -213,7 +213,7 @@ MasterMod.controller("auditorliabilityAndIncomeCtrl", function ($scope, $http) {
 
     };
     $scope.BackTo = function () {
-        window.location.href = '/Auditor/AuditorStockList';
+        window.location.href = '/Auditor/AuditorPurchaseSale';
     };
     $scope.NextStep = function () {
         window.location.href = '/Auditor/AuditorAssestAndExpences';
