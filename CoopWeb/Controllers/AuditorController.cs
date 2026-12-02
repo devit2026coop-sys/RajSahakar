@@ -1041,24 +1041,62 @@ namespace Cooperative.Controllers
 
         public ActionResult AuditorliabilityAndIncome()
         {
-            Session["FinancialYear"].ToString();
-            Session["KVSSId"].ToString();
+            if (Convert.ToInt32(Session["KVSSId"] ?? 0) == 0 && string.IsNullOrEmpty(Convert.ToString(Session["FinancialYear"])))
+            {
+                TempData["Message"] = "Please select KVSS and Financial Year first.";
+            }
+
             return View();
+
+            //Session["FinancialYear"].ToString();
+            //Session["KVSSId"].ToString();
+            //return View();
         }
 
         public ActionResult AuditorAssestAndExpences()
         {
-            Session["FinancialYear"].ToString();
-            Session["KVSSId"].ToString();
+            if (Convert.ToInt32(Session["KVSSId"] ?? 0) == 0 && string.IsNullOrEmpty(Convert.ToString(Session["FinancialYear"])))
+            {
+                TempData["Message"] = "Please select KVSS and Financial Year first.";
+            }
+
+            return View();
+
+            //Session["FinancialYear"].ToString();
+            //Session["KVSSId"].ToString();
+            //return View();
+        }
+
+        public ActionResult AuditorBankReconciliotion(int? HeaderId)
+        {
+            if (Convert.ToInt32(Session["KVSSId"] ?? 0) == 0 && string.IsNullOrEmpty(Convert.ToString(Session["FinancialYear"])))
+            {
+                TempData["Message"] = "Please select KVSS and Financial Year first.";
+            }
             return View();
         }
 
-        public ActionResult AuditorBankReconciliotion()
+
+        public ActionResult AuditorBankReconciliotionDetail()
         {
-            Session["FinancialYear"].ToString();
-            Session["KVSSId"].ToString();
+            Session["KVSSId"] = 128090;
+            Session["FinancialYear"] = "2025-26";
+            if (Convert.ToInt32(Session["KVSSId"] ?? 0) == 0 && string.IsNullOrEmpty(Convert.ToString(Session["FinancialYear"])))
+            {
+                TempData["Message"] = "Please select KVSS and Financial Year first.";
+            }
+
             return View();
+
+
+
+            //Session["FinancialYear"].ToString();
+            //Session["KVSSId"].ToString();
+            //return View();
         }
+
+
+
 
         public ActionResult AuditorDepreciationSchedule()
         {
@@ -1905,9 +1943,9 @@ namespace Cooperative.Controllers
                 }
 
                 DataSet ds = new AuditorModel()
-    .GetAuditOtherProvision(
-        kvssId.Value,
-        financialYear);
+.GetAuditAssetClassificationSummary(
+  kvssId.Value,
+  financialYear, 1);
 
                 var summaryList = new List<object>();
 
@@ -2515,6 +2553,85 @@ namespace Cooperative.Controllers
             return Json(new { Result = response }, JsonRequestBehavior.AllowGet);
         }
 
+
+        [HttpGet]
+        public JsonResult GetAuditorSocietyDetails()
+        {
+            var response = new APIResponce();
+            try
+            {
+                int KVSSId = Convert.ToInt32(Session["KVSSId"] ?? 0);
+                string FinancialYearName = Convert.ToString(Session["FinancialYear"] ?? "");
+                string AuditKVSSName = "";
+
+                if (KVSSId > 0 && !string.IsNullOrWhiteSpace(FinancialYearName))
+                {
+                    var dt = _societyService.ServiceGetSocietyNameById(KVSSId);
+                    if (dt != null && dt.Rows.Count > 0)
+                    {
+                        AuditKVSSName = Convert.ToString(dt.Rows[0]["SocietyName"]);
+                    }
+                }
+
+                response.Data = new { societyDetail = new { AuditKVSSName, FinancialYearName, KVSSId } };
+                response.Status = "200";
+                response.Message = "Success";
+            }
+            catch (Exception ex)
+            {
+                response.Status = "500";
+                response.Message = "Internal Server Error.";
+            }
+
+            return Json(new { Result = response }, JsonRequestBehavior.AllowGet);
+        }
+
+
+        [HttpGet]
+        public JsonResult GetAuditorBankReconciliationTabWise(int TabNo = 0, int headerId = 0)
+        {
+            var response = new APIResponce();
+
+            try
+            {
+                int KVSSId = Convert.ToInt32(Session["KVSSId"] ?? 0);
+                string FinancialYearName = Convert.ToString(Session["FinancialYear"]);
+
+                string AuditKVSSName = "";
+                string TabWiseData = "[]";
+
+                if (KVSSId > 0 && !string.IsNullOrWhiteSpace(FinancialYearName))
+                {
+                    var ds = _auditorService.GetAuditorBankReconciliationTabWise(KVSSId, FinancialYearName, TabNo, headerId);
+                    if (ds != null && ds.Tables.Count > 0)
+                    {
+                        TabWiseData = COMMON_FUNCTION.DataTableToJSONString(ds.Tables[0]);
+                    }
+                }
+
+                response.Data = new
+                {
+                    societyDetail = new
+                    {
+                        AuditKVSSName,
+                        FinancialYearName,
+                        KVSSId
+                    },
+                    TabWiseData = TabWiseData
+                };
+
+                response.Status = "200";
+                response.Message = "Success";
+            }
+            catch (Exception ex)
+            {
+                response.Status = "500";
+                response.Message = "Internal Server Error.";
+            }
+
+            return Json(new { Result = response }, JsonRequestBehavior.AllowGet);
+        }
+
         [HttpGet]
         public JsonResult GetAuditorBankReconciliotionDetail(int ParentHeaderId = 0)
         {
@@ -2610,10 +2727,6 @@ namespace Cooperative.Controllers
                         ds = _auditorService.SaveBankReconciliationSummary(requestData);
                         break;
 
-                    case 8:
-                        ds = _auditorService.SaveBankAccountDetails(requestData);
-                        break;
-
                     default:
                         response.Status = "400";
                         response.Message = "Invalid Data Please try again.";
@@ -2644,7 +2757,49 @@ namespace Cooperative.Controllers
 
             return Json(new { Result = response }, JsonRequestBehavior.AllowGet);
         }
+
+        [HttpPost]
+        public JsonResult SaveBankAccountDetails(AuditorBankReconciliationModel requestData)
+        {
+            var response = new APIResponce();
+            try
+            {
+                if (requestData == null)
+                {
+                    response.Status = "400";
+                    response.Message = "No data found.";
+                    return Json(new { Result = response });
+                }
+
+                var ds = _auditorService.SaveBankAccountDetails(requestData);
+                if (ds != null && ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0)
+                {
+                    response.Data = new
+                    {
+                        resData = COMMON_FUNCTION.DataTableToJSONString(ds.Tables[0])
+                    };
+
+                    response.Status = "200";
+                    response.Message = "Success";
+                }
+                else
+                {
+                    response.Status = "500";
+                    response.Message = "Data not saved.";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Status = "500";
+                response.Message = ex.Message;
+            }
+
+            return Json(new { Result = response }, JsonRequestBehavior.AllowGet);
+        }
+
         #endregion
+
+
 
 
         [HttpGet]

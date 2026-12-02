@@ -14,6 +14,7 @@ MasterMod.controller("auditorAssestAndExpencesCtrl", function ($scope, $http) {
     $scope.KVSSName = "";
     $scope.FinYearName = "";
     $scope.KVSSId = 0;
+    $scope.RedirectPage = "";
 
     $scope.OnPageLoad = function () {
         $scope._language = 'en-us';
@@ -31,6 +32,16 @@ MasterMod.controller("auditorAssestAndExpencesCtrl", function ($scope, $http) {
                 alert("Error while translation");
             });
         }
+
+        $scope.RedirectPage = $("#hdnAlert").val();
+        if ($scope.RedirectPage != null && $scope.RedirectPage != "") {
+            ShowOkMessage("Warning", $scope.RedirectPage, function () {
+                setTimeout(function () {
+                    window.location.href = SiteUrl + 'Auditor/AuditorEquityLiabilities';
+                }, 5000);
+            });
+        }
+
         $scope.GetAuditorAssestExpencesData();
     };
     $scope.CalculteCreditAmt = function () {
@@ -192,7 +203,7 @@ MasterMod.controller("auditorAssestAndExpencesCtrl", function ($scope, $http) {
         window.location.href = '/Auditor/AuditorliabilityAndIncome';
     };
     $scope.NextStep = function () {
-        window.location.href = '/Auditor/AuditorBankReconciliotion';
+        window.location.href = '/Auditor/AuditorBankReconciliotionDetail';
     };
 
 
