@@ -312,7 +312,8 @@ MasterMod.controller("auditorPurchaseSaleCtrl", function ($scope, $http) {
 
                 if (response > 0) {
                     alert("Data saved Successfully.");
-                    $scope.GetAllAuditorSalePurchaseList();
+                    //$scope.GetAllAuditorSalePurchaseList();
+                    window.location.href = '/Auditor/AuditorliabilityAndIncome';
                 } else {
                     alert("Unable to save data.");
                 }
@@ -379,7 +380,7 @@ MasterMod.controller("auditorPurchaseSaleCtrl", function ($scope, $http) {
     };
 
     $scope.NextStep = function () {
-        window.location.href = '/Auditor/AuditorStockList';
+        window.location.href = '/Auditor/AuditorliabilityAndIncome';
     };
 
     $scope.OnPageLoad();

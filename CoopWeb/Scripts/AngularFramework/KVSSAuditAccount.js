@@ -10,10 +10,9 @@ KVSSAuditAccountModule.controller("KVSSAuditAccountCont", ["$scope", "$http", fu
     var notify = function (msg, error) {
         if (typeof toastr !== "undefined") { error ? toastr.error(msg) : toastr.success(msg); }
         else { alert(msg); }
-    };
-
-    $scope.SocietyId = "1";// Number(document.getElementById("hdnSocietyId").value) || 0;
-    $scope.ReportingFY = "2026-27";// document.getElementById("hdnFinancialYear").value || "2026-27";
+    }; 
+    $scope.SocietyId = Number(document.getElementById("hdnSocietyId").value) || 0;
+    $scope.ReportingFY =  document.getElementById("hdnFinancialYear").value || "2026-27";
     $scope.PreviousFY = function (fy) {
         if (!validFY(fy)) return "";
         var y = Number(fy.substring(0, 4)) - 1;
@@ -119,13 +118,13 @@ KVSSAuditAccountModule.controller("KVSSAuditAccountCont", ["$scope", "$http", fu
         }
     };
 
-    $scope.GetAccount = function () {
+    $scope.GetAccount = function () { 
         if (!$scope.SocietyId || !$scope.FinancialYear) { $scope.ErrorMessage = "Valid SocietyId and Financial Year required."; return; }
         $scope.IsLoading = true;
         $scope.ErrorMessage = "";
         $http.get(API.Get, { params: { societyId: $scope.SocietyId, financialYear: $scope.FinancialYear, accountId: $scope.AccountId } })
-            .then(function (response) {
-                var data = response.data || {};
+            .then(function (response) { 
+                var data = response.data || {}; 
                 if (data.Success === false) throw new Error(data.Message || "Unable to load account.");
                 $scope.EntryId = Number((data.Header || {}).EntryId) || 0;
                 $scope.EntryStatus = (data.Header || {}).EntryStatus || "Draft";

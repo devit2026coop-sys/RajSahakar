@@ -14,6 +14,7 @@ MasterMod.controller("auditorliabilityAndIncomeCtrl", function ($scope, $http) {
     $scope.KVSSName = "";
     $scope.FinYearName = "";
     $scope.KVSSId = 0;
+    $scope.RedirectPage = "";
 
     // on page load
     $scope.OnPageLoad = function () {
@@ -34,6 +35,16 @@ MasterMod.controller("auditorliabilityAndIncomeCtrl", function ($scope, $http) {
             });
 
         }
+
+        $scope.RedirectPage = $("#hdnAlert").val();
+        if ($scope.RedirectPage != null && $scope.RedirectPage != "") {
+            ShowOkMessage("Warning", $scope.RedirectPage, function () {
+                setTimeout(function () {
+                    window.location.href = SiteUrl + 'Auditor/AuditorEquityLiabilities';
+                }, 5000);
+            });
+        }
+
         //$scope.GetMasterHeadingData();
         $scope.GetAuditorliabilityIncomeData();
     };
@@ -171,7 +182,7 @@ MasterMod.controller("auditorliabilityAndIncomeCtrl", function ($scope, $http) {
                 if (res != null && res.length > 0) {
                     if (res[0].Status == "1") {
                         ShowOkMessage("Success", res[0].Message, function () {
-                            location.reload();
+                            window.location.href = '/Auditor/AuditorAssestAndExpences';
                         });
                     } else {
                         ShowOkMessage("Warning", "Record not saved", function () {
@@ -202,7 +213,7 @@ MasterMod.controller("auditorliabilityAndIncomeCtrl", function ($scope, $http) {
 
     };
     $scope.BackTo = function () {
-        window.location.href = '/Auditor/AuditorStockList';
+        window.location.href = '/Auditor/AuditorPurchaseSale';
     };
     $scope.NextStep = function () {
         window.location.href = '/Auditor/AuditorAssestAndExpences';

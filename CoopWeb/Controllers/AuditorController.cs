@@ -25,6 +25,8 @@ namespace Cooperative.Controllers
     public class AuditorController : BaseController
     {
         UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
+        AuditorModel _auditorService = new AuditorModel(new FileLogger());
+        SocietyModel _societyService = new SocietyModel(new FileLogger());
         // GET: Auditor
         #region Auditor
         [HttpGet]
@@ -1162,18 +1164,62 @@ namespace Cooperative.Controllers
 
         public ActionResult AuditorliabilityAndIncome()
         {
+            if (Convert.ToInt32(Session["KVSSId"] ?? 0) == 0 && string.IsNullOrEmpty(Convert.ToString(Session["FinancialYear"])))
+            {
+                TempData["Message"] = "Please select KVSS and Financial Year first.";
+            }
+
             return View();
+
+            //Session["FinancialYear"].ToString();
+            //Session["KVSSId"].ToString();
+            //return View();
         }
 
         public ActionResult AuditorAssestAndExpences()
         {
+            if (Convert.ToInt32(Session["KVSSId"] ?? 0) == 0 && string.IsNullOrEmpty(Convert.ToString(Session["FinancialYear"])))
+            {
+                TempData["Message"] = "Please select KVSS and Financial Year first.";
+            }
+
+            return View();
+
+            //Session["FinancialYear"].ToString();
+            //Session["KVSSId"].ToString();
+            //return View();
+        }
+
+        public ActionResult AuditorBankReconciliotion(int? HeaderId)
+        {
+            if (Convert.ToInt32(Session["KVSSId"] ?? 0) == 0 && string.IsNullOrEmpty(Convert.ToString(Session["FinancialYear"])))
+            {
+                TempData["Message"] = "Please select KVSS and Financial Year first.";
+            }
             return View();
         }
 
-        public ActionResult AuditorBankReconciliotion()
+
+        public ActionResult AuditorBankReconciliotionDetail()
         {
+            Session["KVSSId"] = 128090;
+            Session["FinancialYear"] = "2025-26";
+            if (Convert.ToInt32(Session["KVSSId"] ?? 0) == 0 && string.IsNullOrEmpty(Convert.ToString(Session["FinancialYear"])))
+            {
+                TempData["Message"] = "Please select KVSS and Financial Year first.";
+            }
+
             return View();
+
+
+
+            //Session["FinancialYear"].ToString();
+            //Session["KVSSId"].ToString();
+            //return View();
         }
+
+
+
 
         public ActionResult AuditorDepreciationSchedule()
         {
@@ -2395,6 +2441,797 @@ namespace Cooperative.Controllers
             }
         }
 
+
+        #region Added By Narpat Kumawat Audit MPR Pages
+
+        [HttpGet]
+        public JsonResult GetAuditorliabilityHeading(string actionName = "")
+        {
+            AuditorModel objModal = new AuditorModel(new FileLogger());
+            var responce = new APIResponce();
+            try
+            {
+                var ds = objModal.GetAuditorliabilityIncomeHeading(actionName);
+
+                if (ds != null)
+                {
+                    responce.Data = new
+                    {
+                        headingData = ds.Tables.Count > 0 ? COMMON_FUNCTION.DataTableToJSONString(ds.Tables[0]) : null,
+                    };
+                    responce.Status = "200";
+                    responce.Message = "Success";
+                }
+                else
+                {
+                    responce.Status = "404";
+                    responce.Message = "Record not founds.";
+                }
+            }
+            catch (Exception ex)
+            {
+                responce.Status = "500";
+                responce.Message = "Internal Server Error.";
+            }
+
+            return Json(new { Result = responce }, JsonRequestBehavior.AllowGet);
+        }
+        [HttpGet]
+        public JsonResult GetAuditorAssestExpencesHeading(string actionName = "")
+        {
+
+            var responce = new APIResponce();
+            try
+            {
+                var ds = _auditorService.GetAuditorAssestExpencesHeading(actionName);
+
+                if (ds != null)
+                {
+                    responce.Data = new
+                    {
+                        headingData = ds.Tables.Count > 0 ? COMMON_FUNCTION.DataTableToJSONString(ds.Tables[0]) : null,
+                    };
+                    responce.Status = "200";
+                    responce.Message = "Success";
+                }
+                else
+                {
+                    responce.Status = "404";
+                    responce.Message = "Record not founds.";
+                }
+            }
+            catch (Exception ex)
+            {
+                responce.Status = "500";
+                responce.Message = "Internal Server Error.";
+            }
+
+            return Json(new { Result = responce }, JsonRequestBehavior.AllowGet);
+        }
+
+
+        [HttpPost]
+        public JsonResult SaveAuditorliabilityAndIncome(List<AuditorLiabilityAndIncomeMasterModel> model)
+        {
+            var response = new APIResponce();
+            try
+            {
+                if (model == null || model.Count == 0)
+                {
+                    response.Status = "400";
+                    response.Message = "No data found.";
+                    return Json(new { Result = response });
+                }
+
+                var ds = _auditorService.SaveAuditorLiabilityAndIncomeMaster(model);
+                if (ds != null && ds.Tables.Count > 0)
+                {
+                    response.Data = new
+                    {
+                        resData = COMMON_FUNCTION.DataTableToJSONString(ds.Tables[0])
+                    };
+                    response.Status = "200";
+                    response.Message = "Success";
+                }
+                else
+                {
+                    response.Status = "500";
+                    response.Message = "Data not saved.";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Status = "500";
+                response.Message = ex.Message;
+            }
+
+            return Json(new { Result = response });
+        }
+
+        [HttpGet]
+        public JsonResult GetAuditorliabilityIncomeData()
+        {
+            var response = new APIResponce();
+
+            try
+            {
+                int KVSSId = Convert.ToInt32(Session["KVSSId"] ?? 0);
+                string FinancialYearName = Convert.ToString(Session["FinancialYear"]);
+
+                string AuditKVSSName = "";
+                string auditorData = "[]";
+
+                if (KVSSId > 0 && !string.IsNullOrWhiteSpace(FinancialYearName))
+                {
+                    var dt = _societyService.ServiceGetSocietyNameById(KVSSId);
+                    if (dt != null && dt.Rows.Count > 0)
+                    {
+                        AuditKVSSName = Convert.ToString(dt.Rows[0]["SocietyName"]);
+                    }
+                    var ds = _auditorService.GetAuditorliabilityIncomeData(KVSSId, FinancialYearName);
+                    if (ds != null && ds.Tables.Count > 0)
+                    {
+                        auditorData = COMMON_FUNCTION.DataTableToJSONString(ds.Tables[0]);
+                    }
+                }
+
+                response.Data = new
+                {
+                    societyDetail = new
+                    {
+                        AuditKVSSName,
+                        FinancialYearName,
+                        KVSSId
+                    },
+                    auditorData = auditorData
+                };
+
+                response.Status = "200";
+                response.Message = "Success";
+            }
+            catch (Exception ex)
+            {
+                response.Status = "500";
+                response.Message = "Internal Server Error.";
+            }
+
+            return Json(new { Result = response }, JsonRequestBehavior.AllowGet);
+        }
+
+        [HttpPost]
+        public JsonResult SaveAuditorAssestAndExpences(List<AuditorAssestExpencesMasterModel> model)
+        {
+            var response = new APIResponce();
+
+            try
+            {
+                if (model == null || model.Count == 0)
+                {
+                    response.Status = "400";
+                    response.Message = "No data found.";
+                    return Json(new { Result = response });
+                }
+
+                var ds = _auditorService.SaveAuditorAssestAndExpencesMaster(model);
+                if (ds != null && ds.Tables.Count > 0)
+                {
+                    response.Data = new
+                    {
+                        resData = COMMON_FUNCTION.DataTableToJSONString(ds.Tables[0])
+                    };
+                    response.Status = "200";
+                    response.Message = "Success";
+                }
+                else
+                {
+                    response.Status = "500";
+                    response.Message = "Data not saved.";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Status = "500";
+                response.Message = ex.Message;
+            }
+
+            return Json(new { Result = response });
+        }
+
+        [HttpGet]
+        public JsonResult GetAuditorAssestExpencesData()
+        {
+            var responce = new APIResponce();
+            try
+            {
+                int KVSSId = Convert.ToInt32(Session["KVSSId"] ?? 0);
+                string FinancialYearName = Convert.ToString(Session["FinancialYear"]);
+
+                string AuditKVSSName = "";
+                string auditorData = "[]";
+
+                if (KVSSId > 0 && !string.IsNullOrWhiteSpace(FinancialYearName))
+                {
+                    var dt = _societyService.ServiceGetSocietyNameById(KVSSId);
+                    if (dt != null && dt.Rows.Count > 0)
+                    {
+                        AuditKVSSName = Convert.ToString(dt.Rows[0]["SocietyName"]);
+                    }
+                    var ds = _auditorService.GetAuditorAssestExpencesData(KVSSId, FinancialYearName);
+                    if (ds != null && ds.Tables.Count > 0)
+                    {
+                        auditorData = COMMON_FUNCTION.DataTableToJSONString(ds.Tables[0]);
+                    }
+                }
+
+                responce.Data = new
+                {
+                    societyDetail = new
+                    {
+                        AuditKVSSName,
+                        FinancialYearName,
+                        KVSSId
+                    },
+                    auditorData = auditorData
+                };
+
+                responce.Status = "200";
+                responce.Message = "Success";
+            }
+            catch (Exception ex)
+            {
+                responce.Status = "500";
+                responce.Message = "Internal Server Error.";
+            }
+            return Json(new { Result = responce }, JsonRequestBehavior.AllowGet);
+        }
+
+
+        [HttpGet]
+        public JsonResult GetAuditorBankSummaryDetails()
+        {
+            var response = new APIResponce();
+
+            try
+            {
+                int KVSSId = Convert.ToInt32(Session["KVSSId"] ?? 0);
+                string FinancialYearName = Convert.ToString(Session["FinancialYear"]);
+
+                string AuditKVSSName = "";
+                string bankAccountData = "[]";
+
+                if (KVSSId > 0 && !string.IsNullOrWhiteSpace(FinancialYearName))
+                {
+                    var dt = _societyService.ServiceGetSocietyNameById(KVSSId);
+                    if (dt != null && dt.Rows.Count > 0)
+                    {
+                        AuditKVSSName = Convert.ToString(dt.Rows[0]["SocietyName"]);
+                    }
+                    var ds = _auditorService.GetAuditorBankSummaryData(KVSSId, FinancialYearName);
+                    if (ds != null && ds.Tables.Count > 0)
+                    {
+                        bankAccountData = COMMON_FUNCTION.DataTableToJSONString(ds.Tables[0]);
+                    }
+                }
+
+                response.Data = new
+                {
+                    societyDetail = new
+                    {
+                        AuditKVSSName,
+                        FinancialYearName,
+                        KVSSId
+                    },
+                    bankAccountData = bankAccountData
+                };
+
+                response.Status = "200";
+                response.Message = "Success";
+            }
+            catch (Exception ex)
+            {
+                response.Status = "500";
+                response.Message = "Internal Server Error.";
+            }
+
+            return Json(new { Result = response }, JsonRequestBehavior.AllowGet);
+        }
+
+
+        [HttpGet]
+        public JsonResult GetAuditorSocietyDetails()
+        {
+            var response = new APIResponce();
+            try
+            {
+                int KVSSId = Convert.ToInt32(Session["KVSSId"] ?? 0);
+                string FinancialYearName = Convert.ToString(Session["FinancialYear"] ?? "");
+                string AuditKVSSName = "";
+
+                if (KVSSId > 0 && !string.IsNullOrWhiteSpace(FinancialYearName))
+                {
+                    var dt = _societyService.ServiceGetSocietyNameById(KVSSId);
+                    if (dt != null && dt.Rows.Count > 0)
+                    {
+                        AuditKVSSName = Convert.ToString(dt.Rows[0]["SocietyName"]);
+                    }
+                }
+
+                response.Data = new { societyDetail = new { AuditKVSSName, FinancialYearName, KVSSId } };
+                response.Status = "200";
+                response.Message = "Success";
+            }
+            catch (Exception ex)
+            {
+                response.Status = "500";
+                response.Message = "Internal Server Error.";
+            }
+
+            return Json(new { Result = response }, JsonRequestBehavior.AllowGet);
+        }
+
+
+        [HttpGet]
+        public JsonResult GetAuditorBankReconciliationTabWise(int TabNo = 0, int headerId = 0)
+        {
+            var response = new APIResponce();
+
+            try
+            {
+                int KVSSId = Convert.ToInt32(Session["KVSSId"] ?? 0);
+                string FinancialYearName = Convert.ToString(Session["FinancialYear"]);
+
+                string AuditKVSSName = "";
+                string TabWiseData = "[]";
+
+                if (KVSSId > 0 && !string.IsNullOrWhiteSpace(FinancialYearName))
+                {
+                    var ds = _auditorService.GetAuditorBankReconciliationTabWise(KVSSId, FinancialYearName, TabNo, headerId);
+                    if (ds != null && ds.Tables.Count > 0)
+                    {
+                        TabWiseData = COMMON_FUNCTION.DataTableToJSONString(ds.Tables[0]);
+                    }
+                }
+
+                response.Data = new
+                {
+                    societyDetail = new
+                    {
+                        AuditKVSSName,
+                        FinancialYearName,
+                        KVSSId
+                    },
+                    TabWiseData = TabWiseData
+                };
+
+                response.Status = "200";
+                response.Message = "Success";
+            }
+            catch (Exception ex)
+            {
+                response.Status = "500";
+                response.Message = "Internal Server Error.";
+            }
+
+            return Json(new { Result = response }, JsonRequestBehavior.AllowGet);
+        }
+
+        [HttpGet]
+        public JsonResult GetAuditorBankReconciliotionDetail(int ParentHeaderId = 0)
+        {
+            var response = new APIResponce();
+
+            try
+            {
+                int KVSSId = Convert.ToInt32(Session["KVSSId"] ?? 0);
+                string FinancialYearName = Convert.ToString(Session["FinancialYear"]);
+
+                string AuditKVSSName = "";
+                string bankAccountData = "[]";
+
+                if (KVSSId > 0 && !string.IsNullOrWhiteSpace(FinancialYearName))
+                {
+                    var dt = _societyService.ServiceGetSocietyNameById(KVSSId);
+                    if (dt != null && dt.Rows.Count > 0)
+                    {
+                        AuditKVSSName = Convert.ToString(dt.Rows[0]["SocietyName"]);
+                    }
+                    var ds = _auditorService.GetAuditorBankAccountDetailData(KVSSId, FinancialYearName, ParentHeaderId);
+                    if (ds != null && ds.Tables.Count > 0)
+                    {
+                        bankAccountData = COMMON_FUNCTION.DataTableToJSONString(ds.Tables[0]);
+                    }
+                }
+
+                response.Data = new
+                {
+                    societyDetail = new
+                    {
+                        AuditKVSSName,
+                        FinancialYearName,
+                        KVSSId
+                    },
+                    bankAccountData = bankAccountData
+                };
+
+                response.Status = "200";
+                response.Message = "Success";
+            }
+            catch (Exception ex)
+            {
+                response.Status = "500";
+                response.Message = "Internal Server Error.";
+            }
+
+            return Json(new { Result = response }, JsonRequestBehavior.AllowGet);
+        }
+
+
+        [HttpPost]
+        public JsonResult SaveAuditorBankReconciliation(AuditorBankReconciliationModel requestData)
+        {
+            var ds = new DataSet();
+            var response = new APIResponce();
+            try
+            {
+                if (requestData == null)
+                {
+                    response.Status = "400";
+                    response.Message = "No data found.";
+                    return Json(new { Result = response });
+                }
+
+                switch (requestData.TabNo)
+                {
+                    case 1:
+                        ds = _auditorService.SaveIssuedCheques(requestData);
+                        break;
+
+                    case 2:
+                        ds = _auditorService.SaveUnclearedCheques(requestData);
+                        break;
+
+                    case 3:
+                        ds = _auditorService.SaveBankInterest(requestData);
+                        break;
+
+                    case 4:
+                        ds = _auditorService.SaveDirectDeposits(requestData);
+                        break;
+
+                    case 5:
+                        ds = _auditorService.SaveBankCharges(requestData);
+                        break;
+
+                    case 6:
+                        ds = _auditorService.SaveDishonouredCheques(requestData);
+                        break;
+
+                    case 7:
+                        ds = _auditorService.SaveBankReconciliationSummary(requestData);
+                        break;
+
+                    default:
+                        response.Status = "400";
+                        response.Message = "Invalid Data Please try again.";
+                        return Json(new { Result = response });
+                }
+
+                if (ds != null && ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0)
+                {
+                    response.Data = new
+                    {
+                        resData = COMMON_FUNCTION.DataTableToJSONString(ds.Tables[0])
+                    };
+
+                    response.Status = "200";
+                    response.Message = "Success";
+                }
+                else
+                {
+                    response.Status = "500";
+                    response.Message = "Data not saved.";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Status = "500";
+                response.Message = ex.Message;
+            }
+
+            return Json(new { Result = response }, JsonRequestBehavior.AllowGet);
+        }
+
+        [HttpPost]
+        public JsonResult SaveBankAccountDetails(AuditorBankReconciliationModel requestData)
+        {
+            var response = new APIResponce();
+            try
+            {
+                if (requestData == null)
+                {
+                    response.Status = "400";
+                    response.Message = "No data found.";
+                    return Json(new { Result = response });
+                }
+
+                var ds = _auditorService.SaveBankAccountDetails(requestData);
+                if (ds != null && ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0)
+                {
+                    response.Data = new
+                    {
+                        resData = COMMON_FUNCTION.DataTableToJSONString(ds.Tables[0])
+                    };
+
+                    response.Status = "200";
+                    response.Message = "Success";
+                }
+                else
+                {
+                    response.Status = "500";
+                    response.Message = "Data not saved.";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Status = "500";
+                response.Message = ex.Message;
+            }
+
+            return Json(new { Result = response }, JsonRequestBehavior.AllowGet);
+        }
+
+        #endregion
+
+
+
+
+        [HttpGet]
+        [ActionName("GetAppropriationDetails")]
+        public string GetAppropriationDetails(int KVSSId, string financialYear)
+        {
+            string auditKVSSName = "";
+            // If Session is null, assign the selected KVSS ID
+            if (Session["KVSSId"] == null && KVSSId > 0)
+            {
+                Session["KVSSId"] = KVSSId;
+            }
+            else
+            {
+                // Otherwise, use the existing Session value
+                KVSSId = Convert.ToInt32(Session["KVSSId"]);
+                SocietyModel objMenuActionModel = new SocietyModel(new FileLogger());
+                DataTable DT = null;
+                DT = objMenuActionModel.ServiceGetSocietyNameById(KVSSId);
+                if (DT != null && DT.Rows.Count > 0)
+                {
+                    auditKVSSName = Convert.ToString(DT.Rows[0]["SocietyName"]);
+                }
+                Session["AuditKVSSName"] = auditKVSSName;
+            }
+
+            // Financial Year Session
+            if (Session["FinancialYear"] == null && !string.IsNullOrEmpty(financialYear))
+            {
+                Session["FinancialYear"] = financialYear;
+            }
+            else if (Session["FinancialYear"] != null)
+            {
+                financialYear = Convert.ToString(Session["FinancialYear"]);
+            }
+
+
+            // Pass KVSS ID to View
+            ViewBag.KVSSId = Convert.ToInt32(Session["KVSSId"]);
+
+            ViewBag.FinancialYear = Session["FinancialYear"];
+
+            ViewBag.AuditKVSSName = Session["AuditKVSSName"];
+
+            AuditorModel auditorModel = new AuditorModel();
+            return COMMON_FUNCTION.DataTableToJSONWithJSONNet(auditorModel.GetAppropriationDetails(KVSSId, financialYear));
+        }
+
+        [HttpPost]
+        public int SaveAuditorAppropriation(AuditorAppropriationRequest request)
+        {
+            if (Session["FinancialYear"] != null)
+            {
+                request.FinancialYear = Convert.ToString(Session["FinancialYear"]);
+            }
+            if (Session["KVSSId"] != null && Convert.ToInt32(Session["KVSSId"]) > 0)
+            {
+                request.KVSSId = Convert.ToInt32(Session["KVSSId"]);
+            }
+
+            int result = new AuditorModel().SaveAuditorAppropriation(request);
+            return result;
+        }
+
+        public JsonResult GetAuditorBSHeaderMaster(int? tabId, int? kvssId, string financialYear)
+        {
+            try
+            {
+                // If Session is null, assign the selected KVSS ID
+                if (Session["KVSSId"] == null && kvssId > 0)
+                {
+                    Session["KVSSId"] = kvssId;
+                }
+                else
+                {
+                    // Otherwise, use the existing Session value
+                    kvssId = Convert.ToInt32(Session["KVSSId"]);
+                }
+
+                // Financial Year Session
+                if (Session["FinancialYear"] == null && !string.IsNullOrEmpty(financialYear))
+                {
+                    Session["FinancialYear"] = financialYear;
+                }
+                else if (Session["FinancialYear"] != null)
+                {
+                    financialYear = Convert.ToString(Session["FinancialYear"]);
+                }
+
+                // Pass KVSS ID to View
+                ViewBag.KVSSId = Convert.ToInt32(Session["KVSSId"]);
+
+                ViewBag.FinancialYear = Session["FinancialYear"];
+
+                DataSet ds = new AuditorModel().GetAuditorBSHeaderMaster(tabId, kvssId, financialYear);
+
+                var result = new
+                {
+                    TabList = ds.Tables.Count > 0 ? csCommon.ConvertDataTableToDynamic(ds.Tables[0]) : new List<Dictionary<string, object>>(),
+
+                    HeaderList = ds.Tables.Count > 1 ? csCommon.ConvertDataTableToDynamic(ds.Tables[1]) : new List<Dictionary<string, object>>()
+                };
+
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    TabList = new List<Dictionary<string, object>>(),
+                    HeaderList = new List<Dictionary<string, object>>(),
+                    Message = ex.Message
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpPost]
+        public JsonResult SaveAuditBalanceSheet(AuditAccountOpeningBalanceRequest request)
+        {
+            try
+            {
+                if (request == null ||
+                    request.Details == null ||
+                    request.Details.Count == 0)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "No balance sheet entries found."
+                    });
+                }
+
+                // testing 
+
+
+                if (request == null)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "Invalid request."
+                    });
+                }
+
+                if (request.Details == null || request.Details.Count == 0)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "No balance sheet entries found."
+                    });
+                }
+
+                if (string.IsNullOrWhiteSpace(request.FinancialYear))
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "Financial year is required."
+                    });
+                }
+
+                if (request.KVSSId <= 0 || request.TabId <= 0)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "Invalid society or tab selection."
+                    });
+                }
+
+                // end testing 
+
+
+
+                // Get logged-in user from session
+                UserEntity loggedInUser =
+                    (UserEntity)Session[SessionIdentity.Admin];
+
+                if (loggedInUser == null)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "Session expired. Please login again."
+                    });
+                }
+
+                DataTable dtDetails = new DataTable();
+
+                dtDetails.Columns.Add("HeaderId", typeof(int));
+                dtDetails.Columns.Add("OpeningBalance", typeof(decimal));
+                dtDetails.Columns.Add("CurrentYearBalance", typeof(decimal));
+
+                foreach (var item in request.Details)
+                {
+                    dtDetails.Rows.Add(
+                        item.HeaderId,
+                        item.OpeningBalance,
+                        item.CurrentYearBalance
+                    );
+                }
+
+
+                DateTime today = DateTime.Today;
+                UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
+
+
+                // Replace UserId below with your actual logged-in user ID property
+                // if it has a different name in UserEntity.
+                long userId = _LoggedInUser.UserId;
+
+
+
+
+                DataTable result = new AuditorModel()
+                        .SaveAuditBalanceSheet(
+                            request.KVSSId,
+                            request.TabId,
+                            request.FinancialYear,
+                            userId,
+                            dtDetails
+                        );
+
+                if (result != null && result.Rows.Count > 0)
+                {
+                    return Json(new
+                    {
+                        Status = Convert.ToInt32(result.Rows[0]["Status"]),
+                        Message = Convert.ToString(result.Rows[0]["Message"])
+                    });
+                }
+
+                return Json(new
+                {
+                    Status = 0,
+                    Message = "Unable to save opening balance."
+                });
+            }
+            catch (Exception ex)
+            {
+
+                return Json(new
+                {
+                    Status = 0,
+                    Message = "administrator." + ex.Message.ToString()
+                });
+            }
+        }
 
 
     }

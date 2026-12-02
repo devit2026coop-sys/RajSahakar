@@ -732,7 +732,7 @@ app.controller('assetClassificationCtrl', ['$scope', '$http', '$timeout', functi
         // If Tab 1 is active, show message
         else if ($scope.SelectedViewTab == 1) {
 
-            alert('This is the first tab.');
+            window.location.href = '/KVSSAuditAccount/KVSSDepreciationSchedule';
 
         }
 
