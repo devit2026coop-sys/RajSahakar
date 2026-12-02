@@ -3459,6 +3459,46 @@ namespace Cooperative.Models
             return null;
         }
 
+        public DataSet GetAuditorBankReconciliationTabWise(int KVSSId = 0, string FinYearId = "", int TabNo = 0, int headerId = 0)
+        {
+            string actionName = "";
+            switch (TabNo)
+            {
+                case 1: actionName = "IssuedCheques"; break;
+                case 2: actionName = "UnclearedCheques"; break;
+                case 3: actionName = "BankInterest"; break;
+                case 4: actionName = "DirectDeposits"; break;
+                case 5: actionName = "BankCharges"; break;
+                case 6: actionName = "DishonouredCheques"; break;
+                default: actionName = ""; break;
+            }
+
+            try
+            {
+                objDBAccess.OpenConnection();
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_GetAuditorBankReconciliationData", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@Action", DBFactoryParameterType.NVarchar, actionName);
+                objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.BigInt, KVSSId);
+                objDBAccess.AddParameterToCommand("@FinYearId", DBFactoryParameterType.NVarchar, FinYearId);
+                objDBAccess.AddParameterToCommand("@TabNo", DBFactoryParameterType.NVarchar, TabNo);
+                objDBAccess.AddParameterToCommand("@BankId", DBFactoryParameterType.NVarchar, headerId);
+                return objDBAccess.GetDataSet();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity()
+                {
+                    PageName = "Cooperative.Models.AuditorModel",
+                    FunctionName = "GetAuditorBankReconciliationTabWise(int KVSSId = " + KVSSId + ", int FinYearId = " + FinYearId + ")"
+                }, ex);
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+            return null;
+        }
+
         public DataSet GetAuditorBankAccountDetailData(int KVSSId = 0, string FinYearId = "", int ParentHeaderId = 0)
         {
             try

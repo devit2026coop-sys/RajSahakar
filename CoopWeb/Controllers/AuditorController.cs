@@ -1079,6 +1079,8 @@ namespace Cooperative.Controllers
 
         public ActionResult AuditorBankReconciliotionDetail()
         {
+            Session["KVSSId"] = 128090;
+            Session["FinancialYear"] = "2025-26";
             if (Convert.ToInt32(Session["KVSSId"] ?? 0) == 0 && string.IsNullOrEmpty(Convert.ToString(Session["FinancialYear"])))
             {
                 TempData["Message"] = "Please select KVSS and Financial Year first.";
@@ -2584,6 +2586,51 @@ namespace Cooperative.Controllers
             return Json(new { Result = response }, JsonRequestBehavior.AllowGet);
         }
 
+
+        [HttpGet]
+        public JsonResult GetAuditorBankReconciliationTabWise(int TabNo = 0, int headerId = 0)
+        {
+            var response = new APIResponce();
+
+            try
+            {
+                int KVSSId = Convert.ToInt32(Session["KVSSId"] ?? 0);
+                string FinancialYearName = Convert.ToString(Session["FinancialYear"]);
+
+                string AuditKVSSName = "";
+                string TabWiseData = "[]";
+
+                if (KVSSId > 0 && !string.IsNullOrWhiteSpace(FinancialYearName))
+                {
+                    var ds = _auditorService.GetAuditorBankReconciliationTabWise(KVSSId, FinancialYearName, TabNo, headerId);
+                    if (ds != null && ds.Tables.Count > 0)
+                    {
+                        TabWiseData = COMMON_FUNCTION.DataTableToJSONString(ds.Tables[0]);
+                    }
+                }
+
+                response.Data = new
+                {
+                    societyDetail = new
+                    {
+                        AuditKVSSName,
+                        FinancialYearName,
+                        KVSSId
+                    },
+                    TabWiseData = TabWiseData
+                };
+
+                response.Status = "200";
+                response.Message = "Success";
+            }
+            catch (Exception ex)
+            {
+                response.Status = "500";
+                response.Message = "Internal Server Error.";
+            }
+
+            return Json(new { Result = response }, JsonRequestBehavior.AllowGet);
+        }
 
         [HttpGet]
         public JsonResult GetAuditorBankReconciliotionDetail(int ParentHeaderId = 0)
