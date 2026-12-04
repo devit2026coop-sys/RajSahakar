@@ -4989,6 +4989,28 @@ namespace Cooperative.Models
         public decimal CurrentYearAmount { get; set; }
     }
 
+    public class AuditorBudgetRequest
+    {
+        public string FinancialYear { get; set; }
+
+        public int KVSSId { get; set; }
+
+        public bool IsApprovedBudget { get; set; }
+
+        public string AGMDate { get; set; }
+
+        public string ProposalNumber { get; set; }
+
+        public List<AuditorBudgetItem> BudgetList { get; set; }
+    }
+
+    public class AuditorBudgetItem
+    {
+        public int ParticularId { get; set; }
+
+        public decimal ApprovedBudgetAmount { get; set; }
+    }
+
     public class AccountTabMaster
     {
         public int TabId { get; set; }
