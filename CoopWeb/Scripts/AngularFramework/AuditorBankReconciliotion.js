@@ -62,6 +62,7 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
         $scope.MasterId = urlParams.get('HeaderId');
         if ($scope.MasterId != null && $scope.MasterId > 0) {
             $scope.GetAuditorKVSSData();
+            $scope.GetAuditorBankReconciliationTabWiseData($scope.ActiveTab);
         }
 
         $scope.RedirectPage = $("#hdnAlert").val();
@@ -88,6 +89,7 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
     };
 
     $scope.OpenTab = function (tabId) {
+        debugger;
         if ($scope.IsSaving) return;
 
         if (tabId > $scope.MaxAllowedTab) {
@@ -96,6 +98,7 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
         }
 
         $scope.ActiveTab = tabId;
+        //$scope.GetAuditorBankReconciliationTabWiseData($scope.ActiveTab);
     };
     $scope.PreviousTab = function () {
         if ($scope.IsSaving) return;
@@ -434,6 +437,32 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
             $(".se-pre-con").fadeOut("slow");
         });
 
+    };
+
+
+    $scope.GetAuditorBankReconciliationTabWiseData = function (tabNo) {
+        $(".se-pre-con").fadeIn("slow");
+        $http.get(SiteUrl + "/Auditor/GetAuditorBankReconciliationTabWise?TabNo=" + tabNo + "&headerId=" + $scope.MasterId).success(function (data) {
+            if (data.Result.Data && data.Result.Data.TabWiseData) {
+                let TabData = data.Result.Data.TabWiseData ? JSON.parse(data.Result.Data.TabWiseData) : [];
+                switch (tabNo) {
+                    case 1: $scope.IssuedCheques = TabData; break;
+                    case 2: $scope.UnclearedCheques = TabData; break;
+                    case 3: $scope.BankInterest = TabData; break;
+                    case 4: $scope.DirectDeposits = TabData; break;
+                    case 5: $scope.BankCharges = TabData; break;
+                    case 6: $scope.DishonouredCheques = TabData; break;
+                }
+
+                console.table(TabData);
+            }
+            $(".se-pre-con").fadeOut("slow");
+
+        }).error(function () {
+
+            $(".se-pre-con").fadeOut("slow");
+
+        });
     };
 
     $scope.BackTo = function () {
