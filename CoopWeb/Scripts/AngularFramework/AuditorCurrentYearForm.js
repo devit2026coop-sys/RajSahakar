@@ -546,6 +546,7 @@ MasterMod.controller("CooperativeAuditorCurrentYearFormCont", function ($scope, 
 
             if (result && result.Success) {
                 alert(result.Message || "MPR form saved successfully.");
+                window.location.href = '/AuditorNew/AuditorCurrentyearFormNew';
             } else {
                 alert(
                     (result && result.Message) ||
