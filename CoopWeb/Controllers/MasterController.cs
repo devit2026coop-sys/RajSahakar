@@ -1532,37 +1532,57 @@ namespace Cooperative.Controllers
 
             DataPagingModel Details = new DataPagingModel();
 
-            if (id > 0)
-            {
-                WhereClause = "and Id =" + id;
-                Details.SearchText = WhereClause.ToString();
+            //if (id > 0)
+            //{
+            //    WhereClause = "and Id =" + id;
+            //    Details.SearchText = WhereClause.ToString();
 
-            }
+            //}
 
-            var dt = objBankDetailsMasterModel.GetMst_BankDetails(ref Details, WhereClause, 1);
+            var dt = objBankDetailsMasterModel.GetMst_BankDetails(ref Details,   id, 1);
             //BankDetailsVM.BankDetails = BankDetailsVM.BankDetailsList[0];
             return Json(new { DataList = COMMON_FUNCTION.DataTableToJSONWithJSONNet(dt) }, JsonRequestBehavior.AllowGet);
             // return View("_BankDetails", BankDetailsVM);
         }
 
         [HttpPost]
-        public JsonResult _BankDetailList(DataPagingModel Details, int SocietyType)
+        public JsonResult _BankDetailList(DataPagingModel Details, int? SocietyType)
         {
             //MISModel objModel = new MISModel(new DBLogger());
             //DataTable DT = objModel.GetMonthlySummary(ref Details);
+
+
+            if (!SocietyType.HasValue)
+            {
+                return Json(new
+                {
+                    Status = 0,
+                    Message = "Invalid SocietyType."
+                });
+            }
+
+            if (SocietyType.Value <= 0 || SocietyType.Value > 10)
+            {
+                return Json(new
+                {
+                    Status = 0,
+                    Message = "SocietyType value is out of range."
+                });
+            }
 
 
             string WhereClause = "";
             BankDetailsMasterModel objBankDetailsMasterModel = new BankDetailsMasterModel(new FileLogger());
             List<BankDetailsMasterModel> objBankDetailsList = new List<BankDetailsMasterModel>();
             BankDetailsViewModel bankDetailsVM = new BankDetailsViewModel();
-            string WhereSearchVal = string.Empty;
-            if (WhereSearchVal != "" && WhereSearchVal != null)
-            {
-                WhereClause = " and ApplicationNo like '%" + WhereSearchVal + "%'" + "or bd.BankName like '%" + WhereSearchVal + "%'" + "or BankBranch like'%" + WhereSearchVal + "%'" + "or IFSCCode like'%"
-                    + WhereSearchVal + "%'" + "or BankAccountNo like'%" + WhereSearchVal + "%'" + "or AccHolderName like'%" + WhereSearchVal + "%'" + "or  bm.BankName like'%" + WhereSearchVal + "%'";
-            }
-            DataTable DT = objBankDetailsMasterModel.GetMst_BankDetails(ref Details, WhereClause, SocietyType);
+            //string WhereSearchVal = string.Empty;  
+            //if (WhereSearchVal != "" && WhereSearchVal != null) // as per code , i found it will be always false so commented 
+            //{
+            //    WhereClause = " and ApplicationNo like '%" + WhereSearchVal + "%'" + "or bd.BankName like '%" + WhereSearchVal + "%'" + "or BankBranch like'%" + WhereSearchVal + "%'" + "or IFSCCode like'%"
+            //        + WhereSearchVal + "%'" + "or BankAccountNo like'%" + WhereSearchVal + "%'" + "or AccHolderName like'%" + WhereSearchVal + "%'" + "or  bm.BankName like'%" + WhereSearchVal + "%'";
+            //}
+           // DataTable DT = objBankDetailsMasterModel.GetMst_BankDetails(ref Details, WhereClause, SocietyType);
+            DataTable DT = objBankDetailsMasterModel.GetMst_BankDetails(ref Details , 0, SocietyType ?? 0);
             //return View(bankDetailsVM);
 
             //ViewBag.DataPagingModel = Details;

@@ -62,23 +62,23 @@ namespace Cooperative.Models
             List<SocietyListBySSOID_Result> list = new List<SocietyListBySSOID_Result>();
             try
             {
-                string WhereClause = " and 1=1 " + Obj.WhereClause;
+                //string WhereClause = " and 1=1 " + Obj.WhereClause;
 
-                if (Obj.UserType == "C")
-                {
-                    if (Obj != null && Obj.SSOID != null)
-                        WhereClause += Obj.SSOID.Length > 0 ? (WhereClause = " and SSOID ='" + Obj.SSOID + "'") : ""; SSOID = "";
-                }
-                else if (Obj.SocietyIDEnc != null && Obj.UserType == "K")
-                {
-                    WhereClause += Obj.SocietyIDEnc.Length > 0 ? (WhereClause = " and Societies.[SocietyID] =cast( Dbo.Decrypt('" + Obj.SocietyIDEnc + "')as int) ") : "";
-                    SocietyIDEnc = Obj.SocietyIDEnc;
-                }
+                //if (Obj.UserType == "C")
+                //{
+                //    if (Obj != null && Obj.SSOID != null)
+                //        WhereClause += Obj.SSOID.Length > 0 ? (WhereClause = " and SSOID ='" + Obj.SSOID + "'") : ""; SSOID = "";
+                //}
+                //else if (Obj.SocietyIDEnc != null && Obj.UserType == "K")
+                //{
+                //    WhereClause += Obj.SocietyIDEnc.Length > 0 ? (WhereClause = " and Societies.[SocietyID] =cast( Dbo.Decrypt('" + Obj.SocietyIDEnc + "')as int) ") : "";
+                //    SocietyIDEnc = Obj.SocietyIDEnc;
+                //}
 
 
-                WhereClause += Obj.ActId > 0 ? (WhereClause = " and [Societies].ActId =" + Obj.ActId + "") : "";
-                WhereClause += Obj.SocietyTypeId > 0 ? (WhereClause = " and Societies.[SocietyTypeId] =" + Obj.SocietyTypeId + "") : "";
-                WhereClause += Obj.ClassId > 0 ? (WhereClause = " and Societies.[ClassId] =" + Obj.ClassId + "") : "";
+                //WhereClause += Obj.ActId > 0 ? (WhereClause = " and [Societies].ActId =" + Obj.ActId + "") : "";
+                //WhereClause += Obj.SocietyTypeId > 0 ? (WhereClause = " and Societies.[SocietyTypeId] =" + Obj.SocietyTypeId + "") : "";
+                //WhereClause += Obj.ClassId > 0 ? (WhereClause = " and Societies.[ClassId] =" + Obj.ClassId + "") : "";
 
                 list = (new Society()).SocietyListBySSOID(Obj.SSOID, SocietyIDEnc, Obj.ActId, Obj.SocietyTypeId, Obj.ClassId, SearchText, UserType);
 

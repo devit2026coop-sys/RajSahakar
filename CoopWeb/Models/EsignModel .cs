@@ -55,11 +55,22 @@ namespace Cooperative.Models
                 ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                 string auth = SSOID + ":" + SecretKey;
                 string authBase = Convert.ToBase64String(Encoding.UTF8.GetBytes(auth));
+                DBLogger objDBLogger1 = new DBLogger();
+                objDBLogger1.ErrorHandle(new ErrorLogEntity()
+                {
+                    PageName = "Esign Model start setup : 1",
+                    FunctionName = "GenerateTokenAsync(string auth=" + auth + ", string authBase=" + authBase + ")"
+                }, new System.Exception(auth));
                 using (HttpClient client = new HttpClient())
                 {
                     client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", authBase);
                     HttpResponseMessage response = await client.PostAsync(TokenApiUrl, null);
                     string jsonData = await response.Content.ReadAsStringAsync();
+                    objDBLogger1.ErrorHandle(new ErrorLogEntity()
+                    {
+                        PageName = "Esign Model start setup : 2",
+                        FunctionName = "GenerateTokenAsync(string response=" + response + ", string jsonData=" + jsonData + ")"
+                    }, new System.Exception(auth));
                     return JsonConvert.DeserializeObject<TokenResponse>(jsonData);
                 }
             }
@@ -78,6 +89,12 @@ namespace Cooperative.Models
         #region 2D GENERATE SIGNED XML
         public async Task<SignedXmlResponse> GenerateSignedXmlAsync(string pdfPath, string prn, string responseUrl, bool isSecondTime = false, string DocType = "", string location = "", string designation = "", string personName = "", bool isThirdTime = false)
         {
+            DBLogger objDBLogger1 = new DBLogger();
+            objDBLogger1.ErrorHandle(new ErrorLogEntity()
+            {
+                PageName = "Esign Model start setup : 1",
+                FunctionName = "GenerateSignedXmlAsync(string pdfPath=" + pdfPath + ", string prn=" + prn + ", string responseUrl =" + responseUrl + ", bool isSecondTime = " + isSecondTime + ", string DocType = " + DocType + ", string location = " + location + ", string designation = " + designation + ", string personName = " + personName + ", bool isThirdTime = " + isThirdTime + ")"
+            }, new System.Exception(prn));
             string jsonResponse = string.Empty;
             try
             {
@@ -85,17 +102,33 @@ namespace Cooperative.Models
                 if (token.status != "SUCCESS")
                     throw new Exception("JWT Token generation failed");
 
+
+                objDBLogger1.ErrorHandle(new ErrorLogEntity()
+                {
+                    PageName = "Esign Model start setup : 2",
+                    FunctionName = "GenerateSignedXmlAsync(token=" + token + ",Token Staus=" + token.status + ")"
+                }, new System.Exception(prn));
                 using (HttpClient client = new HttpClient())
                 {
                     client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.data.encryptedToken);
                     MultipartFormDataContent form = new MultipartFormDataContent();
                     byte[] pdfBytes = File.ReadAllBytes(pdfPath);
+                    objDBLogger1.ErrorHandle(new ErrorLogEntity()
+                    {
+                        PageName = "Esign Model start setup : 3",
+                        FunctionName = "GenerateSignedXmlAsync(Bearer=" + token.data.encryptedToken + ",pdfBytes=" + pdfBytes + ")"
+                    }, new System.Exception(prn));
 
                     form.Add(new ByteArrayContent(pdfBytes), "pdfFile", System.IO.Path.GetFileName(pdfPath));
                     form.Add(new StringContent(ApplicationCode), "applicationCode");
                     form.Add(new StringContent(AspId), "aspId");
                     //form.Add(new StringContent(isSecondTime ? "180" : "120"), "xcord");
                     //form.Add(new StringContent(isSecondTime ? "100" : "60"), "ycord");
+                    objDBLogger1.ErrorHandle(new ErrorLogEntity()
+                    {
+                        PageName = "Esign Model start setup : 4",
+                        FunctionName = "GenerateSignedXmlAsync(pdfFile=" + pdfPath + ",ApplicationCode=" + ApplicationCode + ",AspId=" + AspId + ")"
+                    }, new System.Exception(prn));
                     if (isThirdTime)
                     {
                         form.Add(new StringContent("415"), "xcord");
@@ -113,7 +146,7 @@ namespace Cooperative.Models
                     }
                     form.Add(new StringContent(prn), "prn");
                     form.Add(new StringContent("ALL"), "signatureOnPageNumber");
-                    
+
                     //if (DocType == "100MTFSGenerate Certificate" || DocType == "500MTFSGenerate Certificate")
                     //{
                     //    form.Add(new StringContent("Last"), "signatureOnPageNumber");
@@ -131,8 +164,23 @@ namespace Cooperative.Models
                     form.Add(new StringContent(location), "personLocation");
                     form.Add(new StringContent("M"), "signatureSize");
                     form.Add(new StringContent(responseUrl), "responseUrl");
+                    objDBLogger1.ErrorHandle(new ErrorLogEntity()
+                    {
+                        PageName = "Esign Model start setup : 5",
+                        FunctionName = "GenerateSignedXmlAsync(officeName=" + _LoggedInUser.OfficerNameEn + ",location=" + location + ",responseUrl=" + responseUrl + ",SignedXmlApiUrl:" + SignedXmlApiUrl + ",FormPost=" + form + ")"
+                    }, new System.Exception(prn));
                     HttpResponseMessage response = await client.PostAsync(SignedXmlApiUrl, form);
+                    objDBLogger1.ErrorHandle(new ErrorLogEntity()
+                    {
+                        PageName = "Esign Model start setup : 6",
+                        FunctionName = "GenerateSignedXmlAsync(response=" + response + ")"
+                    }, new System.Exception(prn));
                     jsonResponse = await response.Content.ReadAsStringAsync();
+                    objDBLogger1.ErrorHandle(new ErrorLogEntity()
+                    {
+                        PageName = "Esign Model start setup : 7",
+                        FunctionName = "GenerateSignedXmlAsync(jsonResponse Final =" + jsonResponse + ")"
+                    }, new System.Exception(prn));
                     return JsonConvert.DeserializeObject<SignedXmlResponse>(jsonResponse);
                 }
             }
@@ -142,7 +190,7 @@ namespace Cooperative.Models
                 objDBLogger.ErrorHandle(new ErrorLogEntity()
                 {
                     PageName = "EsignModel",
-                    FunctionName = "public async Task<SignedXmlResponse> GenerateSignedXmlAsync(string pdfPath, string prn, string responseUrl, bool isSecondTime = false, string DocType = \"\")"
+                    FunctionName = "public async Task<SignedXmlResponse> GenerateSignedXmlAsync(string pdfPath=" + pdfPath + ", string prn=" + prn + ", string responseUrl =" + responseUrl + ", bool isSecondTime = " + isSecondTime + ", string DocType = " + DocType + ", string location = " + location + ", string designation = " + designation + ", string personName = " + personName + ", bool isThirdTime = " + isThirdTime + ")"
                 }, ex);
 
                 return null;

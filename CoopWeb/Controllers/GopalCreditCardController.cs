@@ -11,6 +11,9 @@ using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -34,9 +37,14 @@ namespace Cooperative.Controllers
         UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
 
 
+
+
+
         [CustomAuthentication]
         public ActionResult GopalApplicationForm()
         {
+            
+            
             UserModel OBJUser = new UserModel(new FileLogger());
             bool Result = OBJUser.IsUserAuthenticate(_LoggedInUser.UserId, _LoggedInUser.RoleId);
 
@@ -50,6 +58,79 @@ namespace Cooperative.Controllers
             }
 
             return View();
+        }
+
+
+
+        [HttpGet]
+        public async Task<JsonResult> TestSendSMS()
+        {
+            try
+            {
+                ServicePointManager.SecurityProtocol =
+                    SecurityProtocolType.Tls12;
+
+                string baseUrl =
+                    "https://api.sewadwaar.rajasthan.gov.in/app/live/eSanchar/Prod/";
+
+                using (HttpClient client = new HttpClient())
+                {
+                    client.BaseAddress = new Uri(baseUrl);
+
+                    // API Credentials
+                    client.DefaultRequestHeaders.Add(
+                        "username", "RajSahkarSms");
+
+                    client.DefaultRequestHeaders.Add(
+                        "password", "ShR@jKra_09$");
+
+                    client.DefaultRequestHeaders.Accept.Add(
+                        new MediaTypeWithQualityHeaderValue("application/json"));
+
+                    // SMS Request
+                    ExternalSMSApiInfo inputparams = new ExternalSMSApiInfo
+                    {
+                        UniqueID = "<Unique_ID>",
+                        serviceName = "<Service_Name>",
+                        language = "ENG",
+                        message = "This is a test SMS from Rajasthan Cooperative Department.",
+                        mobileNo = new List<string>
+                {
+                    "<TEST_MOBILE_NUMBER>"
+                },
+                        entityID = "<EntityId>",
+                        templateID = "<TemplateId>"
+                    };
+
+                    // API URL
+                    string apiUrl =
+                        "api/OBD/CreateSMS/Request?client_id=<client_id>";
+
+                    // Send POST Request
+                    HttpResponseMessage response =
+                        await client.PostAsJsonAsync(apiUrl, inputparams);
+
+                    // Read API Response
+                    string responseData =
+                        await response.Content.ReadAsStringAsync();
+
+                    return Json(new
+                    {
+                        Success = response.IsSuccessStatusCode,
+                        HttpStatusCode = (int)response.StatusCode,
+                        Response = responseData
+                    }, JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    Success = false,
+                    Error = ex.Message,
+                    InnerError = ex.InnerException?.Message
+                }, JsonRequestBehavior.AllowGet);
+            }
         }
         public ActionResult EsignTest() //12-02-2026 #Pradeep
         {
@@ -5623,5 +5704,17 @@ namespace Cooperative.Controllers
         public int UserId { get; set; }
         public int OldUserId { get; set; }
         public string GccIDS { get; set; }
+    }
+
+
+    public class ExternalSMSApiInfo
+    {
+        public string UniqueID { get; set; }
+        public string serviceName { get; set; }
+        public string language { get; set; }
+        public string message { get; set; }
+        public List<string> mobileNo { get; set; }
+        public string entityID { get; set; }
+        public string templateID { get; set; }
     }
 }

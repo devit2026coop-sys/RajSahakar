@@ -5189,24 +5189,61 @@ namespace Cooperative.Models
             return Result;
         }
 
-        public DataTable GetMst_BankDetails(ref DataPagingModel Details, string WhereClause, int SocietyType)
+        public DataTable GetMst_BankDetails(ref DataPagingModel Details,  int id,  int SocietyType)
         {
             //List<BankDetailsMasterModel> BankDetailsList = new List<BankDetailsMasterModel>();
-
+            string WhereClause = "";
             DataTable dt1 = new DataTable();
             try
             {
 
+               
+
                 var SearchText = Details.SearchParameter.Where(x => x.Key == "searchText").Select(x => x.Value).FirstOrDefault();
-                if (SearchText != null)
+
+                if (!string.IsNullOrWhiteSpace(SearchText))
                 {
-                    WhereClause = " and ApplicationNo like '%" + SearchText + "%'" + "or bd.BankName like '%" + SearchText + "%'" + "or BankBranch like'%" + SearchText + "%'" + "or IFSCCode like'%"
-                    + SearchText + "%'" + "or BankAccountNo like'%" + SearchText + "%'" + "or AccHolderName like'%" + SearchText + "%'" + "or  bm.BankName like'%" + SearchText + "%'";
+                    SearchText = SearchText.Trim();
+                }
+                else
+                {
+                    SearchText = null;
                 }
 
-                if (WhereClause != "")
+                //if (SearchText != null)
+                //{
+                //    WhereClause = " and ApplicationNo like '%" + SearchText + "%'" +
+                //                  "or bd.BankName like '%" + SearchText + "%'" +
+                //                  "or BankBranch like'%" + SearchText + "%'" +
+                //                  "or IFSCCode like'%" + SearchText + "%'" +
+                //                  "or BankAccountNo like'%" + SearchText + "%'" +
+                //                  "or AccHolderName like'%" + SearchText + "%'" +
+                //                  "or bm.BankName like'%" + SearchText + "%'";
+                //}
+
+                //if (WhereClause != "")
+                //{
+                //    Details.PageNumber = 1;
+                //}
+
+
+                int pageNumber = Details.PageNumber;
+
+                if (pageNumber < 1)
                 {
-                    Details.PageNumber = 1;
+                    pageNumber = 1;
+                }
+
+                int pageSize = Details.PageSize;
+
+                if (pageSize < 1)
+                {
+                    pageSize = 100;
+                }
+
+                if (pageSize > 500)
+                {
+                    pageSize = 500;
                 }
 
 
@@ -5215,14 +5252,18 @@ namespace Cooperative.Models
                 objDBAccess.OpenConnection();
                 if (Details.PageNumber == 1)
                 {
-                    cmd = objDBAccess.CreateCommand("GetMst_BankDetails", DBFactoryCommandType.PROCEDURE_COMMAND);
+                    cmd = objDBAccess.CreateCommand("GetMst_BankDetailsv1", DBFactoryCommandType.PROCEDURE_COMMAND);
                     objDBAccess.AddParameterToCommand("@PageSize", DBFactoryParameterType.Int, Details.PageSize);
                     objDBAccess.AddParameterToCommand("@PageNumber", DBFactoryParameterType.Int, Details.PageNumber);
                     objDBAccess.AddParameterToCommand("@IsRowCount", DBFactoryParameterType.Int, true);
-                    objDBAccess.AddParameterToCommand("@WhereCase", DBFactoryParameterType.NVarchar, WhereClause);
+                    objDBAccess.AddParameterToCommand("@SearchText", DBFactoryParameterType.NVarchar, SearchText);
+                  //  objDBAccess.AddParameterToCommand("@SearchText", DBFactoryParameterType.NVarchar, SearchText);
+
+                    //objDBAccess.AddParameterToCommand("@WhereCase", DBFactoryParameterType.NVarchar, WhereClause);
                     objDBAccess.AddParameterToCommand("@SocietyType", DBFactoryParameterType.NVarchar, SocietyType);
                     objDBAccess.AddParameterToCommand("@MeppingId", DBFactoryParameterType.NVarchar, _LoggedInUser.UserRoleDeptMappingId);
                     objDBAccess.AddParameterToCommand("@SSOID", DBFactoryParameterType.NVarchar, _LoggedInUser.SSOID);
+                    objDBAccess.AddParameterToCommand("@Id", DBFactoryParameterType.Int, id);
                     Details.TotalRecords = Convert.ToInt32(objDBAccess.ExecuteScalarCommand());
 
                 }
@@ -5231,14 +5272,16 @@ namespace Cooperative.Models
                     Details.PageSize = Details.TotalRecords;
                 }
 
-                cmd = objDBAccess.CreateCommand("GetMst_BankDetails", DBFactoryCommandType.PROCEDURE_COMMAND);
+                cmd = objDBAccess.CreateCommand("GetMst_BankDetailsv1", DBFactoryCommandType.PROCEDURE_COMMAND);
                 objDBAccess.AddParameterToCommand("@PageSize", DBFactoryParameterType.Int, Details.PageSize);
                 objDBAccess.AddParameterToCommand("@PageNumber", DBFactoryParameterType.Int, Details.PageNumber);
                 objDBAccess.AddParameterToCommand("@IsRowCount", DBFactoryParameterType.Int, false);
-                objDBAccess.AddParameterToCommand("@WhereCase", DBFactoryParameterType.NVarchar, WhereClause);
+                objDBAccess.AddParameterToCommand("@SearchText", DBFactoryParameterType.NVarchar, SearchText);
+                // objDBAccess.AddParameterToCommand("@WhereCase", DBFactoryParameterType.NVarchar, WhereClause);
                 objDBAccess.AddParameterToCommand("@SocietyType", DBFactoryParameterType.NVarchar, SocietyType);
                 objDBAccess.AddParameterToCommand("@MeppingId", DBFactoryParameterType.NVarchar, _LoggedInUser.UserRoleDeptMappingId);
                 objDBAccess.AddParameterToCommand("@SSOID", DBFactoryParameterType.NVarchar, _LoggedInUser.SSOID);
+                objDBAccess.AddParameterToCommand("@Id", DBFactoryParameterType.Int, id);
 
                 dt = objDBAccess.GetTable();
 
