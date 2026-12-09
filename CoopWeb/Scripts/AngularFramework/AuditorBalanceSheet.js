@@ -5,11 +5,11 @@ MasterMod.controller("auditorBalanceSheetCtrl", function ($scope, $http) {
     $scope.currentPage = 1;
     $scope.pageSize = 12;
     $scope.Department = [];
-    $scope.divClass = false; 
+    $scope.divClass = false;
 
     // SCOPE THIS PAGE
     $scope.TabList = [];
-    $scope.HeaderList = []; 
+    $scope.HeaderList = [];
 
     //$scope.KVSSSocietyID = '128090';
     //$scope.FinancialYear = '2025-26';
@@ -24,14 +24,12 @@ MasterMod.controller("auditorBalanceSheetCtrl", function ($scope, $http) {
     };
 
     $scope.GoToPreviousTab = function () {
-
         $scope.SelectedTabId = 1;
-
         $scope.GetAuditAccountHeaderMaster(1);
     };
 
     // Load tabs and parent/child headings from database
-    $scope.GetAuditAccountHeaderMaster = function (tabId) { 
+    $scope.GetAuditAccountHeaderMaster = function (tabId) {
         $http.get(SiteUrl + "/Auditor/GetAuditorBSHeaderMaster", {
             params: {
                 tabId: tabId,
@@ -189,7 +187,7 @@ MasterMod.controller("auditorBalanceSheetCtrl", function ($scope, $http) {
             parent.TotalOpeningBalance = total;
         }
     };
-     
+
     $scope.AdditionalRows = {};
 
     $scope.AddMainHeaderRow = function (parent) {
@@ -243,7 +241,7 @@ MasterMod.controller("auditorBalanceSheetCtrl", function ($scope, $http) {
 
         return details;
     };
-     
+
     // Common save function
     $scope.SaveOpeningBalanceRows = function (details, moveNext) {
 
@@ -304,9 +302,9 @@ MasterMod.controller("auditorBalanceSheetCtrl", function ($scope, $http) {
 
         });
     };
-     
+
     // Save & Next button
-    $scope.SaveAndNext = function () { 
+    $scope.SaveAndNext = function () {
 
         if (!$scope.KVSSSocietyID || $scope.KVSSSocietyID == 0) {
             alert("Please select society.");
@@ -345,16 +343,16 @@ MasterMod.controller("auditorBalanceSheetCtrl", function ($scope, $http) {
                 error(function (data, status) {
                     alert("Error while translation");
                 });
- 
-        } 
+
+        }
         $scope.GetAuditAccountHeaderMaster($scope.SelectedTabId || 1);
     };
 
     $scope.BackTo = function () {
         window.location.href = '/Auditor/AuditorAppropriation';
     };
-     
-    $scope.OnPageLoad(); 
+
+    $scope.OnPageLoad();
 
 });
 

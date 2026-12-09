@@ -51,20 +51,21 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
                 });
 
         }
-        $scope.getTabsData();
-        $scope.issuesChequeAddRow();
-        $scope.unclearedChequeAddRow();
-        $scope.bankInterestAddRow();
-        $scope.directDepositeAddRow();
-        $scope.bankChargesAddRow();
-        $scope.dishonouredChequeAddRow();
+        //$scope.getTabsData();
+
         let urlParams = new URLSearchParams(window.location.search);
         $scope.MasterId = urlParams.get('HeaderId');
         if ($scope.MasterId != null && $scope.MasterId > 0) {
             $scope.GetAuditorKVSSData();
-            $scope.GetAuditorBankReconciliationTabWiseData($scope.ActiveTab);
+            $scope.GetAuditorBankReconciliationTabWiseData(); //$scope.ActiveTab
+        } else {
+            $scope.issuesChequeAddRow();
+            $scope.unclearedChequeAddRow();
+            $scope.bankInterestAddRow();
+            $scope.directDepositeAddRow();
+            $scope.bankChargesAddRow();
+            $scope.dishonouredChequeAddRow();
         }
-
         $scope.RedirectPage = $("#hdnAlert").val();
         if ($scope.RedirectPage != null && $scope.RedirectPage != "") {
             ShowOkMessage("Warning", $scope.RedirectPage, function () {
@@ -89,13 +90,13 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
     };
 
     $scope.OpenTab = function (tabId) {
-        debugger;
-        if ($scope.IsSaving) return;
+        //debugger;
+        //if ($scope.IsSaving) return;
 
-        if (tabId > $scope.MaxAllowedTab) {
-            ShowOkMessage("Warning", "Please save the previous tab first.", function () { return; });
-            return;
-        }
+        //if (tabId > $scope.MaxAllowedTab) {
+        //    ShowOkMessage("Warning", "Please save the previous tab first.", function () { return; });
+        //    return;
+        //}
 
         $scope.ActiveTab = tabId;
         //$scope.GetAuditorBankReconciliationTabWiseData($scope.ActiveTab);
@@ -111,33 +112,18 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
     $scope.NextStep = function (isFinal) {
         if ($scope.IsSaving) return;
 
-        var currentTab = $scope.TabsList.find(x => x.Id == $scope.ActiveTab);
-        if (!currentTab) return;
-
         $scope.IsSaving = true;
         $(".se-pre-con").fadeIn("slow");
 
-        $scope.SaveCurrentTab(currentTab.Id, isFinal).then(function (response) {
+        $scope.SaveAllBankReconciliationData(isFinal).then(function (response) {
+            console.log(response)
             $(".se-pre-con").fadeOut("slow");
             if (response.status == 200 && response.statusText == "OK") {
                 let res = JSON.parse(response.data.Result.Data.resData);
                 if (res != null && res.length > 0 && res[0].Status == "1") {
-                    currentTab.IsSaved = true;
                     ShowOkMessage("Success", res[0].Message, function () {
-                        var currentIndex = $scope.TabsList.indexOf(currentTab);
-                        if (currentIndex < $scope.TabsList.length - 1) {
-                            var nextTab = $scope.TabsList[currentIndex + 1];
-                            $scope.MaxAllowedTab = Math.max($scope.MaxAllowedTab, nextTab.Id);
-                            $scope.ActiveTab = nextTab.Id;
-                            if (nextTab.Id == 7) {
-                                $scope.GetAuditorBankSummaryData();
-                            }
-                        }
-                        else {
-                            ShowOkMessage("Success", "All tabs saved successfully.", function () {
-                                window.location.href = '/auditor/AuditorBankReconciliotionDetail';
-                            });
-                        }
+                        window.location.reload();
+                        //window.location.href = '/auditor/AuditorBankReconciliotionDetail';
                     });
                 } else {
                     ShowOkMessage("Success", res != null && res.length > 0 ? res[0].Message : "Data not saved.", function () {
@@ -148,7 +134,6 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
             else { ShowOkMessage("Warning", response.data.message, function () { }); }
 
         }).catch(function (error) {
-            console.log(error);
             ShowOkMessage("Error", "Unable to save data.", function () { });
         }).finally(function () {
             $scope.IsSaving = false;
@@ -163,6 +148,10 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
                 if (!$scope.isValidData($scope.IssuedCheques, issuesCheckValidatedField)) {
                     return $q.when({ status: 200, data: { status: 200, message: "No data available to save please enter valid data." } });
                 }
+
+                $scope.IssuedCheques = $scope.IssuedCheques.map(x => {
+                    if (x.ChequeDate) { x.ChequeDate = $scope.FormatDateForPost(x.ChequeDate); } return x;
+                });
 
                 var requestData = {
                     JsonData: angular.toJson($scope.IssuedCheques || []),
@@ -250,6 +239,76 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
                 return $q.reject("Invalid tab");
         }
     };
+
+    $scope.SaveAllBankReconciliationData = function (isFinal) {
+
+        // Issued Cheques is mandatory
+        let issuesCheckValidatedField = ["ChequeDate", "ChequeNo", "PartyName", "BankName", "Amount"];
+
+        if (!$scope.isValidData($scope.IssuedCheques, issuesCheckValidatedField)) {
+            return $q.reject("Issued Cheques data is mandatory.");
+        }
+
+        // Convert dates before posting
+        let issuedCheques = angular.copy($scope.IssuedCheques || []);
+        let unclearedCheques = angular.copy($scope.UnclearedCheques || []);
+        let bankInterest = angular.copy($scope.BankInterest || []);
+        let directDeposits = angular.copy($scope.DirectDeposits || []);
+        let bankCharges = angular.copy($scope.BankCharges || []);
+        let dishonouredCheques = angular.copy($scope.DishonouredCheques || []);
+
+        issuedCheques.forEach(function (x) {
+            if (x.ChequeDate)
+                x.ChequeDate = $scope.FormatDateForPost(x.ChequeDate);
+        });
+
+        unclearedCheques.forEach(function (x) {
+            if (x.DepositDate)
+                x.DepositDate = $scope.FormatDateForPost(x.DepositDate);
+        });
+
+        bankInterest.forEach(function (x) {
+            if (x.BankDate)
+                x.BankDate = $scope.FormatDateForPost(x.BankDate);
+        });
+
+        directDeposits.forEach(function (x) {
+            if (x.DirectDepositDate)
+                x.DirectDepositDate = $scope.FormatDateForPost(x.DirectDepositDate);
+        });
+
+        bankCharges.forEach(function (x) {
+            if (x.BankChargeDate)
+                x.BankChargeDate = $scope.FormatDateForPost(x.BankChargeDate);
+        });
+
+        dishonouredCheques.forEach(function (x) {
+            if (x.ReturnDate)
+                x.ReturnDate = $scope.FormatDateForPost(x.ReturnDate);
+        });
+
+        // All sections in one JSON object
+        let allData = {
+            IssuedCheques: issuedCheques,
+            UnclearedCheques: unclearedCheques,
+            BankInterest: bankInterest,
+            DirectDeposits: directDeposits,
+            BankCharges: bankCharges,
+            DishonouredCheques: dishonouredCheques,
+            BankReconciliationSummary: $scope.BankSummaryDetails ?? []
+        };
+
+        let requestData = {
+            JsonData: angular.toJson(allData),
+            IsPermanent: isFinal,
+            KVSSId: $scope.KVSSId,
+            FinYearId: $scope.FinYearName,
+            BankId: $scope.MasterId
+        };
+
+        return $http.post(SiteUrl + "/Auditor/SaveAuditorBankReconciliation", requestData);
+    };
+
 
     //Tab -1 
     $scope.issuesChequeAddRow = function () {
@@ -405,7 +464,7 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
     $scope.GetAuditorBankSummaryData = function () {
         $scope.AuditorliabilityData = [];
         $(".se-pre-con").fadeIn("slow");
-        $http.get(SiteUrl + "/Auditor/GetAuditorBankSummaryDetails").success(function (data) {
+        $http.get(SiteUrl + "/Auditor/GetAuditorBankSummaryDetails?headerId=" + $scope.MasterId).success(function (data) {
             if (data.Result.Data && data.Result.Data.bankAccountData) {
                 $scope.BankSummaryDetails = JSON.parse(data.Result.Data.bankAccountData);
                 if (data.Result.Data.societyDetail) {
@@ -439,40 +498,118 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
 
     };
 
-
-    $scope.GetAuditorBankReconciliationTabWiseData = function (tabNo) {
+    $scope.GetAuditorBankReconciliationTabWiseData = function () {
+        $scope.IssuedCheques = [];
+        $scope.UnclearedCheques = [];
+        $scope.BankInterest = [];
+        $scope.DirectDeposits = [];
+        $scope.BankCharges = [];
+        $scope.DishonouredCheques = [];
+        $scope.BankSummaryDetails = [];
         $(".se-pre-con").fadeIn("slow");
-        $http.get(SiteUrl + "/Auditor/GetAuditorBankReconciliationTabWise?TabNo=" + tabNo + "&headerId=" + $scope.MasterId).success(function (data) {
+        $http.get(SiteUrl + "/Auditor/GetAuditorBankReconciliationTabWise?headerId=" + $scope.MasterId).success(function (data) {
+            $(".se-pre-con").fadeOut("slow");
             if (data.Result.Data && data.Result.Data.TabWiseData) {
-                let TabData = data.Result.Data.TabWiseData ? JSON.parse(data.Result.Data.TabWiseData) : [];
-                switch (tabNo) {
-                    case 1: $scope.IssuedCheques = TabData; break;
-                    case 2: $scope.UnclearedCheques = TabData; break;
-                    case 3: $scope.BankInterest = TabData; break;
-                    case 4: $scope.DirectDeposits = TabData; break;
-                    case 5: $scope.BankCharges = TabData; break;
-                    case 6: $scope.DishonouredCheques = TabData; break;
+                let responseData = data.Result.Data.TabWiseData;
+                $scope.IssuedCheques = responseData.IssuedCheques ? JSON.parse(responseData.IssuedCheques) : [];
+                $scope.UnclearedCheques = responseData.UnclearedCheques ? JSON.parse(responseData.UnclearedCheques) : [];
+                $scope.BankInterest = responseData.BankInterest ? JSON.parse(responseData.BankInterest) : [];
+                $scope.DirectDeposits = responseData.DirectDeposits ? JSON.parse(responseData.DirectDeposits) : [];
+                $scope.BankCharges = responseData.BankCharges ? JSON.parse(responseData.BankCharges) : [];
+                $scope.DishonouredCheques = responseData.DishonouredCheques ? JSON.parse(responseData.DishonouredCheques) : [];
+
+                if ($scope.IssuedCheques != null && $scope.IssuedCheques.length > 0) {
+                    $scope.IssuedCheques = $scope.IssuedCheques.map(x => {
+                        if (x.ChequeDate) { x.ChequeDate = $scope.ChequeDateConvert(x.ChequeDate); }
+                        return x;
+                    });
+                    $scope.IssuedCheckCalculate();
+                } else { $scope.issuesChequeAddRow(); }
+
+                if ($scope.UnclearedCheques != null && $scope.UnclearedCheques.length > 0) {
+                    $scope.UnclearedCheques = $scope.UnclearedCheques.map(x => {
+                        if (x.DepositDate) { x.DepositDate = $scope.ChequeDateConvert(x.DepositDate); } return x;
+                    });
+                    $scope.UnclearedChequeCalculate();
+                } else { $scope.unclearedChequeAddRow(); }
+
+                if ($scope.BankInterest != null && $scope.BankInterest.length > 0) {
+                    $scope.BankInterest = $scope.BankInterest.map(x => {
+                        if (x.BankDate) { x.BankDate = $scope.ChequeDateConvert(x.BankDate); } return x;
+                    });
+                    $scope.BankInterestCalculate();
+                }
+                else { $scope.bankInterestAddRow(); }
+
+                if ($scope.DirectDeposits != null && $scope.DirectDeposits.length > 0) {
+                    $scope.DirectDeposits = $scope.DirectDeposits.map(x => {
+                        if (x.DirectDepositDate) { x.DirectDepositDate = $scope.ChequeDateConvert(x.DirectDepositDate); } return x;
+                    });
+                    $scope.DirectDepositCalculate();
+                } else { $scope.directDepositeAddRow(); }
+
+                if ($scope.BankCharges != null && $scope.BankCharges.length > 0) {
+                    $scope.BankCharges = $scope.BankCharges.map(x => {
+                        if (x.BankChargeDate) { x.BankChargeDate = $scope.ChequeDateConvert(x.BankChargeDate); } return x;
+                    });
+                    $scope.BankChargeCalculate();
+                } else { $scope.bankChargesAddRow(); }
+
+                if ($scope.DishonouredCheques != null && $scope.DishonouredCheques.length > 0) {
+                    $scope.DishonouredCheques = $scope.DishonouredCheques.map(x => {
+                        if (x.ReturnDate) { x.ReturnDate = $scope.ChequeDateConvert(x.ReturnDate); } return x;
+                    });
+                    $scope.DishonouredChequeCalculate();
+                } else { $scope.dishonouredChequeAddRow(); }
+                let hasData = ($scope.IssuedCheques || []).length > 0 &&
+                    ($scope.UnclearedCheques || []).length > 0 &&
+                    ($scope.BankInterest || []).length > 0 &&
+                    ($scope.DirectDeposits || []).length > 0 &&
+                    ($scope.BankCharges || []).length > 0 &&
+                    ($scope.DishonouredCheques || []).length > 0;
+
+                if (hasData) {
+                    $scope.GetAuditorBankSummaryData();
+                } else {
+                    $scope.BankSummaryDetails = [];
                 }
 
-                console.table(TabData);
             }
-            $(".se-pre-con").fadeOut("slow");
-
+            else {
+                $(".se-pre-con").fadeOut("slow");
+                $scope.IssuedCheques = [];
+                $scope.UnclearedCheques = [];
+                $scope.BankInterest = [];
+                $scope.DirectDeposits = [];
+                $scope.BankCharges = [];
+                $scope.DishonouredCheques = [];
+            }
         }).error(function () {
-
             $(".se-pre-con").fadeOut("slow");
-
         });
+    };
+
+    $scope.ChequeDateConvert = function (dateValue) {
+        if (!dateValue) return null;
+
+        var parts = dateValue.split(' ')[0].split('/');
+        var month = parseInt(parts[0], 10);
+        var day = parseInt(parts[1], 10);
+        var year = parseInt(parts[2], 10);
+
+        return new Date(year, month - 1, day);
+    };
+
+    $scope.FormatDateForPost = function (dateValue) {
+        if (!dateValue) return null;
+
+        var d = new Date(dateValue);
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
     };
 
     $scope.BackTo = function () {
         window.location.href = '/Auditor/AuditorBankReconciliotiondetail';
     };
-
-    //$scope.NextStep = function () {
-    //    window.location.href = '/Auditor/AuditorDepreciationSchedule';
-    //};
-
 
     $scope.OnPageLoad();
 
@@ -530,7 +667,37 @@ MasterMod.directive('chequeNumber', function () {
         }
     };
 });
+MasterMod.directive('partyName', function () {
+    return {
+        require: 'ngModel',
+        link: function (scope, element, attrs, ngModel) {
 
+            element.on('input', function () {
+                var value = element.val();
+                var cleanValue = value.replace(/[^a-zA-Z\s]/g, '');
+                if (cleanValue.length > 0) {
+                    cleanValue = cleanValue.charAt(0).toUpperCase() + cleanValue.slice(1);
+                }
+
+                if (value !== cleanValue) {
+                    element.val(cleanValue);
+                    ngModel.$setViewValue(cleanValue);
+                    ngModel.$render();
+                }
+            });
+
+            ngModel.$validators.partyName = function (modelValue, viewValue) {
+                if (ngModel.$isEmpty(viewValue))
+                    return true;
+
+                return /^[a-zA-Z\s]+$/.test(viewValue);
+            };
+            scope.$on('$destroy', function () {
+                element.off('input');
+            });
+        }
+    };
+});
 
 
 

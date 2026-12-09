@@ -3,7 +3,7 @@ MasterMod.controller("auditorPurchaseSaleCtrl", function ($scope, $http) {
     // SCOPE
     $scope._language = 'en-us';
     $scope.currentPage = 1;
-    $scope.pageSize = 12; 
+    $scope.pageSize = 12;
     $scope.AuditSPData = [];
     $scope.supportPriceRows = [];
     //$scope.FinancialYearList = [];
@@ -29,8 +29,8 @@ MasterMod.controller("auditorPurchaseSaleCtrl", function ($scope, $http) {
                 }).
                 error(function (data, status) {
                     alert("Error while translation");
-                }); 
-        } 
+                });
+        }
     };
 
     //$scope.SetFinancialYears = function () {
@@ -85,9 +85,9 @@ MasterMod.controller("auditorPurchaseSaleCtrl", function ($scope, $http) {
 
     //        });
     //};
-     
+
     //$scope.GetSelectedSocietyName = function () {
-        
+
     //    var selectedSociety = $scope.SocietyList.find(function (item) {
     //        return item.SocietyID == $scope.KVSSSocietyID;
     //    });
@@ -145,16 +145,16 @@ MasterMod.controller("auditorPurchaseSaleCtrl", function ($scope, $http) {
         $http.get(SiteUrl + "/Auditor/GetAllAuditorSalePurchaseList", {
             params: { KVSSId: kvssId, financialYear: finYear }
         }).success(function (data) {
-                $scope.AuditSPData = data;
-                //console.log('data', data);
+            $scope.AuditSPData = data;
+            //console.log('data', data);
             $scope.BindAuditSPData(data);
-                $(".se-pre-con").fadeOut("slow");
-            }, function (error) {
+            $(".se-pre-con").fadeOut("slow");
+        }, function (error) {
 
-                console.error("GetAllAuditorSalePurchaseList Error:", error);
-                alert("Unable to load Audit Sale Purchase details.");
-                $(".se-pre-con").fadeOut("slow");
-            });
+            console.error("GetAllAuditorSalePurchaseList Error:", error);
+            alert("Unable to load Audit Sale Purchase details.");
+            $(".se-pre-con").fadeOut("slow");
+        });
     }
 
     $scope.BindAuditSPData = function (data) {
@@ -373,7 +373,7 @@ MasterMod.controller("auditorPurchaseSaleCtrl", function ($scope, $http) {
         item.AdditionalRows.splice(index, 1);
 
     };
-     
+
     $scope.GoBack = function () {
         window.location.href = '/KVSSAuditAccount/KVSSAuditAccount';
 
@@ -381,6 +381,9 @@ MasterMod.controller("auditorPurchaseSaleCtrl", function ($scope, $http) {
 
     $scope.NextStep = function () {
         window.location.href = '/Auditor/AuditorliabilityAndIncome';
+    };
+    $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
+        AccountTabsCommonData.SelectAccountTab(tabId, pageKey, actionUrl, $scope);
     };
 
     $scope.OnPageLoad();

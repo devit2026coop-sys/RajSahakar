@@ -1,4 +1,5 @@
-﻿<script src="~/Scripts/AngularFramework/KVSSDepreciationSchedule.js?v=@DateTime.Now.Ticks"></script>
+﻿<script src="~/Scripts/AngularFramework/AccountTabs.js?v=@DateTime.Now.Ticks"></script>
+<script src="~/Scripts/AngularFramework/KVSSDepreciationSchedule.js?v=@DateTime.Now.Ticks"></script>
 
 <style>
 
@@ -136,11 +137,31 @@
     .tab-content.custom-tbls-tab-content, .tab-content.custom-tbls-tab-content > .active {
         padding: 0px;
     }
-.dep-table { min-width:1100px; width:100%; }
-.dep-table td { vertical-align:middle !important; color:#222 !important; }
-.dep-table input.numeric { width:100%; min-width:0; text-align:right; }
-.dep-table tfoot th { background:#006159 !important; color:#fff !important; }
-.dep-table thead th { color:#fff !important; }
+
+    .dep-table {
+        min-width: 1100px;
+        width: 100%;
+    }
+
+        .dep-table td {
+            vertical-align: middle !important;
+            color: #222 !important;
+        }
+
+        .dep-table input.numeric {
+            width: 100%;
+            min-width: 0;
+            text-align: right;
+        }
+
+        .dep-table tfoot th {
+            background: #006159 !important;
+            color: #fff !important;
+        }
+
+        .dep-table thead th {
+            color: #fff !important;
+        }
 </style>
 <div ng-app="KVSSDepreciationScheduleMod" ng-controller="KVSSDepreciationScheduleCtrl" ng-cloak="">
     @Html.AntiForgeryToken()
@@ -188,39 +209,45 @@
                     @*<button type="button" class="btn btn-primary dev-btn text-center">Clear</button>*@
                     <button type="button" class="btn btn-primary dev-btn text-center" ng-click="BackTo()" ng-disabled="busy">Back</button>
                 </div>
+                <div class="top-tbs-btn">
+                    @Html.Partial("_AccountTabs", ViewBag.AccountTabs as IEnumerable<Cooperative.Models.AccountTabModel>)
+                </div>
                 <div class="alert alert-danger" ng-if="error">{{error}}</div>
                 <div ng-if="loading">Loading...</div>
                 <div style="overflow-x:auto">
-                <table class="table table-bordered table-striped devtable dep-table">
-                    <thead>
-                        <tr>
-                            <th>Block of Assets <br /> (संपत्ति का विवरण)</th>
-                            <th>Rate of Dep.<br /> (दर %)</th>
-                            <th>Opening WDV as on 01-Apr<br /> (प्रारंभिक शेष)</th>
-                            <th>Additions &gt;= 180 Days<br /> (180 दिन या अधिक)</th>
-                            <th>Additions &lt; 180 Days<br /> (180 दिन से कम)</th>
-                            <th>Sales / Deletions<br /> (बिक्री या कटौती)</th>
-                            <th>Total Value<br /> (कुल मूल्य)</th>
-                            <th>Depreciation for Year<br /> (वर्ष का मूल्यह्रास)</th>
-                            <th>Closing WDV as on 31-Mar<br /> (अंतिम शेष)</th>
-                        </tr>
-                    </thead>
-                    <tbody>
+                    <table class="table table-bordered table-striped devtable dep-table">
+                        <thead>
+                            <tr>
+                                <th>Block of Assets <br /> (संपत्ति का विवरण)</th>
+                                <th>Rate of Dep.<br /> (दर %)</th>
+                                <th>Opening WDV as on 01-Apr<br /> (प्रारंभिक शेष)</th>
+                                <th>Additions &gt;= 180 Days<br /> (180 दिन या अधिक)</th>
+                                <th>Additions &lt; 180 Days<br /> (180 दिन से कम)</th>
+                                <th>Sales / Deletions<br /> (बिक्री या कटौती)</th>
+                                <th>Total Value<br /> (कुल मूल्य)</th>
+                                <th>Depreciation for Year<br /> (वर्ष का मूल्यह्रास)</th>
+                                <th>Closing WDV as on 31-Mar<br /> (अंतिम शेष)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
                             <tr ng-repeat="r in rows track by r.AssetId">
-                            <td>{{r.AssetNameHindi}} ({{r.AssetNameEnglish}})</td>
-                            <td class="text-right">
-                                {{ (r.Rate == null || r.Rate == 0) ? "" : r.Rate + "%" }}
-                            </td>
-                            <td><input type="number" class="form-control numeric" min="0" step="0.01" ng-model="r.OpeningWDV" ng-change="calculate()" ng-readonly="busy || loading || status === 'Final'" /></td>
-                            <td><input type="number" class="form-control numeric" min="0" step="0.01" ng-model="r.AdditionsFull" ng-change="calculate()" ng-readonly="busy || loading || status === 'Final'" /></td>
-                            <td><input type="number" class="form-control numeric" min="0" step="0.01" ng-model="r.AdditionsHalf" ng-change="calculate()" ng-readonly="busy || loading || status === 'Final'" /></td>
-                            <td><input type="number" class="form-control numeric" min="0" step="0.01" ng-model="r.Sales" ng-change="calculate()" ng-readonly="busy || loading || status === 'Final'" /></td>
-                            <td class="text-right">{{r.TotalValue | number:2}}</td>
-                            <td class="text-right">{{r.Depreciation | number:2}}</td>
-                            <td class="text-right">{{r.ClosingWDV | number:2}}</td>
-                            </tr><tr ng-if="!loading && !rows.length"><td colspan="9">No asset records found.</td></tr></tbody>
-                    <tfoot><tr class="total-row"><th>TOTAL (कुल योग)</th><th></th><th class="text-right">{{totals.OpeningWDV | number:2}}</th><th class="text-right">{{totals.AdditionsFull | number:2}}</th><th class="text-right">{{totals.AdditionsHalf | number:2}}</th><th class="text-right">{{totals.Sales | number:2}}</th><th class="text-right">{{totals.TotalValue | number:2}}</th><th class="text-right">{{totals.Depreciation | number:2}}</th><th class="text-right">{{totals.ClosingWDV | number:2}}</th></tr></tfoot>
-                </table></div>
+                                <td>{{r.AssetNameHindi}} ({{r.AssetNameEnglish}})</td>
+                                <td class="text-right">
+                                    {{ (r.Rate == null || r.Rate == 0) ? "" : r.Rate + "%" }}
+                                </td>
+                                <td><input type="number" class="form-control numeric" min="0" step="0.01" ng-model="r.OpeningWDV" ng-change="calculate()" ng-readonly="busy || loading || status === 'Final'" /></td>
+                                <td><input type="number" class="form-control numeric" min="0" step="0.01" ng-model="r.AdditionsFull" ng-change="calculate()" ng-readonly="busy || loading || status === 'Final'" /></td>
+                                <td><input type="number" class="form-control numeric" min="0" step="0.01" ng-model="r.AdditionsHalf" ng-change="calculate()" ng-readonly="busy || loading || status === 'Final'" /></td>
+                                <td><input type="number" class="form-control numeric" min="0" step="0.01" ng-model="r.Sales" ng-change="calculate()" ng-readonly="busy || loading || status === 'Final'" /></td>
+                                <td class="text-right">{{r.TotalValue | number:2}}</td>
+                                <td class="text-right">{{r.Depreciation | number:2}}</td>
+                                <td class="text-right">{{r.ClosingWDV | number:2}}</td>
+                            </tr>
+                            <tr ng-if="!loading && !rows.length"><td colspan="9">No asset records found.</td></tr>
+                        </tbody>
+                        <tfoot><tr class="total-row"><th>TOTAL (कुल योग)</th><th></th><th class="text-right">{{totals.OpeningWDV | number:2}}</th><th class="text-right">{{totals.AdditionsFull | number:2}}</th><th class="text-right">{{totals.AdditionsHalf | number:2}}</th><th class="text-right">{{totals.Sales | number:2}}</th><th class="text-right">{{totals.TotalValue | number:2}}</th><th class="text-right">{{totals.Depreciation | number:2}}</th><th class="text-right">{{totals.ClosingWDV | number:2}}</th></tr></tfoot>
+                    </table>
+                </div>
 
 
                 <div style="display: flex; gap: 10px; justify-content: center;">

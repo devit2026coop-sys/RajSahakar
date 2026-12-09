@@ -5,7 +5,7 @@ MasterMod.controller("auditorAppropriationCtrl", function ($scope, $http) {
     $scope.currentPage = 1;
     $scope.pageSize = 12;
     $scope.Department = [];
-    $scope.divClass = false; 
+    $scope.divClass = false;
 
     // MPR Auditor Appropriation Form
     $scope.AppropriationList = [];
@@ -33,18 +33,18 @@ MasterMod.controller("auditorAppropriationCtrl", function ($scope, $http) {
                 error(function (data, status) {
                     alert("Error while translation");
                 });
- 
-        } 
+
+        }
         $scope.LoadAppropriationForm();
     };
 
     $scope.LoadAppropriationForm = function () {
-         
+
         //var date = new Date();
 
         //var year = date.getFullYear();
         //var month = date.getMonth();
-         
+
         //// Financial year April to March
         //var currentFYStartYear = month >= 4 ? year : year - 1;
 
@@ -61,8 +61,8 @@ MasterMod.controller("auditorAppropriationCtrl", function ($scope, $http) {
         }).success(function (response) {
 
             //var data = response || {};
-            $scope.AppropriationList = response; 
-            console.log('AppropriationList', $scope.AppropriationList); 
+            $scope.AppropriationList = response;
+            console.log('AppropriationList', $scope.AppropriationList);
             $scope.BindAppropriationDetails(response);
 
             $(".se-pre-con").fadeOut("slow");
@@ -133,7 +133,7 @@ MasterMod.controller("auditorAppropriationCtrl", function ($scope, $http) {
 
         var request = {
             FinancialYear: finYear,
-            KVSSId: kvssId, 
+            KVSSId: kvssId,
             AppropriationList: saveList
         };
 
@@ -173,8 +173,11 @@ MasterMod.controller("auditorAppropriationCtrl", function ($scope, $http) {
     $scope.NextStep = function () {
         window.location.href = '/Auditor/AuditorBalanceSheet';
     };
-     
-    $scope.OnPageLoad(); 
+    $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
+        AccountTabsCommonData.SelectAccountTab(tabId, pageKey, actionUrl, $scope);
+    };
+
+    $scope.OnPageLoad();
 
 });
 

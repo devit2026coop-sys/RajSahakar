@@ -14,6 +14,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Web;
+using System.Web.Caching;
 using System.Web.Mvc;
 using static System.Web.Razor.Parser.SyntaxConstants;
 
@@ -936,8 +937,10 @@ namespace Cooperative.Controllers
 
 
 
-        public ActionResult AuditorPurchaseSale()
+        public ActionResult AuditorPurchaseSale(int TabId = 11)
         {
+            ViewBag.SelectedTabId = TabId;
+            ViewBag.AccountTabs = _auditorService.GetAccountTabsList("AUDITOR", "PurchaseSale");
             return View();
         }
 
@@ -1024,8 +1027,12 @@ namespace Cooperative.Controllers
             }
         }
 
-        public ActionResult AuditorEquityLiabilities()
+        public ActionResult AuditorEquityLiabilities(int TabId = 1)
         {
+            ViewBag.SelectedTabId = TabId;
+
+            ViewBag.AccountTabs = _auditorService.GetAccountTabsList("AUDITOR", "AuditorEquityLiabilities");
+
             return View();
         }
 
@@ -1039,32 +1046,30 @@ namespace Cooperative.Controllers
         //    return View();
         //}
 
-        public ActionResult AuditorliabilityAndIncome()
+        public ActionResult AuditorliabilityAndIncome(int TabId = 3)
         {
             if (Convert.ToInt32(Session["KVSSId"] ?? 0) == 0 && string.IsNullOrEmpty(Convert.ToString(Session["FinancialYear"])))
             {
                 TempData["Message"] = "Please select KVSS and Financial Year first.";
             }
 
+            ViewBag.SelectedTabId = TabId;
+            ViewBag.AccountTabs = _auditorService.GetAccountTabsList("AUDITOR", "AuditorliabilityAndIncome");
             return View();
 
-            //Session["FinancialYear"].ToString();
-            //Session["KVSSId"].ToString();
-            //return View();
         }
 
-        public ActionResult AuditorAssestAndExpences()
+        public ActionResult AuditorAssestAndExpences(int TabId = 4)
         {
             if (Convert.ToInt32(Session["KVSSId"] ?? 0) == 0 && string.IsNullOrEmpty(Convert.ToString(Session["FinancialYear"])))
             {
                 TempData["Message"] = "Please select KVSS and Financial Year first.";
             }
-
+            ViewBag.SelectedTabId = TabId;
+            ViewBag.AccountTabs = _auditorService.GetAccountTabsList("AUDITOR", "AuditorAssestAndExpences");
             return View();
 
-            //Session["FinancialYear"].ToString();
-            //Session["KVSSId"].ToString();
-            //return View();
+
         }
 
         public ActionResult AuditorBankReconciliotion(int? HeaderId)
@@ -1077,37 +1082,31 @@ namespace Cooperative.Controllers
         }
 
 
-        public ActionResult AuditorBankReconciliotionDetail()
+        public ActionResult AuditorBankReconciliotionDetail(int TabId = 5)
         {
-            Session["KVSSId"] = 128090;
-            Session["FinancialYear"] = "2025-26";
             if (Convert.ToInt32(Session["KVSSId"] ?? 0) == 0 && string.IsNullOrEmpty(Convert.ToString(Session["FinancialYear"])))
             {
                 TempData["Message"] = "Please select KVSS and Financial Year first.";
             }
-
+            ViewBag.SelectedTabId = TabId;
+            ViewBag.AccountTabs = _auditorService.GetAccountTabsList("AUDITOR", "AuditorBankReconciliotionDetail");
             return View();
-
-
-
-            //Session["FinancialYear"].ToString();
-            //Session["KVSSId"].ToString();
-            //return View();
         }
-
-
-
 
         public ActionResult AuditorDepreciationSchedule()
         {
             return View();
         }
-        public ActionResult AuditorDetailedAssetClassification()
+        public ActionResult AuditorDetailedAssetClassification(int TabId = 9)
         {
+            ViewBag.SelectedTabId = TabId;
+            ViewBag.AccountTabs = _auditorService.GetAccountTabsList("KVSS", "AuditorDetailedAssetClassification");
             return View();
         }
-        public ActionResult Auditorotherprovision()
+        public ActionResult Auditorotherprovision(int TabId = 12)
         {
+            ViewBag.SelectedTabId = TabId;
+            ViewBag.AccountTabs = _auditorService.GetAccountTabsList("AUDITOR", "OtherProvision");
             return View();
         }
         public ActionResult AuditorBudget()
@@ -1126,12 +1125,17 @@ namespace Cooperative.Controllers
         {
             return View();
         }
-        public ActionResult AuditorAppropriation()
+        public ActionResult AuditorAppropriation(int TabId = 13)
         {
+            ViewBag.SelectedTabId = TabId;
+            ViewBag.AccountTabs = _auditorService.GetAccountTabsList("AUDITOR", "Appropriation");
             return View();
         }
         public ActionResult AuditorBalanceSheet()
         {
+            //int TabId = 14;
+            //ViewBag.SelectedTabId = TabId;
+            //ViewBag.AccountTabs = _auditorService.GetAccountTabsList("AUDITOR", "BalanceSheet");
             return View();
         }
 
@@ -2261,72 +2265,6 @@ namespace Cooperative.Controllers
 
         #region Added By Narpat Kumawat Audit MPR Pages
 
-        [HttpGet]
-        public JsonResult GetAuditorliabilityHeading(string actionName = "")
-        {
-            AuditorModel objModal = new AuditorModel(new FileLogger());
-            var responce = new APIResponce();
-            try
-            {
-                var ds = objModal.GetAuditorliabilityIncomeHeading(actionName);
-
-                if (ds != null)
-                {
-                    responce.Data = new
-                    {
-                        headingData = ds.Tables.Count > 0 ? COMMON_FUNCTION.DataTableToJSONString(ds.Tables[0]) : null,
-                    };
-                    responce.Status = "200";
-                    responce.Message = "Success";
-                }
-                else
-                {
-                    responce.Status = "404";
-                    responce.Message = "Record not founds.";
-                }
-            }
-            catch (Exception ex)
-            {
-                responce.Status = "500";
-                responce.Message = "Internal Server Error.";
-            }
-
-            return Json(new { Result = responce }, JsonRequestBehavior.AllowGet);
-        }
-        [HttpGet]
-        public JsonResult GetAuditorAssestExpencesHeading(string actionName = "")
-        {
-
-            var responce = new APIResponce();
-            try
-            {
-                var ds = _auditorService.GetAuditorAssestExpencesHeading(actionName);
-
-                if (ds != null)
-                {
-                    responce.Data = new
-                    {
-                        headingData = ds.Tables.Count > 0 ? COMMON_FUNCTION.DataTableToJSONString(ds.Tables[0]) : null,
-                    };
-                    responce.Status = "200";
-                    responce.Message = "Success";
-                }
-                else
-                {
-                    responce.Status = "404";
-                    responce.Message = "Record not founds.";
-                }
-            }
-            catch (Exception ex)
-            {
-                responce.Status = "500";
-                responce.Message = "Internal Server Error.";
-            }
-
-            return Json(new { Result = responce }, JsonRequestBehavior.AllowGet);
-        }
-
-
         [HttpPost]
         public JsonResult SaveAuditorliabilityAndIncome(List<AuditorLiabilityAndIncomeMasterModel> model)
         {
@@ -2504,7 +2442,7 @@ namespace Cooperative.Controllers
 
 
         [HttpGet]
-        public JsonResult GetAuditorBankSummaryDetails()
+        public JsonResult GetAuditorBankSummaryDetails(int headerId = 0)
         {
             var response = new APIResponce();
 
@@ -2523,7 +2461,7 @@ namespace Cooperative.Controllers
                     {
                         AuditKVSSName = Convert.ToString(dt.Rows[0]["SocietyName"]);
                     }
-                    var ds = _auditorService.GetAuditorBankSummaryData(KVSSId, FinancialYearName);
+                    var ds = _auditorService.GetAuditorBankSummaryData(KVSSId, FinancialYearName, headerId);
                     if (ds != null && ds.Tables.Count > 0)
                     {
                         bankAccountData = COMMON_FUNCTION.DataTableToJSONString(ds.Tables[0]);
@@ -2588,7 +2526,7 @@ namespace Cooperative.Controllers
 
 
         [HttpGet]
-        public JsonResult GetAuditorBankReconciliationTabWise(int TabNo = 0, int headerId = 0)
+        public JsonResult GetAuditorBankReconciliationTabWise(int headerId = 0)
         {
             var response = new APIResponce();
 
@@ -2596,16 +2534,38 @@ namespace Cooperative.Controllers
             {
                 int KVSSId = Convert.ToInt32(Session["KVSSId"] ?? 0);
                 string FinancialYearName = Convert.ToString(Session["FinancialYear"]);
-
                 string AuditKVSSName = "";
-                string TabWiseData = "[]";
+
+                string IssuedCheques = "[]";
+                string UnclearedCheques = "[]";
+                string BankInterest = "[]";
+                string DirectDeposits = "[]";
+                string BankCharges = "[]";
+                string DishonouredCheques = "[]";
 
                 if (KVSSId > 0 && !string.IsNullOrWhiteSpace(FinancialYearName))
                 {
-                    var ds = _auditorService.GetAuditorBankReconciliationTabWise(KVSSId, FinancialYearName, TabNo, headerId);
+                    var ds = _auditorService.GetAuditorBankReconciliationTabWise(KVSSId, FinancialYearName, headerId);
+
                     if (ds != null && ds.Tables.Count > 0)
                     {
-                        TabWiseData = COMMON_FUNCTION.DataTableToJSONString(ds.Tables[0]);
+                        if (ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0)
+                            IssuedCheques = COMMON_FUNCTION.DataTableToJSONString(ds.Tables[0]);
+
+                        if (ds.Tables.Count > 1 && ds.Tables[1].Rows.Count > 0)
+                            UnclearedCheques = COMMON_FUNCTION.DataTableToJSONString(ds.Tables[1]);
+
+                        if (ds.Tables.Count > 2 && ds.Tables[2].Rows.Count > 0)
+                            BankInterest = COMMON_FUNCTION.DataTableToJSONString(ds.Tables[2]);
+
+                        if (ds.Tables.Count > 3 && ds.Tables[3].Rows.Count > 0)
+                            DirectDeposits = COMMON_FUNCTION.DataTableToJSONString(ds.Tables[3]);
+
+                        if (ds.Tables.Count > 4 && ds.Tables[4].Rows.Count > 0)
+                            BankCharges = COMMON_FUNCTION.DataTableToJSONString(ds.Tables[4]);
+
+                        if (ds.Tables.Count > 5 && ds.Tables[5].Rows.Count > 0)
+                            DishonouredCheques = COMMON_FUNCTION.DataTableToJSONString(ds.Tables[5]);
                     }
                 }
 
@@ -2617,7 +2577,16 @@ namespace Cooperative.Controllers
                         FinancialYearName,
                         KVSSId
                     },
-                    TabWiseData = TabWiseData
+
+                    TabWiseData = new
+                    {
+                        IssuedCheques,
+                        UnclearedCheques,
+                        BankInterest,
+                        DirectDeposits,
+                        BankCharges,
+                        DishonouredCheques
+                    }
                 };
 
                 response.Status = "200";
@@ -2697,41 +2666,43 @@ namespace Cooperative.Controllers
                     return Json(new { Result = response });
                 }
 
-                switch (requestData.TabNo)
-                {
-                    case 1:
-                        ds = _auditorService.SaveIssuedCheques(requestData);
-                        break;
+                ds = _auditorService.SaveAuditorBankReconciliation(requestData);
 
-                    case 2:
-                        ds = _auditorService.SaveUnclearedCheques(requestData);
-                        break;
+                //switch (requestData.TabNo)
+                //{
+                //    case 1:
+                //        ds = _auditorService.SaveIssuedCheques(requestData);
+                //        break;
 
-                    case 3:
-                        ds = _auditorService.SaveBankInterest(requestData);
-                        break;
+                //    case 2:
+                //        ds = _auditorService.SaveUnclearedCheques(requestData);
+                //        break;
 
-                    case 4:
-                        ds = _auditorService.SaveDirectDeposits(requestData);
-                        break;
+                //    case 3:
+                //        ds = _auditorService.SaveBankInterest(requestData);
+                //        break;
 
-                    case 5:
-                        ds = _auditorService.SaveBankCharges(requestData);
-                        break;
+                //    case 4:
+                //        ds = _auditorService.SaveDirectDeposits(requestData);
+                //        break;
 
-                    case 6:
-                        ds = _auditorService.SaveDishonouredCheques(requestData);
-                        break;
+                //    case 5:
+                //        ds = _auditorService.SaveBankCharges(requestData);
+                //        break;
 
-                    case 7:
-                        ds = _auditorService.SaveBankReconciliationSummary(requestData);
-                        break;
+                //    case 6:
+                //        ds = _auditorService.SaveDishonouredCheques(requestData);
+                //        break;
 
-                    default:
-                        response.Status = "400";
-                        response.Message = "Invalid Data Please try again.";
-                        return Json(new { Result = response });
-                }
+                //    case 7:
+                //        ds = _auditorService.SaveBankReconciliationSummary(requestData);
+                //        break;
+
+                //    default:
+                //        response.Status = "400";
+                //        response.Message = "Invalid Data Please try again.";
+                //        return Json(new { Result = response });
+                //}
 
                 if (ds != null && ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0)
                 {

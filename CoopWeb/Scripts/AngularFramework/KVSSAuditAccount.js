@@ -10,9 +10,9 @@ KVSSAuditAccountModule.controller("KVSSAuditAccountCont", ["$scope", "$http", fu
     var notify = function (msg, error) {
         if (typeof toastr !== "undefined") { error ? toastr.error(msg) : toastr.success(msg); }
         else { alert(msg); }
-    }; 
+    };
     $scope.SocietyId = Number(document.getElementById("hdnSocietyId").value) || 0;
-    $scope.ReportingFY =  document.getElementById("hdnFinancialYear").value || "2026-27";
+    $scope.ReportingFY = document.getElementById("hdnFinancialYear").value || "2026-27";
     $scope.PreviousFY = function (fy) {
         if (!validFY(fy)) return "";
         var y = Number(fy.substring(0, 4)) - 1;
@@ -118,13 +118,13 @@ KVSSAuditAccountModule.controller("KVSSAuditAccountCont", ["$scope", "$http", fu
         }
     };
 
-    $scope.GetAccount = function () { 
+    $scope.GetAccount = function () {
         if (!$scope.SocietyId || !$scope.FinancialYear) { $scope.ErrorMessage = "Valid SocietyId and Financial Year required."; return; }
         $scope.IsLoading = true;
         $scope.ErrorMessage = "";
         $http.get(API.Get, { params: { societyId: $scope.SocietyId, financialYear: $scope.FinancialYear, accountId: $scope.AccountId } })
-            .then(function (response) { 
-                var data = response.data || {}; 
+            .then(function (response) {
+                var data = response.data || {};
                 if (data.Success === false) throw new Error(data.Message || "Unable to load account.");
                 $scope.EntryId = Number((data.Header || {}).EntryId) || 0;
                 $scope.EntryStatus = (data.Header || {}).EntryStatus || "Draft";
@@ -303,7 +303,7 @@ KVSSAuditAccountModule.controller("KVSSAuditAccountCont", ["$scope", "$http", fu
             KVSSAuditAccountId: $scope.AccountId, SaveMode: mode, Details: details, Breakups: breakups
         };
     };
-    $scope.SaveAccount = function (mode) { 
+    $scope.SaveAccount = function (mode) {
         if ($scope.IsSaving || $scope.IsLoading || $scope.EntryStatus === "Final") return;
         $scope.CalculateAll();
         var error = validate(); if (error) { notify(error, true); return; }
@@ -349,5 +349,14 @@ KVSSAuditAccountModule.controller("KVSSAuditAccountCont", ["$scope", "$http", fu
         //window.history.back();
         window.location.href = '/Auditor/AuditorEquityLiabilities';
     };
+
+    $scope.EquityBack = function (tabId) {
+        window.location.href = '/Auditor/AuditorEquityLiabilities?TabNo=' + tabId;
+    };
+
+    $scope.AssetsBack = function (tabId) {
+        window.location.href = '/Auditor/AuditorEquityLiabilities?TabNo=' + tabId;
+    };
+
     $scope.GetAccount();
 }]);

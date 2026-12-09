@@ -20,6 +20,7 @@
 
     // Start Esign
     function startEsign($http, data, redirectCallback) {
+        console.log(data);
         $http.post(data.SiteUrl + "eSign/StartEsign", {
             DocType: data.DocType,
             SocietyIDEnc: data.SocietyIDEnc,
@@ -39,6 +40,7 @@
             LoanAmountRecommendedByDCS: data.LoanAmountRecommendedByDCS,
             PaySummaryId: data.PaySummaryId
         }).then(function (response) {
+            console.log('response', response);
             if (response.data.success) {
                 redirectCallback(response.data.xml);
             } else {
@@ -227,6 +229,7 @@
     }
 
     function redirectToESP(base64Xml) {
+        console.log('post json', base64Xml)
         var form = document.createElement("form");
         form.method = "POST";
         //form.action = "https://esignuat.rajasthan.gov.in:9006/esign/2.1/signdoc/";
