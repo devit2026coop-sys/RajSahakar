@@ -2703,15 +2703,17 @@ namespace Cooperative.Models
 
 
 
-        public DataTable SaveAuditAccountOpeningBalance(int kvssId,
-    int tabId,
-    string financialYear,
-    long userId,
-    DataTable details)
+
+
+        public DataTable SaveAuditAccountOpeningBalance(
+            int kvssId,
+            int tabId,
+            string financialYear,
+            long userId,
+            DataTable details,
+            DataTable dtCustomHeaderDetails)
         {
             DataTable dt = new DataTable();
-
-
 
             try
             {
@@ -2734,7 +2736,7 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand(
                     "@UserId", DBFactoryParameterType.BigInt, userId);
 
-                // Table-Valued Parameter
+                // 1. Normal Opening Balance TVP
                 SqlParameter tvpParameter = cmd.Parameters.Add(
                     "@OpeningBalanceDetails",
                     SqlDbType.Structured
@@ -2743,6 +2745,16 @@ namespace Cooperative.Models
                 tvpParameter.TypeName = "dbo.AuditAccountOpeningBalanceType";
                 tvpParameter.Value = details;
 
+                // 2. Custom Header TVP
+                SqlParameter customHeaderParameter = cmd.Parameters.Add(
+                    "@CustomHeaderDetails",
+                    SqlDbType.Structured
+                );
+
+                customHeaderParameter.TypeName = "dbo.AuditAccountCustomHeaderType";
+                customHeaderParameter.Value = dtCustomHeaderDetails;
+
+                // Execute Stored Procedure
                 dt = objDBAccess.GetTable();
             }
             catch (Exception ex)
@@ -2763,6 +2775,69 @@ namespace Cooperative.Models
 
             return dt;
         }
+
+
+
+        //    public DataTable SaveAuditAccountOpeningBalance(int kvssId,
+        //int tabId,
+        //string financialYear,
+        //long userId,
+        //DataTable details, DataTable dtCustomHeaderDetails)
+        //    {
+        //        DataTable dt = new DataTable();
+
+
+
+        //        try
+        //        {
+        //            objDBAccess.OpenConnection();
+
+        //            SqlCommand cmd = objDBAccess.CreateCommand(
+        //                "USP_Save_AuditAccountOpeningBalance",
+        //                DBFactoryCommandType.PROCEDURE_COMMAND
+        //            );
+
+        //            objDBAccess.AddParameterToCommand(
+        //                "@KVSSId", DBFactoryParameterType.Int, kvssId);
+
+        //            objDBAccess.AddParameterToCommand(
+        //                "@TabId", DBFactoryParameterType.Int, tabId);
+
+        //            objDBAccess.AddParameterToCommand(
+        //                "@FinancialYear", DBFactoryParameterType.VARCHAR, financialYear);
+
+        //            objDBAccess.AddParameterToCommand(
+        //                "@UserId", DBFactoryParameterType.BigInt, userId);
+
+        //            // Table-Valued Parameter
+        //            SqlParameter tvpParameter = cmd.Parameters.Add(
+        //                "@OpeningBalanceDetails",
+        //                SqlDbType.Structured
+        //            );
+
+        //            tvpParameter.TypeName = "dbo.AuditAccountOpeningBalanceType";
+        //            tvpParameter.Value = details;
+
+        //            dt = objDBAccess.GetTable();
+        //        }
+        //        catch (Exception ex)
+        //        {
+        //            objILogger.ErrorHandle(
+        //                new ErrorLogEntity()
+        //                {
+        //                    PageName = "Cooperative.Models.AuditorModel",
+        //                    FunctionName = "SaveAuditAccountOpeningBalance"
+        //                },
+        //                ex
+        //            );
+        //        }
+        //        finally
+        //        {
+        //            objDBAccess.CloseConnection();
+        //        }
+
+        //        return dt;
+        //    }
 
 
 

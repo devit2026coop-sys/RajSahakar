@@ -1513,40 +1513,19 @@ namespace Cooperative.Controllers
         }
 
 
+
         [HttpPost]
         public JsonResult SaveAuditAccountOpeningBalance(AuditAccountOpeningBalanceRequest request)
         {
             try
             {
-                if (request == null ||
-                    request.Details == null ||
-                    request.Details.Count == 0)
-                {
-                    return Json(new
-                    {
-                        Status = 0,
-                        Message = "No opening balance entries found."
-                    });
-                }
-
-                // testing 
-
-
+                // 1. Validate request
                 if (request == null)
                 {
                     return Json(new
                     {
                         Status = 0,
                         Message = "Invalid request."
-                    });
-                }
-
-                if (request.Details == null || request.Details.Count == 0)
-                {
-                    return Json(new
-                    {
-                        Status = 0,
-                        Message = "No opening balance entries found."
                     });
                 }
 
@@ -1568,11 +1547,47 @@ namespace Cooperative.Controllers
                     });
                 }
 
-                // end testing 
+                // 2. Initialize lists if null
+                request.Details = request.Details
+                    ?? new List<AuditAccountOpeningBalanceItem>();
 
+                request.CustomHeaderDetails = request.CustomHeaderDetails
+                    ?? new List<AuditAccountCustomHeaderItem>();
 
+                // 3. Check whether any data is available
+                if (request.Details.Count == 0 &&
+                    request.CustomHeaderDetails.Count == 0)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "No entries found to save."
+                    });
+                }
 
-                // Get logged-in user from session
+                // 4. Validate custom heading data
+                foreach (var item in request.CustomHeaderDetails)
+                {
+                    if (item.ParentHeaderId <= 0)
+                    {
+                        return Json(new
+                        {
+                            Status = 0,
+                            Message = "Invalid parent heading."
+                        });
+                    }
+
+                    if (string.IsNullOrWhiteSpace(item.HeaderNameEnglish))
+                    {
+                        return Json(new
+                        {
+                            Status = 0,
+                            Message = "Please enter custom heading name."
+                        });
+                    }
+                }
+
+                // 5. Get logged-in user
                 UserEntity loggedInUser =
                     (UserEntity)Session[SessionIdentity.Admin];
 
@@ -1585,6 +1600,9 @@ namespace Cooperative.Controllers
                     });
                 }
 
+                long userId = loggedInUser.UserId;
+
+                // 6. Prepare normal opening balance TVP
                 DataTable dtDetails = new DataTable();
 
                 dtDetails.Columns.Add("HeaderId", typeof(int));
@@ -1598,27 +1616,40 @@ namespace Cooperative.Controllers
                     );
                 }
 
+                // 7. Prepare custom heading TVP
+                DataTable dtCustomHeaderDetails = new DataTable();
 
-                DateTime today = DateTime.Today;
-                UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
+                dtCustomHeaderDetails.Columns.Add("HeaderId", typeof(int));
+                dtCustomHeaderDetails.Columns.Add("ParentHeaderId", typeof(int));
+                dtCustomHeaderDetails.Columns.Add("SocietyTypeId", typeof(int));
+                dtCustomHeaderDetails.Columns.Add("HeaderNameEnglish", typeof(string));
+                dtCustomHeaderDetails.Columns.Add("HeaderNameHindi", typeof(string));
+                dtCustomHeaderDetails.Columns.Add("OpeningBalance", typeof(decimal));
 
+                foreach (var item in request.CustomHeaderDetails)
+                {
+                    dtCustomHeaderDetails.Rows.Add(
+                        item.HeaderId,
+                        item.ParentHeaderId,
+                        item.SocietyTypeId,
+                        item.HeaderNameEnglish ?? "",
+                        item.HeaderNameHindi ?? "",
+                        item.OpeningBalance
+                    );
+                }
 
-                // Replace UserId below with your actual logged-in user ID property
-                // if it has a different name in UserEntity.
-                long userId = _LoggedInUser.UserId;
-
-
-
-
+                // 8. Call combined stored procedure
                 DataTable result = new AuditorModel()
-                        .SaveAuditAccountOpeningBalance(
-                            request.KVSSId,
-                            request.TabId,
-                            request.FinancialYear,
-                            userId,
-                            dtDetails
-                        );
+                    .SaveAuditAccountOpeningBalance(
+                        request.KVSSId,
+                        request.TabId,
+                        request.FinancialYear,
+                        userId,
+                        dtDetails,
+                        dtCustomHeaderDetails
+                    );
 
+                // 9. Return response
                 if (result != null && result.Rows.Count > 0)
                 {
                     return Json(new
@@ -1636,14 +1667,146 @@ namespace Cooperative.Controllers
             }
             catch (Exception ex)
             {
-
                 return Json(new
                 {
                     Status = 0,
-                    Message = "administrator." + ex.Message.ToString()
+                    Message = "Unable to save opening balance. " + ex.Message
                 });
             }
         }
+
+
+        //[HttpPost]
+        //public JsonResult SaveAuditAccountOpeningBalance(AuditAccountOpeningBalanceRequest request)
+        //{
+        //    try
+        //    {
+        //        if (request == null ||
+        //            request.Details == null ||
+        //            request.Details.Count == 0)
+        //        {
+        //            return Json(new
+        //            {
+        //                Status = 0,
+        //                Message = "No opening balance entries found."
+        //            });
+        //        }
+
+        //        // testing 
+
+
+        //        if (request == null)
+        //        {
+        //            return Json(new
+        //            {
+        //                Status = 0,
+        //                Message = "Invalid request."
+        //            });
+        //        }
+
+        //        if (request.Details == null || request.Details.Count == 0)
+        //        {
+        //            return Json(new
+        //            {
+        //                Status = 0,
+        //                Message = "No opening balance entries found."
+        //            });
+        //        }
+
+        //        if (string.IsNullOrWhiteSpace(request.FinancialYear))
+        //        {
+        //            return Json(new
+        //            {
+        //                Status = 0,
+        //                Message = "Financial year is required."
+        //            });
+        //        }
+
+        //        if (request.KVSSId <= 0 || request.TabId <= 0)
+        //        {
+        //            return Json(new
+        //            {
+        //                Status = 0,
+        //                Message = "Invalid society or tab selection."
+        //            });
+        //        }
+
+        //        // end testing 
+
+
+
+        //        // Get logged-in user from session
+        //        UserEntity loggedInUser =
+        //            (UserEntity)Session[SessionIdentity.Admin];
+
+        //        if (loggedInUser == null)
+        //        {
+        //            return Json(new
+        //            {
+        //                Status = 0,
+        //                Message = "Session expired. Please login again."
+        //            });
+        //        }
+
+        //        DataTable dtDetails = new DataTable();
+
+        //        dtDetails.Columns.Add("HeaderId", typeof(int));
+        //        dtDetails.Columns.Add("OpeningBalance", typeof(decimal));
+
+        //        foreach (var item in request.Details)
+        //        {
+        //            dtDetails.Rows.Add(
+        //                item.HeaderId,
+        //                item.OpeningBalance
+        //            );
+        //        }
+
+
+        //        DateTime today = DateTime.Today;
+        //        UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
+
+
+        //        // Replace UserId below with your actual logged-in user ID property
+        //        // if it has a different name in UserEntity.
+        //        long userId = _LoggedInUser.UserId;
+
+
+
+
+        //        DataTable result = new AuditorModel()
+        //                .SaveAuditAccountOpeningBalance(
+        //                    request.KVSSId,
+        //                    request.TabId,
+        //                    request.FinancialYear,
+        //                    userId,
+        //                    dtDetails
+        //                );
+
+        //        if (result != null && result.Rows.Count > 0)
+        //        {
+        //            return Json(new
+        //            {
+        //                Status = Convert.ToInt32(result.Rows[0]["Status"]),
+        //                Message = Convert.ToString(result.Rows[0]["Message"])
+        //            });
+        //        }
+
+        //        return Json(new
+        //        {
+        //            Status = 0,
+        //            Message = "Unable to save opening balance."
+        //        });
+        //    }
+        //    catch (Exception ex)
+        //    {
+
+        //        return Json(new
+        //        {
+        //            Status = 0,
+        //            Message = "administrator." + ex.Message.ToString()
+        //        });
+        //    }
+        //}
 
 
 

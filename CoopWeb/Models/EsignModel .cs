@@ -17,6 +17,7 @@ using iTextSharp.text;
 using static javax.net.ssl.SSLEngineResult;
 using static iTextSharp.text.pdf.PdfDocument;
 using iTextSharp.text.pdf.parser;
+using static Cooperative.Controllers.InspectionController;
 
 namespace Cooperative.Models
 {
@@ -87,6 +88,7 @@ namespace Cooperative.Models
         #endregion
 
         #region 2D GENERATE SIGNED XML
+
         public async Task<SignedXmlResponse> GenerateSignedXmlAsync(string pdfPath, string prn, string responseUrl, bool isSecondTime = false, string DocType = "", string location = "", string designation = "", string personName = "", bool isThirdTime = false)
         {
             DBLogger objDBLogger1 = new DBLogger();
@@ -127,7 +129,7 @@ namespace Cooperative.Models
                     objDBLogger1.ErrorHandle(new ErrorLogEntity()
                     {
                         PageName = "Esign Model start setup : 4",
-                        FunctionName = "GenerateSignedXmlAsync(pdfFile=" + pdfPath + ",ApplicationCode=" + ApplicationCode + ",AspId=" + AspId + ")"
+                        FunctionName = "GenerateSignedXmlAsync(pdfBytes= " + pdfBytes + ",pdfFile=" + pdfPath + ",ApplicationCode=" + ApplicationCode + ",AspId=" + AspId + ")"
                     }, new System.Exception(prn));
                     if (isThirdTime)
                     {
@@ -157,18 +159,61 @@ namespace Cooperative.Models
                     //}
 
                     if (DocType == "Citizen Certificate" || DocType == "Guarantor Certificate" || DocType == "Guarantor1 Certificate" || DocType == "Godown President")
-                    { form.Add(new StringContent(personName), "personName"); }
+                    {
+                        form.Add(new StringContent(personName), "personName");
+                        objDBLogger1.ErrorHandle(new ErrorLogEntity()
+                        {
+                            PageName = "Esign Model start setup : personName",
+                            FunctionName = "GenerateSignedXmlAsync(personName=" + personName + ")"
+                        }, new System.Exception(prn));
+                    }
                     else
-                    { form.Add(new StringContent(_LoggedInUser.OfficerNameEn), "personName"); }
+                    {
+                        form.Add(new StringContent(_LoggedInUser.OfficerNameEn), "personName");
+                        objDBLogger1.ErrorHandle(new ErrorLogEntity()
+                        {
+                            PageName = "Esign Model start setup : OfficerNameEn",
+                            FunctionName = "GenerateSignedXmlAsync(personName=" + _LoggedInUser.OfficerNameEn + ")"
+                        }, new System.Exception(prn));
+                    }
                     form.Add(new StringContent(string.IsNullOrWhiteSpace(_LoggedInUser.DesignationEn) ? designation : _LoggedInUser.DesignationEn), "personDesignation");
                     form.Add(new StringContent(location), "personLocation");
                     form.Add(new StringContent("M"), "signatureSize");
                     form.Add(new StringContent(responseUrl), "responseUrl");
+                    string formStr = "";
+
+                    foreach (var item in form)
+                    {
+                        string fieldName = item.Headers.ContentDisposition?.Name?.Trim('"');
+                        string fileName = item.Headers.ContentDisposition?.FileName?.Trim('"');
+
+                        if (!string.IsNullOrEmpty(fileName))
+                        {
+                            // PDF File details
+                            var fileContent = pdfBytes?.Length ?? 0;
+
+                            formStr += fieldName + " = [PDF File: " + fileName
+                                + ", Size: " + fileContent + " bytes]"
+                                + Environment.NewLine;
+                        }
+                        else
+                        {
+                            // Normal text values
+                            string value = await item.ReadAsStringAsync();
+
+                            formStr += fieldName + " = " + value
+                                + Environment.NewLine;
+                        }
+                    }
+
                     objDBLogger1.ErrorHandle(new ErrorLogEntity()
                     {
                         PageName = "Esign Model start setup : 5",
-                        FunctionName = "GenerateSignedXmlAsync(officeName=" + _LoggedInUser.OfficerNameEn + ",location=" + location + ",responseUrl=" + responseUrl + ",SignedXmlApiUrl:" + SignedXmlApiUrl + ",FormPost=" + form + ")"
+                        FunctionName = "GenerateSignedXmlAsync(FormValues: " + Environment.NewLine
+                            + formStr
+                            + ")"
                     }, new System.Exception(prn));
+
                     HttpResponseMessage response = await client.PostAsync(SignedXmlApiUrl, form);
                     objDBLogger1.ErrorHandle(new ErrorLogEntity()
                     {
