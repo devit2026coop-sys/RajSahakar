@@ -49,6 +49,9 @@ MasterMod.controller("auditorliabilityAndIncomeCtrl", function ($scope, $http) {
         $scope.GetAuditorliabilityIncomeData();
     };
 
+    $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
+        AccountTabsCommonData.SelectAccountTab(tabId, pageKey, actionUrl, $scope);
+    };
     $scope.CalculteCreditAmt = function () {
         let totalMasterCredit = 0;
         $scope.AuditorliabilityData.forEach(function (parentItem) {
@@ -198,20 +201,20 @@ MasterMod.controller("auditorliabilityAndIncomeCtrl", function ($scope, $http) {
     };
 
 
-    $scope.GetMasterHeadingData = function () {
-        $scope.AuditorliabilityData = [];
-        $(".se-pre-con").fadeIn("slow");
-        $http.get(SiteUrl + "/Auditor/GetAuditorliabilityHeading?actionName=GetAuditorliabilityIncome").success(function (data) {
-            if (data.Result.Data && data.Result.Data.headingData) {
-                $scope.AuditorliabilityData = JSON.parse(data.Result.Data.headingData);
-            }
-            $(".se-pre-con").fadeOut("slow");
-        }).error(function () {
-            $(".se-pre-con").fadeOut("slow");
-        });
+    //$scope.GetMasterHeadingData = function () {
+    //    $scope.AuditorliabilityData = [];
+    //    $(".se-pre-con").fadeIn("slow");
+    //    $http.get(SiteUrl + "/Auditor/GetAuditorliabilityHeading?actionName=GetAuditorliabilityIncome").success(function (data) {
+    //        if (data.Result.Data && data.Result.Data.headingData) {
+    //            $scope.AuditorliabilityData = JSON.parse(data.Result.Data.headingData);
+    //        }
+    //        $(".se-pre-con").fadeOut("slow");
+    //    }).error(function () {
+    //        $(".se-pre-con").fadeOut("slow");
+    //    });
 
 
-    };
+    //};
     $scope.BackTo = function () {
         window.location.href = '/Auditor/AuditorPurchaseSale';
     };

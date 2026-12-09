@@ -36,6 +36,9 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
         $scope.GetAuditorBankDetailData();
     };
 
+    $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
+        AccountTabsCommonData.SelectAccountTab(tabId, pageKey, actionUrl, $scope);
+    };
 
     $scope.NextStep = function (isFinal) {
         $(".se-pre-con").fadeIn("slow");
@@ -99,8 +102,8 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
                     $scope.FinYearName = data.Result.Data.societyDetail.FinancialYearName;
                     $scope.KVSSId = data.Result.Data.societyDetail.KVSSId;
                 }
-                console.table($scope.BankAccountDetails);
                 $scope.CalculateNetDifferenceAmt();
+                console.log($scope.BankAccountDetails);
             }
             $(".se-pre-con").fadeOut("slow");
         }).error(function () {
@@ -131,7 +134,11 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
             window.location.href = '/Auditor/AuditorBankReconciliotion?HeaderId=' + headerId;
         }
     };
-
+    $scope.ViewBankDetail = function (headerId) {
+        if (headerId != null && headerId > 0) {
+            window.location.href = '/Auditor/AuditorBankReconciliotion?HeaderId=' + headerId;
+        }
+    };
 
     //$scope.BackTo = function () {
     //    window.location.href = '/Auditor/AuditorAssestAndExpences';
@@ -171,12 +178,13 @@ MasterMod.directive('decimalOnly', function () {
         }
     };
 });
-MasterMod.directive('chequeNumber', function () {
+MasterMod.directive('accountNumber', function () {
     return {
-        require: 'ngModel', link: function (scope, element, attrs, ngModel) {
+        require: 'ngModel',
+        link: function (scope, element, attrs, ngModel) {
             element.on('input', function () {
                 var value = element.val();
-                var cleanValue = value.replace(/[^0-9]/g, '').substring(0, 6);
+                var cleanValue = value.replace(/[^0-9]/g, '').substring(0, 18);
 
                 if (value !== cleanValue) {
                     element.val(cleanValue);
@@ -185,11 +193,9 @@ MasterMod.directive('chequeNumber', function () {
                 }
             });
 
-            ngModel.$validators.chequeNumber = function (modelValue, viewValue) {
-                if (ngModel.$isEmpty(viewValue))
-                    return true;
-
-                return /^[0-9]{6}$/.test(viewValue);
+            ngModel.$validators.accountNumber = function (modelValue, viewValue) {
+                if (ngModel.$isEmpty(viewValue)) return true;
+                return /^[0-9]{9,18}$/.test(viewValue);
             };
 
             scope.$on('$destroy', function () {
