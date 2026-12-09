@@ -1,0 +1,430 @@
+@{
+    ViewBag.Title = "Excels Upload";
+
+    var formats = new[]
+    {
+        new
+        {
+            Id = "share-capital-personal-expenses",
+            Label = "Share Capital Personal Expenses",
+            DownloadUrl = Url.Action(
+                "DownloadShareCapitalPersonalExpencesTemplate",
+                "KVSSAuditExcelUpload"),
+            UploadUrl = Url.Action(
+                "UploadExcel",
+                "KVSSAuditExcelUpload"),
+            Help = "Fill all 10 columns for each member. Upload an .xlsx file up to 3 MB, with up to 1,000 members."
+        },
+        new
+        {
+            Id = "share-capital-societies-stores",
+            Label = "Share Capital Societies / Stores",
+            DownloadUrl = Url.Action(
+                "DownloadShareCapitalSocietiesStoresTemplate",
+                "KVSSAuditExcelUpload"),
+            UploadUrl = Url.Action(
+                "UploadExcel",
+                "KVSSAuditExcelUpload"),
+            Help = "Fill all 10 columns for each member. Upload an .xlsx file up to 3 MB, with up to 1,000 members."
+        },
+        new
+        {
+            Id = "member-deposits",
+            Label = "Member Deposits",
+            DownloadUrl = Url.Action(
+                "DownloadExcelTemplate",
+                "KVSSAuditExcelUpload",
+                new { formatId = "member-deposits" }),
+            UploadUrl = Url.Action("UploadExcel", "KVSSAuditExcelUpload"),
+            Help = "Fill all 7 columns for each member. Upload an .xlsx file up to 3 MB, with up to 1,000 members."
+        },
+        new
+        {
+            Id = "Fixed-Assets-and-Equipment",
+            Label = "Fixed Assets and Equipment List",
+            DownloadUrl = Url.Action(
+                "DownloadFixedAssetsandEquipmentExcelTemplate",
+                "KVSSAuditExcelUpload",
+                new { formatId = "Fixed-Assets-and-Equipment" }),
+            UploadUrl = Url.Action("UploadExcel", "KVSSAuditExcelUpload"),
+            Help = "Fill all 11 columns for each member. Upload an .xlsx file up to 3 MB, with up to 1,000 members."
+        },
+        new
+        {
+            Id = "Loan-and-Advance-to-Member",
+            Label = "Loan and Advance to Member",
+            DownloadUrl = Url.Action(
+                "DownloadLoanandAdvancetoMemberExcelTemplate",
+                "KVSSAuditExcelUpload",
+                new { formatId = "Loan-And-Advance-To-Member" }),
+            UploadUrl = Url.Action("UploadExcel", "KVSSAuditExcelUpload"),
+            Help = "Fill all 16 columns for each member. Upload an .xlsx file up to 3 MB, with up to 1,000 members."
+        }
+    };
+}
+
+<script src="@Url.Content("~/Scripts/AngularFramework/ShareCapitalPersonalExpences.js")"></script>
+
+<style>
+    .kvss-share-upload {
+        padding: 22px 15px;
+    }
+
+        .kvss-share-upload[ng-cloak] {
+            display: none !important;
+        }
+
+        .kvss-share-upload .share-panel {
+            width: 100%;
+            max-width: none;
+            margin: 0;
+            background-color: #fff;
+            border: 1px solid #cfdcdd;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .kvss-share-upload .share-header {
+            padding: 16px 20px;
+            background-color: #055b60;
+        }
+
+        .kvss-share-upload .share-title {
+            margin: 0;
+            color: #fff;
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+
+        .kvss-share-upload .share-body {
+            padding: 20px;
+            color: #24383a;
+        }
+
+        .kvss-share-upload label {
+            display: block;
+            margin-bottom: 8px;
+            color: #24383a;
+            font-weight: 600;
+        }
+
+        .kvss-share-upload .share-format-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .kvss-share-upload .share-format-select,
+        .kvss-share-upload input[type="file"] {
+            height: auto;
+            min-height: 42px;
+            padding: 7px 9px;
+            color: #24383a;
+            background-color: #f5f9f9;
+            border-color: #b8cbcd;
+        }
+
+        .kvss-share-upload .share-format-row .share-format-select {
+            width: 320px;
+            max-width: 100%;
+        }
+
+        .kvss-share-upload input[type="file"] {
+            width: 100%;
+        }
+
+        .kvss-share-upload .share-download {
+            display: inline-flex;
+            align-items: center;
+            min-height: 42px;
+            color: #055b60;
+            background-color: #fff;
+            border: 1px solid #055b60;
+            white-space: normal;
+        }
+
+            .kvss-share-upload .share-download:hover,
+            .kvss-share-upload .share-download:focus {
+                color: #03464a;
+                background-color: #eef6f6;
+            }
+
+        .kvss-share-upload .share-submit {
+            color: #fff;
+            background-color: #055b60;
+            border: 1px solid #055b60;
+        }
+
+            .kvss-share-upload .share-submit:hover,
+            .kvss-share-upload .share-submit:focus {
+                color: #fff;
+                background-color: #03464a;
+                border-color: #03464a;
+            }
+
+            .kvss-share-upload .share-download:focus,
+            .kvss-share-upload .share-submit:focus,
+            .kvss-share-upload .share-format-select:focus,
+            .kvss-share-upload input[type="file"]:focus {
+                outline: 2px solid #055b60;
+                outline-offset: 2px;
+            }
+
+        .kvss-share-upload .help-block {
+            margin-top: 8px;
+            margin-bottom: 0;
+            color: #455c60;
+        }
+
+        .kvss-share-upload .share-feedback {
+            margin-top: 16px;
+            margin-bottom: 0;
+            overflow-wrap: break-word;
+        }
+
+            .kvss-share-upload .share-feedback ul {
+                margin: 8px 0 0;
+                padding-left: 20px;
+            }
+
+        .kvss-share-upload .share-upload-history {
+            margin-top: 24px;
+        }
+
+            .kvss-share-upload .share-upload-history h3 {
+                margin: 0 0 12px;
+                color: #055b60;
+                font-size: 18px;
+            }
+
+        .kvss-share-upload .share-history-error {
+            min-width: 180px;
+            max-height: 180px;
+            overflow: auto;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        .kvss-share-upload .share-history-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+</style>
+
+<section class="container-fluid kvss-share-upload"
+         ng-app="KVSSAuditExcelUploadMod"
+         ng-controller="KVSSAuditExcelUploadCtrl"
+         data-records-url="@Url.Action("GetUploadedRecords", "KVSSAuditExcelUpload")"
+         data-history-url="@Url.Action("GetUploadHistory", "KVSSAuditExcelUpload")"
+         data-formats="@System.Web.Helpers.Json.Encode(formats)"
+         aria-labelledby="shareCapitalTitle"
+         ng-cloak>
+
+    <div class="panel share-panel">
+        <div class="share-header">
+            <h2 id="shareCapitalTitle" class="share-title">Other Annexures</h2>
+        </div>
+
+        <div class="panel-body share-body">
+            <div class="form-group">
+                <label for="shareCapitalFormat">Excel Format</label>
+
+                <div class="share-format-row">
+                    <select id="shareCapitalFormat"
+                            class="form-control share-format-select"
+                            ng-model="selectedFormat"
+                            ng-options="format as format.Label for format in formats track by format.Id"
+                            ng-change="changeFormat()"
+                            ng-disabled="busy">
+                        <option value="">Select Excel Format</option>
+                    </select>
+
+                    <a class="btn share-download"
+                       ng-if="selectedFormat.DownloadUrl"
+                       ng-href="{{ selectedFormat.DownloadUrl }}">
+                        Download Excel Format
+                    </a>
+                </div>
+            </div>
+
+            <form ng-if="selectedFormat.UploadUrl"
+                  ng-submit="upload($event)"
+                  ng-attr-aria-busy="{{ busy ? 'true' : 'false' }}"
+                  enctype="multipart/form-data">
+
+                @Html.AntiForgeryToken()
+
+                <div class="form-group">
+                    <label for="shareCapitalExcel">Select filled Excel file</label>
+
+                    <input id="shareCapitalExcel"
+                           name="excelFile"
+                           type="file"
+                           class="form-control"
+                           accept=".xlsx"
+                           required
+                           ng-disabled="busy"
+                           aria-describedby="shareCapitalHelp" />
+
+                    <p id="shareCapitalHelp"
+                       class="help-block"
+                       ng-bind="selectedFormat.Help"></p>
+                </div>
+
+                <button type="submit" class="btn share-submit" ng-disabled="busy">
+                    {{ busy ? 'Uploading…' : 'Upload Excel' }}
+                </button>
+            </form>
+
+            <p class="help-block" ng-if="selectedFormat && !selectedFormat.UploadUrl">
+                This format is available for download.
+            </p>
+
+            <div class="alert alert-success share-feedback"
+                 role="status"
+                 ng-if="success"
+                 ng-bind="success"></div>
+
+            <div class="alert alert-danger share-feedback" role="alert" ng-if="error">
+                <div ng-bind="error"></div>
+                <ul ng-if="errors.length">
+                    <li ng-repeat="message in errors track by $index" ng-bind="message"></li>
+                </ul>
+            </div>
+
+            <section class="share-upload-history" ng-if="selectedFormat"
+                     aria-labelledby="uploadHistoryTitle"
+                     ng-attr-aria-busy="{{ historyLoading ? 'true' : 'false' }}">
+                <h3 id="uploadHistoryTitle">Upload History - {{ selectedFormat.Label }}</h3>
+                <p role="status" ng-if="historyLoading">Loading upload history…</p>
+                <div class="alert alert-danger" role="alert" ng-if="historyError">
+                    <span ng-bind="historyError"></span>
+                    <button class="btn btn-default btn-xs" type="button"
+                            ng-click="loadHistory(historyPage)">
+                        Retry
+                    </button>
+                </div>
+                <p ng-if="!historyLoading && !historyError && !historyRows.length">
+                    No upload attempts for this format.
+                </p>
+
+                <div class="table-responsive" ng-if="!historyLoading && !historyError && historyRows.length">
+                    <table class="table table-striped table-bordered">
+                        <thead>
+                            <tr>
+                                <th scope="col">Sr No.</th>
+                                <th scope="col">Upload ID</th>
+                                <th scope="col">Officer (Uploaded by)</th>
+                                <th scope="col">Format</th>
+                                <th scope="col">Uploaded On</th>
+                                <th scope="col" class="text-right">Rows Saved</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Error Message</th>
+                                <th scope="col">Uploaded Excel</th>
+                                <th scope="col">Saved Records</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr ng-repeat="item in historyRows track by item.UploadId">
+                                <td class="text-right" ng-bind="((historyPage - 1) * 20) + $index + 1"></td>
+                                <td  class="text-right" ng-bind="item.UploadId"></td>
+                                <td ng-bind="item.OfficerName || '—'"></td>
+                                <td ng-bind="selectedFormat.Label"></td>
+                                <td ng-bind="item.CreatedOn || '—'"></td>
+                                <td class="text-right" ng-bind="item.RowsCount"></td>
+                                <td>
+                                    <span class="label label-success" ng-if="item.IsSuccess === true">Success</span>
+                                    <span class="label label-danger" ng-if="item.IsSuccess === false">Failed</span>
+                                    <span class="label label-default" ng-if="item.IsSuccess === null">Pending</span>
+                                </td>
+                                <td>
+                                    <details ng-if="item.ErrorMessage">
+                                        <summary>View error</summary>
+                                        <div class="share-history-error" ng-bind="item.ErrorMessage"></div>
+                                    </details>
+                                    <span ng-if="!item.ErrorMessage">-</span>
+                                </td>
+                                <td>
+                                    <a ng-if="item.DownloadUrl" ng-href="{{ item.DownloadUrl }}"
+                                       ng-attr-title="{{ item.FileName || 'Download uploaded Excel' }}">View</a>
+                                    <span ng-if="!item.DownloadUrl">-</span>
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-default btn-xs"
+                                            ng-if="item.IsSuccess === true && item.RowsCount > 0"
+                                            ng-click="viewRecords(item, 1)">
+                                        View Records
+                                    </button>
+                                    <span ng-if="item.IsSuccess !== true || item.RowsCount <= 0">-</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="share-history-controls"
+                     ng-if="!historyLoading && !historyError && (historyPage > 1 || historyHasNextPage)">
+                    <button class="btn btn-default btn-sm" type="button"
+                            ng-click="loadHistory(historyPage - 1)" ng-disabled="historyPage <= 1">
+                        Previous
+                    </button>
+                    <span>Page {{ historyPage }}</span>
+                    <button class="btn btn-default btn-sm" type="button"
+                            ng-click="loadHistory(historyPage + 1)" ng-disabled="!historyHasNextPage">
+                        Next
+                    </button>
+                </div>
+
+                <section class="share-upload-history" ng-if="records"
+                         aria-labelledby="uploadedRecordsTitle"
+                         ng-attr-aria-busy="{{ records.loading ? 'true' : 'false' }}">
+                    <div class="share-history-controls">
+                        <h3 id="uploadedRecordsTitle">Saved Records - Upload {{ records.item.UploadId }}</h3>
+                        <button type="button" class="btn btn-default btn-sm" ng-click="closeRecords()">Close</button>
+                    </div>
+                    <p role="status" ng-if="records.loading">Loading saved records…</p>
+                    <div class="alert alert-danger" role="alert" ng-if="records.error">
+                        <span ng-bind="records.error"></span>
+                        <button type="button" class="btn btn-default btn-xs"
+                                ng-click="viewRecords(records.item, records.page)">
+                            Retry
+                        </button>
+                    </div>
+                    <p ng-if="!records.loading && !records.error && !records.items.length">
+                        No saved records on this page.
+                    </p>
+                    <div class="table-responsive" ng-if="!records.loading && records.items.length">
+                        <table class="table table-striped table-bordered">
+                            <thead>
+                                <tr>
+                                    <th scope="col" ng-repeat="column in records.columns track by $index"
+                                        ng-bind="column"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr ng-repeat="row in records.items track by $index">
+                                    <td ng-repeat="value in row track by $index" ng-bind="value"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="share-history-controls"
+                         ng-if="!records.loading && !records.error && (records.page > 1 || records.hasNextPage)">
+                        <button type="button" class="btn btn-default btn-sm" ng-disabled="records.page <= 1"
+                                ng-click="viewRecords(records.item, records.page - 1)">
+                            Previous
+                        </button>
+                        <span>Page {{ records.page }}</span>
+                        <button type="button" class="btn btn-default btn-sm" ng-disabled="!records.hasNextPage"
+                                ng-click="viewRecords(records.item, records.page + 1)">
+                            Next
+                        </button>
+                    </div>
+                </section>
+            </section>
+        </div>
+    </div>
+</section>

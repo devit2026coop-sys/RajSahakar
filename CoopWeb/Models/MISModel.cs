@@ -9230,6 +9230,90 @@ namespace Cooperative.Models
         #endregion  GetSocietyLocationByDistrictReportList
 
 
+
+
+
+
+        #region GetSocietyLocationNCDByDistrictReportList
+        public DataTable GetSocietyLocationNCDByDistrictReportList(ref DataPagingModel Details)
+        {
+            dt.Clear();
+            string qry = "";
+            try
+            {
+                objDBAccess.OpenConnection();
+
+                string whereCase = "";
+
+                if (Details.SearchParameter.Any(x => x.Key == "DISTRICT_ID"))
+                {
+                    string districtId = Details.SearchParameter.First(x => x.Key == "DISTRICT_ID").Value;
+
+                    if (!string.IsNullOrWhiteSpace(districtId) && districtId != "0")
+                    {
+                        whereCase += " AND societies.DISTRICT_ID = " + districtId;
+                    }
+                }
+
+                UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
+                SqlCommand cmd = new SqlCommand();
+                objDBAccess.OpenConnection();
+                if (Details.PageNumber == 1)
+                {
+                    cmd = objDBAccess.CreateCommand("USP_GetSocietyLocationNCDByDistrict", DBFactoryCommandType.PROCEDURE_COMMAND);
+                    objDBAccess.AddParameterToCommand("@UserId", DBFactoryParameterType.NVarchar, _LoggedInUser.UserId);
+                    objDBAccess.AddParameterToCommand("@RoleId", DBFactoryParameterType.NVarchar, _LoggedInUser.RoleId);
+                    objDBAccess.AddParameterToCommand("@UserRoleDeptMappingId", DBFactoryParameterType.NVarchar, _LoggedInUser.UserRoleDeptMappingId);
+                    objDBAccess.AddParameterToCommand("@PageSize", DBFactoryParameterType.Int, Details.PageSize);
+                    objDBAccess.AddParameterToCommand("@PageNumber", DBFactoryParameterType.Int, Details.PageNumber);
+                    objDBAccess.AddParameterToCommand("@IsRowCount", DBFactoryParameterType.Int, true);
+                    objDBAccess.AddParameterToCommand("@WhereCase", DBFactoryParameterType.NVarchar, whereCase);
+
+                    qry += objDBAccess.getSqlCommandText();
+                    Details.TotalRecords = Convert.ToInt32(objDBAccess.ExecuteScalarCommand());
+
+                }
+                if (Details.IsAllRecords)
+                {
+                    Details.PageSize = Details.TotalRecords;
+                }
+
+                cmd = objDBAccess.CreateCommand("USP_GetSocietyLocationNCDByDistrict", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@UserId", DBFactoryParameterType.NVarchar, _LoggedInUser.UserId);
+                objDBAccess.AddParameterToCommand("@RoleId", DBFactoryParameterType.NVarchar, _LoggedInUser.RoleId);
+                objDBAccess.AddParameterToCommand("@UserRoleDeptMappingId", DBFactoryParameterType.NVarchar, _LoggedInUser.UserRoleDeptMappingId);
+                objDBAccess.AddParameterToCommand("@PageSize", DBFactoryParameterType.Int, Details.PageSize);
+                objDBAccess.AddParameterToCommand("@PageNumber", DBFactoryParameterType.Int, Details.PageNumber);
+                objDBAccess.AddParameterToCommand("@IsRowCount", DBFactoryParameterType.Int, false);
+                objDBAccess.AddParameterToCommand("@WhereCase", DBFactoryParameterType.NVarchar, whereCase);
+                qry += objDBAccess.getSqlCommandText();
+                dt = objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity() { PageName = "Cooperative.Models.MISModel", FunctionName = "GetSocietyLocationNCDByDistrictReportList(ref DataPagingModel Details)" + qry }, ex);
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+                dt.Dispose();
+            }
+
+            return dt;
+        }
+
+        #endregion  GetSocietyLocationNCDByDistrictReportList
+
+
+
+
+
+
+
+
+
+
+
         public DataSet GetSocietyGeoTaggingReport()
         {
             try

@@ -3333,19 +3333,19 @@ namespace Cooperative.Controllers
 
                     string jsonRequest = JsonConvert.SerializeObject(requestData);
                     //InsertTraceLogs
-                    logid = new csCommon().InsertTraceLogs("CommonServices", "PMK_DataPullnPushInDB", "jsonRequest", jsonRequest, "W", "NA", "");
+                    //logid = new csCommon().InsertTraceLogs("CommonServices", "PMK_DataPullnPushInDB", "jsonRequest", jsonRequest, "W", "NA", "");
                     string encryptedRequest = AesGcm256.Encrypt(
                         jsonRequest,
                         AesGcm256.HexToByte(GlobalConstant.AesGcm256EncryptionKey1),
                         AesGcm256.HexToByte(GlobalConstant.AesGcm256EncryptionKey2)
                     );
                     //InsertTraceLogs
-                    logid = new csCommon().InsertTraceLogs("CommonServices", "PMK_DataPullnPushInDB", "encryptedRequest", encryptedRequest, "W", "NA", "");
+                    //logid = new csCommon().InsertTraceLogs("CommonServices", "PMK_DataPullnPushInDB", "encryptedRequest", encryptedRequest, "W", "NA", "");
                     var encryptedRequestBody = new { EncryptedRequest = encryptedRequest };
                     string encryptedRequestJson = JsonConvert.SerializeObject(encryptedRequestBody);
 
                     //InsertTraceLogs
-                    logid = new csCommon().InsertTraceLogs("CommonServices", "PMK_DataPullnPushInDB", "encryptedRequestJson", encryptedRequestJson, "W", "NA", "");
+                    //logid = new csCommon().InsertTraceLogs("CommonServices", "PMK_DataPullnPushInDB", "encryptedRequestJson", encryptedRequestJson, "W", "NA", "");
                     ServicePointManager.Expect100Continue = true;
                     ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
 
@@ -3359,7 +3359,7 @@ namespace Cooperative.Controllers
 
                         responseString = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
                         //InsertTraceLogs
-                        logid = new csCommon().InsertTraceLogs("CommonServices", "PMK_DataPullnPushInDB", "responseString", responseString, "W", "NA", "");
+                        //logid = new csCommon().InsertTraceLogs("CommonServices", "PMK_DataPullnPushInDB", "responseString", responseString, "W", "NA", "");
                     }
                     catch (Exception iex)
                     {
@@ -3381,7 +3381,7 @@ namespace Cooperative.Controllers
                             AesGcm256.HexToByte(GlobalConstant.AesGcm256EncryptionKey2)
                         );
                         //InsertTraceLogs
-                        logid = new csCommon().InsertTraceLogs("CommonServices", "PMK_DataPullnPushInDB", "decryptedResponse", decryptedResponse, "W", "NA", "");
+                        //logid = new csCommon().InsertTraceLogs("CommonServices", "PMK_DataPullnPushInDB", "decryptedResponse", decryptedResponse, "W", "NA", "");
                         JObject jsonObj = JObject.Parse(decryptedResponse);
                         JArray dataArray = (JArray)jsonObj["Data"];
                         DataTable dataTable = JsonConvert.DeserializeObject<DataTable>(dataArray.ToString());
@@ -3446,7 +3446,7 @@ namespace Cooperative.Controllers
                 string encryptedRequestJson = JsonConvert.SerializeObject(encryptedRequestBody);
 
                 //InsertTraceLogs
-                logid = new csCommon().InsertTraceLogs("CommonServices", "PMK_IneligibleDataPullnPushInDB", "encryptedRequestJson", encryptedRequestJson, "W", "NA", "");
+                //logid = new csCommon().InsertTraceLogs("CommonServices", "PMK_IneligibleDataPullnPushInDB", "encryptedRequestJson", encryptedRequestJson, "W", "NA", "");
                 ServicePointManager.Expect100Continue = true;
                 ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
 
@@ -3460,7 +3460,7 @@ namespace Cooperative.Controllers
 
                     responseString = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
                     //InsertTraceLogs
-                    logid = new csCommon().InsertTraceLogs("CommonServices", "PMK_IneligibleDataPullnPushInDB", "responseString", responseString, "W", "NA", "");
+                    //logid = new csCommon().InsertTraceLogs("CommonServices", "PMK_IneligibleDataPullnPushInDB", "responseString", responseString, "W", "NA", "");
                 }
                 catch (Exception iex)
                 {
