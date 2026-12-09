@@ -3446,7 +3446,7 @@ namespace Cooperative.Controllers
                 string encryptedRequestJson = JsonConvert.SerializeObject(encryptedRequestBody);
 
                 //InsertTraceLogs
-                logid = new csCommon().InsertTraceLogs("CommonServices", "PMK_IneligibleDataPullnPushInDB", "encryptedRequestJson", encryptedRequestJson, "W", "NA", "");
+                //logid = new csCommon().InsertTraceLogs("CommonServices", "PMK_IneligibleDataPullnPushInDB", "encryptedRequestJson", encryptedRequestJson, "W", "NA", "");
                 ServicePointManager.Expect100Continue = true;
                 ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
 
@@ -3460,7 +3460,7 @@ namespace Cooperative.Controllers
 
                     responseString = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
                     //InsertTraceLogs
-                    logid = new csCommon().InsertTraceLogs("CommonServices", "PMK_IneligibleDataPullnPushInDB", "responseString", responseString, "W", "NA", "");
+                    //logid = new csCommon().InsertTraceLogs("CommonServices", "PMK_IneligibleDataPullnPushInDB", "responseString", responseString, "W", "NA", "");
                 }
                 catch (Exception iex)
                 {
