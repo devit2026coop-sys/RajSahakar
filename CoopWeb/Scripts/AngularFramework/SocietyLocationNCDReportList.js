@@ -1,4 +1,4 @@
-﻿var MasterMod = angular.module('SocietyLocationNCDModule', ['angularUtils.directives.dirPagination']);
+var MasterMod = angular.module('SocietyLocationNCDModule', ['angularUtils.directives.dirPagination']);
 MasterMod.controller("SocietyLocationNCDCont", function ($scope, $rootScope, $http) {
     /*------------Paging and Filter-----------------*/
     $scope.DataPaging = {
@@ -9,36 +9,16 @@ MasterMod.controller("SocietyLocationNCDCont", function ($scope, $rootScope, $ht
         sortDirection: '1',
         searchParameters: []
     }
-    $rootScope.pageRequest = function (pageid, callback) {
-        $scope.DataPaging.currentPageID = parseInt(pageid);
-        $scope.DataPaging.searchParameters.splice(0, $scope.DataPaging.searchParameters.length);
-        var ln = $('#' + $scope.DataPaging.searchBoxDivId).find('input:text,select,input:checkbox,input:radio').length;
-        var indx = 1;
-        $('#' + $scope.DataPaging.searchBoxDivId).find('input:text,select,input:checkbox,input:radio').each(function () {
-
-            if ($(this).attr("type") == "checkbox" && $(this).attr('type') != undefined) {
-                if ($(this).is(":checked")) {
-                    var parameter = { Key: $(this).attr('name'), Value: $(this).val() }
-                    $scope.DataPaging.searchParameters.push(parameter);
-                }
-            } else if ($(this).attr("type") == "radio" && $(this).attr('type') != undefined) {
-                if ($(this).is(":checked")) {
-                    var parameter = { Key: $(this).attr('name'), Value: $(this).val() }
-                    $scope.DataPaging.searchParameters.push(parameter);
-                }
-            } else {
-                if ($(this).val() != '' && $(this).val() != null && $(this).attr('name') != undefined) {
-                    var parameter = { Key: $(this).attr('name'), Value: $(this).val() }
-                    $scope.DataPaging.searchParameters.push(parameter);
-                }
-            }
-            if (indx == ln) {
-                //  _currentPageID = 1;
-                callback();
-            }
-            ++indx;
-        });
+    function collectFilters() {
+        $scope.DataPaging.searchParameters = [
+            { Key: "DISTRICT_ID", Value: String($scope.DISTRICT_ID || "0") },
+            { Key: "Report_ID", Value: String($scope.Report_ID || "0") }
+        ];
     }
+    $rootScope.pageRequest = function (pageid, callback) {
+        $scope.DataPaging.currentPageID = parseInt(pageid, 10);
+        callback();
+    };
     $rootScope.SetDataPaging = function () {
         if ($rootScope.DataPagingDetails.TotalRecords > 0) {
             $rootScope.DataPagingDetails.TotalPages = parseInt(($rootScope.DataPagingDetails.TotalRecords / $rootScope.DataPagingDetails.PageSize)) + (($rootScope.DataPagingDetails.TotalRecords % $rootScope.DataPagingDetails.PageSize == 0) ? 0 : 1);
@@ -69,49 +49,15 @@ MasterMod.controller("SocietyLocationNCDCont", function ($scope, $rootScope, $ht
         return input;
     };
     $scope.searchRequest = function (callback) {
-        //$scope.DataPaging.searchParameters = [];
-        $scope.DataPaging.searchParameters.splice(0, $scope.DataPaging.searchParameters.length);
-        var ln = $('#' + $scope.DataPaging.searchBoxDivId).find('input:text,select,input:checkbox,input:radio').length;
-        var indx = 1;
-        $('#' + $scope.DataPaging.searchBoxDivId).find('input:text,select,input:checkbox,input:radio').each(function () {
-
-            if ($(this).attr("type") == "checkbox" && $(this).attr('type') != undefined) {
-                if ($(this).is(":checked")) {
-                    var parameter = { Key: $(this).attr('name'), Value: $(this).val() }
-                    $scope.DataPaging.searchParameters.push(parameter);
-                }
-            } else if ($(this).attr("type") == "radio" && $(this).attr('type') != undefined) {
-                if ($(this).is(":checked")) {
-                    var parameter = { Key: $(this).attr('name'), Value: $(this).val() }
-                    $scope.DataPaging.searchParameters.push(parameter);
-                }
-            } else {
-                if ($(this).val() != '' && $(this).val() != null && $(this).attr('name') != undefined) {
-                    var parameter = { Key: $(this).attr('name'), Value: $(this).val() }
-                    $scope.DataPaging.searchParameters.push(parameter);
-                }
-            }
-            if (indx == ln) {
-                $scope.DataPaging.currentPageID = 1;
-                callback();
-            }
-            ++indx;
-        });
-    }
- 
-    $scope.SearchText = "";
-    $scope.Filter = [];
-    $scope.ClearSearch = function () {
-        $scope.DISTRICT_ID = "";
-        $scope.PLDB_ID = "0";
-        $scope.PLDB_Branch_ID = "0";
-        $scope.q = "";       
-        $scope.showSearchDate = false;
-        $scope.showSearchText = true;
+        collectFilters();
         $scope.DataPaging.currentPageID = 1;
-        $scope.DataPaging.searchParameters = [];
-        window.location = "../MIS/SocietyLocationReportList";
-    }
+        callback();
+    };
+    $scope.ClearSearch = function () {
+        $scope.DISTRICT_ID = $("#hdnDistrictId").val() || "0";
+        $scope.Report_ID = "0";
+        $scope.searchRequest($scope.GetSocietyLocationNCDList);
+    };
     /*------------End Paging and Filter-----------------*/
     // SCOPE
     $scope._language = 'en-us';
@@ -135,9 +81,13 @@ MasterMod.controller("SocietyLocationNCDCont", function ($scope, $rootScope, $ht
             });
     };
 
+    $scope.DISTRICT_ID = $("#hdnDistrictId").val() || "0";
+    $scope.Report_ID = "0";
+    collectFilters();
     $scope.GetDistrictList();
 
     $scope.GetSocietyLocationNCDList = function () {
+
         $(".se-pre-con").fadeIn("slow");
         var jsonParameters = { "TotalRecords": $scope.DataPaging.TotalRecords, "PageNumber": $scope.DataPaging.currentPageID, "PageSize": $scope.pageSize, "SortingColumn": $scope.DataPaging.sortExpression, "SortingOrder": $scope.DataPaging.sortDirection, "SearchParameter": $scope.DataPaging.searchParameters };
         return $http.post(SiteUrl + "/MIS/SocietyLocationNCDReportList", JSON.stringify({ Details: jsonParameters })).
@@ -170,8 +120,8 @@ MasterMod.controller("SocietyLocationNCDCont", function ($scope, $rootScope, $ht
 
     $scope.exportAllToExcel = function () {
         $(".se-pre-con").fadeIn("slow");
-        var jsonParameters = { "TotalRecords": $scope.DataPaging.TotalRecords, "PageNumber": $scope.DataPaging.currentPageID, PageSize: 100000, "SortingColumn": $scope.DataPaging.sortExpression, "SortingOrder": $scope.DataPaging.sortDirection, "SearchParameter": $scope.DataPaging.searchParameters };
-        $http.post(SiteUrl + "/MIS/SocietyLocationNCDReportList", jsonParameters)
+        var jsonParameters = { "TotalRecords": $scope.DataPaging.TotalRecords, "PageNumber": 1, PageSize: $scope.pageSize, IsAllRecords: true, "SortingColumn": $scope.DataPaging.sortExpression, "SortingOrder": $scope.DataPaging.sortDirection, "SearchParameter": $scope.DataPaging.searchParameters };
+        $http.post(SiteUrl + "/MIS/SocietyLocationNCDReportList", JSON.stringify({ Details: jsonParameters }))
             .success(function (data) {
                 var allData = JSON.parse(data.DataList);               
                 if (allData.length == 0) {
@@ -179,7 +129,7 @@ MasterMod.controller("SocietyLocationNCDCont", function ($scope, $rootScope, $ht
                     $(".se-pre-con").fadeOut("slow");
                     return;
                 }
-                exportJsonToExcel(allData, "Society Location Report List");
+                exportJsonToExcel(allData, "Society Location NCD Report List");
                 $(".se-pre-con").fadeOut("slow");
             })
             .error(function () {

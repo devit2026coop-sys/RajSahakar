@@ -7231,14 +7231,13 @@ namespace Cooperative.Controllers
         [ActionName("SocietyLocationNCDReportList")]
         public JsonResult SocietyLocationNCDReportList(DataPagingModel Details)
         {
+            if (Details == null) throw new ArgumentNullException("Details");
             MISModel objLoan = new MISModel(new DBLogger());
-
             DataTable DT = objLoan.GetSocietyLocationNCDByDistrictReportList(ref Details);
-
             var result = new { DataList = COMMON_FUNCTION.DataTableToJSONWithJSONNet(DT), DataPaging = Details };
-
             return new JsonResult { Data = result, JsonRequestBehavior = JsonRequestBehavior.AllowGet, MaxJsonLength = int.MaxValue };
         }
+
 
         #endregion SocietyLocationNCDReportList
 
