@@ -836,7 +836,9 @@ namespace Cooperative.Models
 
         public int SocietyProfilingStatusId { get; set; }
         public int IsEditSocietyProfiling2001 { get; set; }
+        public int CurrentPacsId { get; set; }
     }
+
 
     #region
     public class SocietyISstateYesEntity
