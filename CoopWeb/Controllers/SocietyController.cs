@@ -13914,6 +13914,8 @@ public class KPIResultModel
 {
     public string FY { get; set; }
     public int Month { get; set; }
+    public int StatusId { get; set; }
+    public int SocietyID { get; set; }
     public int ResionId { get; set; }
     public string KPIFor { get; set; }
     public string ProfitLossType { get; set; }
@@ -13933,6 +13935,7 @@ public class KPIResultModel
     public decimal LoanRecoveryAmount { get; set; }
     public decimal MembershipDifference { get; set; }
     public decimal ShareCapitalDifference { get; set; }
+    public int TotalLoaneeMember { get; set; }
     public decimal ProgressPercentage { get; set; }
     public decimal WeightedMarks { get; set; }
     public decimal MarksObtained { get; set; }
@@ -13965,6 +13968,10 @@ public class KPIResultModel
     public DateTime? DynamicDate { get; set; }
     public DateTime? AuditCompleteDate { get; set; }
     public DateTime? BODMeetingDate { get; set; }
+    public DateTime? AGMConvenedDate { get; set; }
+    public string GodownCapacityJson { get; set; }
+    public decimal? TotalGodownCapacity { get; set; }
+    public string OtherActivitiesJson { get; set; }
 }
 
 public class KPIMasterModel

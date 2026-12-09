@@ -149,6 +149,8 @@ namespace Cooperative.Controllers
                     objSocietyRegistrationEntity.UserType = _LoggedInUser.UserType;
                     objSocietyRegistrationEntity.OrganizationId = _LoggedInUser.UserRoleDeptMappingId;
                     objSocietyRegistrationEntity.SSOID = Request.Cookies["SSO_ID"].Value;
+                    // Set current logged-in PACS ID
+                    objSocietyRegistrationEntity.CurrentPacsId = _LoggedInUser.GccId;
                     if (objSocietyRegistrationEntity.UserType != "K")
                         DT = objMenuActionModel.SocietyListWithDepartmentUser(objSocietyRegistrationEntity);
                 }
@@ -161,7 +163,7 @@ namespace Cooperative.Controllers
 
         [HttpGet]
         [ActionName("GetKPIDetails")]
-        public string GetSAKPIDetails(int officeId, int? pldbId, int month, string kpiFor, int DistrictId, int resionId = 0 , string UnitResionId = "")
+        public string GetSAKPIDetails(int officeId, int? pldbId, int month, string kpiFor, int DistrictId, int resionId = 0, string UnitResionId = "")
         {
             bool isLocal = Request.Url.Host.Contains("localhost");
             DataTable dt = new KPIModel().GetKPIAllDetails(officeId, pldbId, month, kpiFor, DistrictId, isLocal, resionId, UnitResionId);
@@ -353,7 +355,37 @@ namespace Cooperative.Controllers
         }
 
         #endregion
+
+
+        [HttpGet]
+        [ActionName("GetPacsKPIList")]
+        public string GetPacsKPIList(int branchId)
+        {
+            DataTable dt = new KPIModel().GetPacsListByBranch(branchId);
+            return COMMON_FUNCTION.DataTableToJSONString(dt);
+        }
+
+        [HttpGet]
+        [ActionName("ApproveKPI")]
+        public string ApproveKPI(int pacsId, int branchId, int month)
+        {
+            DataTable dt = new KPIModel().ApprovePacsKPI(pacsId, branchId, month);
+
+            return COMMON_FUNCTION.DataTableToJSONString(dt);
+        }
+
+
+        [HttpGet]
+        [ActionName("RevertKPI")]
+        public string RevertKPI(int pacsId, int branchId, int month, string revertRemark)
+        {
+            DataTable dt = new KPIModel().RevertPacsKPI(pacsId, branchId, month, revertRemark);
+
+            return COMMON_FUNCTION.DataTableToJSONString(dt);
+        }
+
     }
+
 }
 
 

@@ -963,67 +963,125 @@ namespace Cooperative.Controllers
             return View();
         }
 
+
+
         [HttpGet]
-        public JsonResult GetCurrentYearMPR(int districtId = 0, string financialYear = "", byte month = 0)
+        public JsonResult GetCurrentYearMPR(
+            int districtId = 0,
+            string financialYear = "",
+            byte month = 0)
         {
-            var records = new List<object>();
-            UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
-            districtId = _LoggedInUser.DistrictId;
-            //DateTime today = DateTime.Today;
-            //financialYear = today.Month >= 4 ? $"{today.Year}-{(today.Year + 1) % 100:D2}" : $"{today.Year - 1}-{today.Year % 100:D2}";
-            //month = (byte)DateTime.Today.Month;
-            //ViewBag.DistrictName = _LoggedInUser.DisplayNameEn;
-            //ViewBag.FinacialYear = financialYear;
             try
             {
-                string connectionString = System.Configuration.ConfigurationManager.ConnectionStrings["RajeevikaConStr"].ConnectionString;
+                UserEntity _LoggedInUser =
+                    (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
 
-                using (SqlConnection con = new SqlConnection(connectionString))
-                using (SqlCommand cmd = new SqlCommand("dbo.USP_Get_AuditMprCommitteeCurrentYear", con))
+                if (_LoggedInUser == null)
                 {
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.Add("@DistrictId", SqlDbType.Int).Value = districtId;
-                    cmd.Parameters.Add("@FinancialYear", SqlDbType.VarChar, 9).Value = financialYear;
-                    cmd.Parameters.Add("@Month", SqlDbType.TinyInt).Value = month;
-                    cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = _LoggedInUser.UserId;
-                    cmd.Parameters.Add("@RoleId", SqlDbType.Int).Value = _LoggedInUser.RoleId;
-                    con.Open();
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    return Json(new
                     {
-                        while (reader.Read())
+                        Success = false,
+                        Message = "User session expired."
+                    }, JsonRequestBehavior.AllowGet);
+                }
+
+                districtId = _LoggedInUser.DistrictId;
+
+                if (districtId <= 0 || string.IsNullOrWhiteSpace(financialYear))
+                {
+                    return Json(new
+                    {
+                        Success = false,
+                        Message = "Invalid MPR request."
+                    }, JsonRequestBehavior.AllowGet);
+                }
+
+                DataTable dt = new AuditorModel().GetCurrentYearMPR(
+                    districtId,
+                    financialYear,
+                    month,
+                    _LoggedInUser.UserId,
+                    _LoggedInUser.RoleId
+                );
+
+                var records = new List<object>();
+
+                if (dt != null && dt.Rows.Count > 0)
+                {
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        records.Add(new
                         {
-                            records.Add(new
-                            {
-                                CommitteeTypeId = Convert.ToInt32(reader["CommitteeTypeId"]),
-                                CommitteeTypeName_En = Convert.ToString(reader["CommitteeTypeName_En"]),
-                                CommitteeTypeName_Hin = Convert.ToString(reader["CommitteeTypeName_Hin"]),
-                                TotalCommitteesCurrentYear = Convert.ToInt32(reader["TotalCommitteesCurrentYear"]),
-                                ProposalDepartment = Convert.ToInt32(reader["ProposalDepartment"]),
-                                ProposalCA = Convert.ToInt32(reader["ProposalCA"]),
-                                ProposalAllocationRemaining = Convert.ToInt32(reader["ProposalRemaining"]),
-                                AllocationDepartment = Convert.ToInt32(reader["AllocationDepartment"]),
-                                AllocationCA = Convert.ToInt32(reader["AllocationCA"]),
-                                CurrentAuditedProposalDepartment = Convert.ToInt32(reader["AuditedProposalDepartment"]),
-                                CurrentAuditedProposalCA = Convert.ToInt32(reader["AuditedProposalCA"]),
-                                CurrentAuditedAllocationDepartment = Convert.ToInt32(reader["AuditedAllocationDepartment"]),
-                                CurrentAuditedAllocationCA = Convert.ToInt32(reader["AuditedAllocationCA"]),
-                                // Previous month's audited values
-                                PreviousAuditedProposalDepartment = Convert.ToInt32(reader["PreviousAuditedProposalDepartment"]),
-                                PreviousAuditedProposalCA = Convert.ToInt32(reader["PreviousAuditedProposalCA"]),
-                                PreviousAuditedAllocationDepartment = Convert.ToInt32(reader["PreviousAuditedAllocationDepartment"]),
-                                PreviousAuditedAllocationCA = Convert.ToInt32(reader["PreviousAuditedAllocationCA"])
-                            });
-                        }
+                            CommitteeTypeId = row["CommitteeTypeId"] == DBNull.Value
+                                ? 0 : Convert.ToInt32(row["CommitteeTypeId"]),
+
+                            CommitteeTypeName_En = Convert.ToString(row["CommitteeTypeName_En"]),
+                            CommitteeTypeName_Hin = Convert.ToString(row["CommitteeTypeName_Hin"]),
+
+                            TotalCommitteesCurrentYear = row["TotalCommitteesCurrentYear"] == DBNull.Value
+                                ? 0 : Convert.ToInt32(row["TotalCommitteesCurrentYear"]),
+
+                            ProposalDepartment = row["ProposalDepartment"] == DBNull.Value
+                                ? 0 : Convert.ToInt32(row["ProposalDepartment"]),
+
+                            ProposalCA = row["ProposalCA"] == DBNull.Value
+                                ? 0 : Convert.ToInt32(row["ProposalCA"]),
+
+                            ProposalAllocationRemaining = row["ProposalRemaining"] == DBNull.Value
+                                ? 0 : Convert.ToInt32(row["ProposalRemaining"]),
+
+                            AllocationDepartment = row["AllocationDepartment"] == DBNull.Value
+                                ? 0 : Convert.ToInt32(row["AllocationDepartment"]),
+
+                            AllocationCA = row["AllocationCA"] == DBNull.Value
+                                ? 0 : Convert.ToInt32(row["AllocationCA"]),
+
+                            CurrentAuditedProposalDepartment = row["AuditedProposalDepartment"] == DBNull.Value
+                                ? 0 : Convert.ToInt32(row["AuditedProposalDepartment"]),
+
+                            CurrentAuditedProposalCA = row["AuditedProposalCA"] == DBNull.Value
+                                ? 0 : Convert.ToInt32(row["AuditedProposalCA"]),
+
+                            CurrentAuditedAllocationDepartment = row["AuditedAllocationDepartment"] == DBNull.Value
+                                ? 0 : Convert.ToInt32(row["AuditedAllocationDepartment"]),
+
+                            CurrentAuditedAllocationCA = row["AuditedAllocationCA"] == DBNull.Value
+                                ? 0 : Convert.ToInt32(row["AuditedAllocationCA"]),
+
+                            PreviousAuditedProposalDepartment = row["PreviousAuditedProposalDepartment"] == DBNull.Value
+                                ? 0 : Convert.ToInt32(row["PreviousAuditedProposalDepartment"]),
+
+                            PreviousAuditedProposalCA = row["PreviousAuditedProposalCA"] == DBNull.Value
+                                ? 0 : Convert.ToInt32(row["PreviousAuditedProposalCA"]),
+
+                            PreviousAuditedAllocationDepartment = row["PreviousAuditedAllocationDepartment"] == DBNull.Value
+                                ? 0 : Convert.ToInt32(row["PreviousAuditedAllocationDepartment"]),
+
+                            PreviousAuditedAllocationCA = row["PreviousAuditedAllocationCA"] == DBNull.Value
+                                ? 0 : Convert.ToInt32(row["PreviousAuditedAllocationCA"])
+                        });
                     }
                 }
-                return Json(new { Success = true, Records = records }, JsonRequestBehavior.AllowGet);
+
+                return Json(new
+                {
+                    Success = true,
+                    Records = records
+                }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
-                // Log the exception using your existing logging framework.
-                System.Diagnostics.Trace.TraceError("GetCurrentYearMPR failed: " + ex);
+                // Use your existing application logger here.
+                System.Diagnostics.Trace.TraceError(
+                    "GetCurrentYearMPR failed: " + ex);
+
                 Response.StatusCode = 500;
-                return Json(new { Success = false, Message = "Unable to retrieve MPR records." }, JsonRequestBehavior.AllowGet);
+
+                return Json(new
+                {
+                    Success = false,
+                    Message = "Unable to retrieve MPR records."
+                }, JsonRequestBehavior.AllowGet);
             }
         }
 
@@ -1140,21 +1198,126 @@ namespace Cooperative.Controllers
         }
 
 
+        //[HttpPost]
+        //public JsonResult SaveCurrentYearMPR(AuditMprCurrentYearRequest request)
+        //{
+        //    try
+        //    {
+        //        DateTime today = DateTime.Today;
+        //        UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
+        //        //request.DistrictId = _LoggedInUser.DistrictId;
+        //        //request.Month = (byte)DateTime.Today.Month;
+        //        //request.FinancialYear = today.Month >= 4 ? $"{today.Year}-{(today.Year + 1) % 100:D2}" : $"{today.Year - 1}-{today.Year % 100:D2}";
+        //        request.Office = 1;
+        //        request.UserRoleMappingId = _LoggedInUser.UserRoleDeptMappingId;
+        //        request.RoleId = _LoggedInUser.RoleId;
+        //        request.UpdatedBy = _LoggedInUser.UserId;
+        //        if (request == null || request.DistrictId <= 0 || string.IsNullOrWhiteSpace(request.FinancialYear) || request.Month < 1 || request.Month > 12 || request.Records == null || request.Records.Count == 0)
+        //        {
+        //            return Json(new
+        //            {
+        //                Success = false,
+        //                Message = "Invalid MPR form data."
+        //            });
+        //        }
+        //        // TODO: 
+        //        DataTable table = new DataTable();
+        //        table.Columns.Add("CommitteeTypeId", typeof(int));
+        //        table.Columns.Add("TotalCommitteesCurrentYear", typeof(int));
+        //        table.Columns.Add("ProposalDepartment", typeof(int));
+        //        table.Columns.Add("ProposalCA", typeof(int));
+        //        table.Columns.Add("AllocationDepartment", typeof(int));
+        //        table.Columns.Add("AllocationCA", typeof(int));
+        //        table.Columns.Add("ProposalAllocationRemaining", typeof(int));
+
+        //        table.Columns.Add("CurrentAuditedProposalDepartment", typeof(int));
+        //        table.Columns.Add("CurrentAuditedProposalCA", typeof(int));
+        //        table.Columns.Add("CurrentAuditedAllocationDepartment", typeof(int));
+        //        table.Columns.Add("CurrentAuditedAllocationCA", typeof(int));
+
+        //        table.Columns.Add("PreviousAuditedProposalDepartment", typeof(int));
+        //        table.Columns.Add("PreviousAuditedProposalCA", typeof(int));
+        //        table.Columns.Add("PreviousAuditedAllocationDepartment", typeof(int));
+        //        table.Columns.Add("PreviousAuditedAllocationCA", typeof(int));
+
+        //        foreach (var item in request.Records)
+        //        {
+        //            table.Rows.Add(
+        //                item.CommitteeTypeId,
+        //                item.TotalCommitteesCurrentYear,
+        //                item.ProposalDepartment,
+        //                item.ProposalCA,
+        //                item.AllocationDepartment,
+        //                item.AllocationCA,
+        //                item.ProposalAllocationRemaining,
+        //                item.CurrentAuditedProposalDepartment,
+        //                item.CurrentAuditedProposalCA,
+        //                item.CurrentAuditedAllocationDepartment,
+        //                item.CurrentAuditedAllocationCA,
+        //                item.PreviousAuditedProposalDepartment,
+        //                item.PreviousAuditedProposalCA,
+        //                item.PreviousAuditedAllocationDepartment,
+        //                item.PreviousAuditedAllocationCA
+        //            );
+        //        }
+
+        //        string connectionString = System.Configuration.ConfigurationManager.ConnectionStrings["RajeevikaConStr"].ConnectionString;
+
+        //        using (SqlConnection con = new SqlConnection(connectionString))
+        //        using (SqlCommand cmd = new SqlCommand("dbo.USP_Save_AuditMprCommitteeCurrentYear", con))
+        //        {
+        //            cmd.CommandType = CommandType.StoredProcedure;
+        //            cmd.Parameters.Add("@DistrictId", SqlDbType.Int).Value = request.DistrictId;
+        //            cmd.Parameters.Add("@FinancialYear", SqlDbType.VarChar, 9).Value = request.FinancialYear;
+        //            cmd.Parameters.Add("@Month", SqlDbType.TinyInt).Value = request.Month;
+        //            cmd.Parameters.Add("@Office", SqlDbType.Int).Value = request.Office;
+        //            cmd.Parameters.Add("@RoleId", SqlDbType.Int).Value = request.RoleId;
+        //            cmd.Parameters.Add("@CreatedBy", SqlDbType.Int).Value = request.UpdatedBy;
+        //            cmd.Parameters.Add("@UserRoleMappingId", SqlDbType.Int).Value = request.UserRoleMappingId;
+        //            SqlParameter tvp = cmd.Parameters.Add("@Records", SqlDbType.Structured);
+        //            tvp.TypeName = "dbo.AuditMprCurrentYearTableType";
+        //            tvp.Value = table;
+        //            con.Open();
+        //            // Open connection before executing if it is not already open.
+        //            using (SqlDataReader reader = cmd.ExecuteReader())
+        //            {
+        //                if (reader.Read())
+        //                {
+        //                    bool success = Convert.ToBoolean(reader["Success"]);
+        //                    string message = Convert.ToString(reader["Message"]);
+        //                    // Return success and message from your data access method.
+        //                }
+        //            }
+        //        }
+        //        return Json(new
+        //        {
+        //            Success = true,
+        //            Message = "MPR form received successfully."
+        //        });
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        // Log the exception using your application's logger.
+        //        return Json(new
+        //        {
+        //            Success = false,
+        //            Message = "An error occurred while saving the MPR form."
+        //        });
+        //    }
+        //}
+
+
+
+
         [HttpPost]
         public JsonResult SaveCurrentYearMPR(AuditMprCurrentYearRequest request)
         {
             try
             {
-                DateTime today = DateTime.Today;
-                UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
-                //request.DistrictId = _LoggedInUser.DistrictId;
-                //request.Month = (byte)DateTime.Today.Month;
-                //request.FinancialYear = today.Month >= 4 ? $"{today.Year}-{(today.Year + 1) % 100:D2}" : $"{today.Year - 1}-{today.Year % 100:D2}";
-                request.Office = 1;
-                request.UserRoleMappingId = _LoggedInUser.UserRoleDeptMappingId;
-                request.RoleId = _LoggedInUser.RoleId;
-                request.UpdatedBy = _LoggedInUser.UserId;
-                if (request == null || request.DistrictId <= 0 || string.IsNullOrWhiteSpace(request.FinancialYear) || request.Month < 1 || request.Month > 12 || request.Records == null || request.Records.Count == 0)
+                UserEntity _LoggedInUser =
+                    (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
+
+                if (_LoggedInUser == null || request == null)
                 {
                     return Json(new
                     {
@@ -1162,88 +1325,43 @@ namespace Cooperative.Controllers
                         Message = "Invalid MPR form data."
                     });
                 }
-                // TODO: 
-                DataTable table = new DataTable();
-                table.Columns.Add("CommitteeTypeId", typeof(int));
-                table.Columns.Add("TotalCommitteesCurrentYear", typeof(int));
-                table.Columns.Add("ProposalDepartment", typeof(int));
-                table.Columns.Add("ProposalCA", typeof(int));
-                table.Columns.Add("AllocationDepartment", typeof(int));
-                table.Columns.Add("AllocationCA", typeof(int));
-                table.Columns.Add("ProposalAllocationRemaining", typeof(int));
 
-                table.Columns.Add("CurrentAuditedProposalDepartment", typeof(int));
-                table.Columns.Add("CurrentAuditedProposalCA", typeof(int));
-                table.Columns.Add("CurrentAuditedAllocationDepartment", typeof(int));
-                table.Columns.Add("CurrentAuditedAllocationCA", typeof(int));
+                request.Office = 1;
+                request.UserRoleMappingId = _LoggedInUser.UserRoleDeptMappingId;
+                request.RoleId = _LoggedInUser.RoleId;
+                request.UpdatedBy = _LoggedInUser.UserId;
+                request.DistrictId = _LoggedInUser.DistrictId;
 
-                table.Columns.Add("PreviousAuditedProposalDepartment", typeof(int));
-                table.Columns.Add("PreviousAuditedProposalCA", typeof(int));
-                table.Columns.Add("PreviousAuditedAllocationDepartment", typeof(int));
-                table.Columns.Add("PreviousAuditedAllocationCA", typeof(int));
-
-                foreach (var item in request.Records)
+                if (request.DistrictId <= 0 ||
+                    string.IsNullOrWhiteSpace(request.FinancialYear) ||
+                    request.Month < 1 ||
+                    request.Month > 12 ||
+                    request.Records == null ||
+                    request.Records.Count == 0)
                 {
-                    table.Rows.Add(
-                        item.CommitteeTypeId,
-                        item.TotalCommitteesCurrentYear,
-                        item.ProposalDepartment,
-                        item.ProposalCA,
-                        item.AllocationDepartment,
-                        item.AllocationCA,
-                        item.ProposalAllocationRemaining,
-                        item.CurrentAuditedProposalDepartment,
-                        item.CurrentAuditedProposalCA,
-                        item.CurrentAuditedAllocationDepartment,
-                        item.CurrentAuditedAllocationCA,
-                        item.PreviousAuditedProposalDepartment,
-                        item.PreviousAuditedProposalCA,
-                        item.PreviousAuditedAllocationDepartment,
-                        item.PreviousAuditedAllocationCA
-                    );
-                }
-
-                string connectionString = System.Configuration.ConfigurationManager.ConnectionStrings["RajeevikaConStr"].ConnectionString;
-
-                using (SqlConnection con = new SqlConnection(connectionString))
-                using (SqlCommand cmd = new SqlCommand("dbo.USP_Save_AuditMprCommitteeCurrentYear", con))
-                {
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.Add("@DistrictId", SqlDbType.Int).Value = request.DistrictId;
-                    cmd.Parameters.Add("@FinancialYear", SqlDbType.VarChar, 9).Value = request.FinancialYear;
-                    cmd.Parameters.Add("@Month", SqlDbType.TinyInt).Value = request.Month;
-                    cmd.Parameters.Add("@Office", SqlDbType.Int).Value = request.Office;
-                    cmd.Parameters.Add("@RoleId", SqlDbType.Int).Value = request.RoleId;
-                    cmd.Parameters.Add("@CreatedBy", SqlDbType.Int).Value = request.UpdatedBy;
-                    cmd.Parameters.Add("@UserRoleMappingId", SqlDbType.Int).Value = request.UserRoleMappingId;
-                    SqlParameter tvp = cmd.Parameters.Add("@Records", SqlDbType.Structured);
-                    tvp.TypeName = "dbo.AuditMprCurrentYearTableType";
-                    tvp.Value = table;
-                    con.Open();
-                    // Open connection before executing if it is not already open.
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    return Json(new
                     {
-                        if (reader.Read())
-                        {
-                            bool success = Convert.ToBoolean(reader["Success"]);
-                            string message = Convert.ToString(reader["Message"]);
-                            // Return success and message from your data access method.
-                        }
-                    }
+                        Success = false,
+                        Message = "Invalid MPR form data."
+                    });
                 }
+
+                int result = new AuditorModel().SaveCurrentYearMPR(request);
+
                 return Json(new
                 {
-                    Success = true,
-                    Message = "MPR form received successfully."
+                    Success = result > 0,
+                    Message = result > 0
+                        ? "MPR form saved successfully."
+                        : "Unable to save MPR form."
                 });
             }
             catch (Exception ex)
             {
-                // Log the exception using your application's logger.
                 return Json(new
                 {
                     Success = false,
-                    Message = "An error occurred while saving the MPR form."
+                    Message = ex.InnerException.ToString() // "An error occurred while saving MPR form."
                 });
             }
         }
@@ -1270,22 +1388,6 @@ namespace Cooperative.Controllers
             int result = new AuditorModel().SaveAuditResult(model);
             return result;
         }
-
-        //[HttpPost]
-        //public int SaveIssuedCheques(List<IssuedChequeModel> model)
-        //{
-        //    int result = new AuditorModel().SaveIssuedCheques(model);
-        //    return result;
-        //}
-
-        //[HttpGet]
-        //public string GetIssuedCheques()
-        //{
-        //    DataTable dt = new AuditorModel().GetIssuedCheques();
-
-        //    return COMMON_FUNCTION.DataTableToJSONString(dt);
-        //}
-
 
         public JsonResult GetAuditAccountHeaderMaster(int? tabId, int? kvssId, string financialYear)
         {
@@ -1350,40 +1452,19 @@ namespace Cooperative.Controllers
         }
 
 
+
         [HttpPost]
         public JsonResult SaveAuditAccountOpeningBalance(AuditAccountOpeningBalanceRequest request)
         {
             try
             {
-                if (request == null ||
-                    request.Details == null ||
-                    request.Details.Count == 0)
-                {
-                    return Json(new
-                    {
-                        Status = 0,
-                        Message = "No opening balance entries found."
-                    });
-                }
-
-                // testing 
-
-
+                // 1. Validate request
                 if (request == null)
                 {
                     return Json(new
                     {
                         Status = 0,
                         Message = "Invalid request."
-                    });
-                }
-
-                if (request.Details == null || request.Details.Count == 0)
-                {
-                    return Json(new
-                    {
-                        Status = 0,
-                        Message = "No opening balance entries found."
                     });
                 }
 
@@ -1405,11 +1486,47 @@ namespace Cooperative.Controllers
                     });
                 }
 
-                // end testing 
+                // 2. Initialize lists if null
+                request.Details = request.Details
+                    ?? new List<AuditAccountOpeningBalanceItem>();
 
+                request.CustomHeaderDetails = request.CustomHeaderDetails
+                    ?? new List<AuditAccountCustomHeaderItem>();
 
+                // 3. Check whether any data is available
+                if (request.Details.Count == 0 &&
+                    request.CustomHeaderDetails.Count == 0)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "No entries found to save."
+                    });
+                }
 
-                // Get logged-in user from session
+                // 4. Validate custom heading data
+                foreach (var item in request.CustomHeaderDetails)
+                {
+                    if (item.ParentHeaderId <= 0)
+                    {
+                        return Json(new
+                        {
+                            Status = 0,
+                            Message = "Invalid parent heading."
+                        });
+                    }
+
+                    if (string.IsNullOrWhiteSpace(item.HeaderNameEnglish))
+                    {
+                        return Json(new
+                        {
+                            Status = 0,
+                            Message = "Please enter custom heading name."
+                        });
+                    }
+                }
+
+                // 5. Get logged-in user
                 UserEntity loggedInUser =
                     (UserEntity)Session[SessionIdentity.Admin];
 
@@ -1422,6 +1539,9 @@ namespace Cooperative.Controllers
                     });
                 }
 
+                long userId = loggedInUser.UserId;
+
+                // 6. Prepare normal opening balance TVP
                 DataTable dtDetails = new DataTable();
 
                 dtDetails.Columns.Add("HeaderId", typeof(int));
@@ -1435,27 +1555,40 @@ namespace Cooperative.Controllers
                     );
                 }
 
+                // 7. Prepare custom heading TVP
+                DataTable dtCustomHeaderDetails = new DataTable();
 
-                DateTime today = DateTime.Today;
-                UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
+                dtCustomHeaderDetails.Columns.Add("HeaderId", typeof(int));
+                dtCustomHeaderDetails.Columns.Add("ParentHeaderId", typeof(int));
+                dtCustomHeaderDetails.Columns.Add("SocietyTypeId", typeof(int));
+                dtCustomHeaderDetails.Columns.Add("HeaderNameEnglish", typeof(string));
+                dtCustomHeaderDetails.Columns.Add("HeaderNameHindi", typeof(string));
+                dtCustomHeaderDetails.Columns.Add("OpeningBalance", typeof(decimal));
 
+                foreach (var item in request.CustomHeaderDetails)
+                {
+                    dtCustomHeaderDetails.Rows.Add(
+                        item.HeaderId,
+                        item.ParentHeaderId,
+                        item.SocietyTypeId,
+                        item.HeaderNameEnglish ?? "",
+                        item.HeaderNameHindi ?? "",
+                        item.OpeningBalance
+                    );
+                }
 
-                // Replace UserId below with your actual logged-in user ID property
-                // if it has a different name in UserEntity.
-                long userId = _LoggedInUser.UserId;
-
-
-
-
+                // 8. Call combined stored procedure
                 DataTable result = new AuditorModel()
-                        .SaveAuditAccountOpeningBalance(
-                            request.KVSSId,
-                            request.TabId,
-                            request.FinancialYear,
-                            userId,
-                            dtDetails
-                        );
+                    .SaveAuditAccountOpeningBalance(
+                        request.KVSSId,
+                        request.TabId,
+                        request.FinancialYear,
+                        userId,
+                        dtDetails,
+                        dtCustomHeaderDetails
+                    );
 
+                // 9. Return response
                 if (result != null && result.Rows.Count > 0)
                 {
                     return Json(new
@@ -1473,14 +1606,146 @@ namespace Cooperative.Controllers
             }
             catch (Exception ex)
             {
-
                 return Json(new
                 {
                     Status = 0,
-                    Message = "administrator." + ex.Message.ToString()
+                    Message = "Unable to save opening balance. " + ex.Message
                 });
             }
         }
+
+
+        //[HttpPost]
+        //public JsonResult SaveAuditAccountOpeningBalance(AuditAccountOpeningBalanceRequest request)
+        //{
+        //    try
+        //    {
+        //        if (request == null ||
+        //            request.Details == null ||
+        //            request.Details.Count == 0)
+        //        {
+        //            return Json(new
+        //            {
+        //                Status = 0,
+        //                Message = "No opening balance entries found."
+        //            });
+        //        }
+
+        //        // testing 
+
+
+        //        if (request == null)
+        //        {
+        //            return Json(new
+        //            {
+        //                Status = 0,
+        //                Message = "Invalid request."
+        //            });
+        //        }
+
+        //        if (request.Details == null || request.Details.Count == 0)
+        //        {
+        //            return Json(new
+        //            {
+        //                Status = 0,
+        //                Message = "No opening balance entries found."
+        //            });
+        //        }
+
+        //        if (string.IsNullOrWhiteSpace(request.FinancialYear))
+        //        {
+        //            return Json(new
+        //            {
+        //                Status = 0,
+        //                Message = "Financial year is required."
+        //            });
+        //        }
+
+        //        if (request.KVSSId <= 0 || request.TabId <= 0)
+        //        {
+        //            return Json(new
+        //            {
+        //                Status = 0,
+        //                Message = "Invalid society or tab selection."
+        //            });
+        //        }
+
+        //        // end testing 
+
+
+
+        //        // Get logged-in user from session
+        //        UserEntity loggedInUser =
+        //            (UserEntity)Session[SessionIdentity.Admin];
+
+        //        if (loggedInUser == null)
+        //        {
+        //            return Json(new
+        //            {
+        //                Status = 0,
+        //                Message = "Session expired. Please login again."
+        //            });
+        //        }
+
+        //        DataTable dtDetails = new DataTable();
+
+        //        dtDetails.Columns.Add("HeaderId", typeof(int));
+        //        dtDetails.Columns.Add("OpeningBalance", typeof(decimal));
+
+        //        foreach (var item in request.Details)
+        //        {
+        //            dtDetails.Rows.Add(
+        //                item.HeaderId,
+        //                item.OpeningBalance
+        //            );
+        //        }
+
+
+        //        DateTime today = DateTime.Today;
+        //        UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
+
+
+        //        // Replace UserId below with your actual logged-in user ID property
+        //        // if it has a different name in UserEntity.
+        //        long userId = _LoggedInUser.UserId;
+
+
+
+
+        //        DataTable result = new AuditorModel()
+        //                .SaveAuditAccountOpeningBalance(
+        //                    request.KVSSId,
+        //                    request.TabId,
+        //                    request.FinancialYear,
+        //                    userId,
+        //                    dtDetails
+        //                );
+
+        //        if (result != null && result.Rows.Count > 0)
+        //        {
+        //            return Json(new
+        //            {
+        //                Status = Convert.ToInt32(result.Rows[0]["Status"]),
+        //                Message = Convert.ToString(result.Rows[0]["Message"])
+        //            });
+        //        }
+
+        //        return Json(new
+        //        {
+        //            Status = 0,
+        //            Message = "Unable to save opening balance."
+        //        });
+        //    }
+        //    catch (Exception ex)
+        //    {
+
+        //        return Json(new
+        //        {
+        //            Status = 0,
+        //            Message = "administrator." + ex.Message.ToString()
+        //        });
+        //    }
+        //}
 
 
 
@@ -1947,9 +2212,9 @@ namespace Cooperative.Controllers
                 }
 
                 DataSet ds = new AuditorModel()
-.GetAuditAssetClassificationSummary(
-  kvssId.Value,
-  financialYear, 1);
+    .GetAuditAssetClassificationSummary(
+        kvssId.Value,
+        financialYear,1);
 
                 var summaryList = new List<object>();
 
@@ -3021,6 +3286,108 @@ namespace Cooperative.Controllers
             }
         }
 
+
+
+        public JsonResult GetBudgetDetails(int KVSSId, string financialYear)
+        {
+            try
+            {
+                string auditKVSSName = "";
+                // If Session is null, assign the selected KVSS ID
+                if (Session["KVSSId"] == null && KVSSId > 0)
+                {
+                    Session["KVSSId"] = KVSSId;
+                }
+                else
+                {
+                    // Otherwise, use the existing Session value
+                    KVSSId = Convert.ToInt32(Session["KVSSId"]);
+                    SocietyModel objMenuActionModel = new SocietyModel(new FileLogger());
+                    DataTable DT = null;
+                    DT = objMenuActionModel.ServiceGetSocietyNameById(KVSSId);
+                    if (DT != null && DT.Rows.Count > 0)
+                    {
+                        auditKVSSName = Convert.ToString(DT.Rows[0]["SocietyName"]);
+                    }
+                    Session["AuditKVSSName"] = auditKVSSName;
+                }
+
+                // Financial Year Session
+                if (Session["FinancialYear"] == null && !string.IsNullOrEmpty(financialYear))
+                {
+                    Session["FinancialYear"] = financialYear;
+                }
+                else if (Session["FinancialYear"] != null)
+                {
+                    financialYear = Convert.ToString(Session["FinancialYear"]);
+                }
+
+                // Pass KVSS ID to View
+                ViewBag.KVSSId = Convert.ToInt32(Session["KVSSId"]);
+
+                ViewBag.FinancialYear = Session["FinancialYear"];
+
+                ViewBag.AuditKVSSName = Session["AuditKVSSName"];
+
+                //AuditorModel auditorModel = new AuditorModel();
+                //return COMMON_FUNCTION.DataTableToJSONWithJSONNet(auditorModel.GetBudgetDetails(KVSSId, financialYear));
+
+
+                DataSet ds = new AuditorModel().GetBudgetDetails(KVSSId, financialYear);
+
+                var result = new
+                {
+                    DetailList = ds.Tables.Count > 0 ? csCommon.ConvertDataTableToDynamic(ds.Tables[0]) : new List<Dictionary<string, object>>(),
+
+                    MasterList = ds.Tables.Count > 1 ? csCommon.ConvertDataTableToDynamic(ds.Tables[1]) : new List<Dictionary<string, object>>()
+                };
+
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    TabList = new List<Dictionary<string, object>>(),
+                    HeaderList = new List<Dictionary<string, object>>(),
+                    Message = ex.Message
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpPost]
+        public int SaveBudgetDetails(AuditorBudgetRequest request)
+        {
+            if (Session["FinancialYear"] != null)
+            {
+                request.FinancialYear = Convert.ToString(Session["FinancialYear"]);
+            }
+            if (Session["KVSSId"] != null && Convert.ToInt32(Session["KVSSId"]) > 0)
+            {
+                request.KVSSId = Convert.ToInt32(Session["KVSSId"]);
+            }
+
+            int result = new AuditorModel().SaveBudgetDetails(request);
+            return result;
+        }
+
+        [HttpGet]
+        [ActionName("GetTradeAccountDetails")]
+        public string GetTradeAccountDetails(int KVSSId, string financialYear)
+        {
+             
+            AuditorModel auditorModel = new AuditorModel();
+            return COMMON_FUNCTION.DataTableToJSONWithJSONNet(auditorModel.GetTradeAccountDetails(KVSSId, financialYear));
+        }
+
+        [HttpGet]
+        [ActionName("GetProfitAndLossDetails")]
+        public string GetProfitAndLossDetails(int KVSSId, string financialYear)
+        {
+
+            AuditorModel auditorModel = new AuditorModel();
+            return COMMON_FUNCTION.DataTableToJSONWithJSONNet(auditorModel.GetProfitAndLossDetails(KVSSId, financialYear));
+        }
 
     }
 }

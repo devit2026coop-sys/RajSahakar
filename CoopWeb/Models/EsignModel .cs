@@ -88,6 +88,7 @@ namespace Cooperative.Models
         #endregion
 
         #region 2D GENERATE SIGNED XML
+
         public async Task<SignedXmlResponse> GenerateSignedXmlAsync(string pdfPath, string prn, string responseUrl, bool isSecondTime = false, string DocType = "", string location = "", string designation = "", string personName = "", bool isThirdTime = false)
         {
             DBLogger objDBLogger1 = new DBLogger();
@@ -158,14 +159,7 @@ namespace Cooperative.Models
                     //}
 
                     if (DocType == "Citizen Certificate" || DocType == "Guarantor Certificate" || DocType == "Guarantor1 Certificate" || DocType == "Godown President")
-                    {
-                        form.Add(new StringContent(personName), "personName");
-                        objDBLogger1.ErrorHandle(new ErrorLogEntity()
-                        {
-                            PageName = "Esign Model start setup : personName",
-                            FunctionName = "GenerateSignedXmlAsync(personName="+ personName + ")"
-                        }, new System.Exception(prn));
-                    }
+                    { form.Add(new StringContent(personName), "personName"); }
                     else
                     {
                         form.Add(new StringContent(_LoggedInUser.OfficerNameEn), "personName");
@@ -179,40 +173,6 @@ namespace Cooperative.Models
                     form.Add(new StringContent(location), "personLocation");
                     form.Add(new StringContent("M"), "signatureSize");
                     form.Add(new StringContent(responseUrl), "responseUrl");
-                    string formStr = "";
-
-                    foreach (var item in form)
-                    {
-                        string fieldName = item.Headers.ContentDisposition?.Name?.Trim('"');
-                        string fileName = item.Headers.ContentDisposition?.FileName?.Trim('"');
-
-                        if (!string.IsNullOrEmpty(fileName))
-                        {
-                            // PDF File details
-                            var fileContent = item.Headers.ContentLength;
-
-                            formStr += fieldName + " = [PDF File: " + fileName
-                                + ", Size: " + (fileContent?.ToString() ?? "Unknown") + " bytes]"
-                                + Environment.NewLine;
-                        }
-                        else
-                        {
-                            // Normal text values
-                            string value = await item.ReadAsStringAsync();
-
-                            formStr += fieldName + " = " + value
-                                + Environment.NewLine;
-                        }
-                    }
-
-                    objDBLogger1.ErrorHandle(new ErrorLogEntity()
-                    {
-                        PageName = "Esign Model start setup : 5",
-                        FunctionName = "GenerateSignedXmlAsync(FormValues: " + Environment.NewLine
-                            + formStr
-                            + ")"
-                    }, new System.Exception(prn));
-
                     HttpResponseMessage response = await client.PostAsync(SignedXmlApiUrl, form);
                     objDBLogger1.ErrorHandle(new ErrorLogEntity()
                     {

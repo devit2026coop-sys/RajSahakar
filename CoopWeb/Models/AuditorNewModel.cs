@@ -93,7 +93,7 @@ namespace Cooperative.Models
             }
             catch (Exception ex)
             {
-                objILogger.ErrorHandle(new ErrorLogEntity() { PageName = "Cooperative.Models.KPIModel", FunctionName = "GetPLDBKPIDetails()" }, ex);
+                objILogger.ErrorHandle(new ErrorLogEntity() { PageName = "Cooperative.Models.AuditorNewModel.cs", FunctionName = "GetAuditCommiteeDetails()" }, ex);
             }
             finally
             {
