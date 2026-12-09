@@ -836,9 +836,7 @@ namespace Cooperative.Models
 
         public int SocietyProfilingStatusId { get; set; }
         public int IsEditSocietyProfiling2001 { get; set; }
-        public int CurrentPacsId { get; set; }
     }
-
 
     #region
     public class SocietyISstateYesEntity
@@ -4991,28 +4989,6 @@ namespace Cooperative.Models
         public decimal CurrentYearAmount { get; set; }
     }
 
-    public class AuditorBudgetRequest
-    {
-        public string FinancialYear { get; set; }
-
-        public int KVSSId { get; set; }
-
-        public bool IsApprovedBudget { get; set; }
-
-        public string AGMDate { get; set; }
-
-        public string ProposalNumber { get; set; }
-
-        public List<AuditorBudgetItem> BudgetList { get; set; }
-    }
-
-    public class AuditorBudgetItem
-    {
-        public int ParticularId { get; set; }
-
-        public decimal ApprovedBudgetAmount { get; set; }
-    }
-
     public class AccountTabMaster
     {
         public int TabId { get; set; }
@@ -5043,9 +5019,6 @@ namespace Cooperative.Models
         public string FinancialYear { get; set; }
 
         public List<AuditAccountOpeningBalanceItem> Details { get; set; }
-
-        // Newly added custom headings
-        public List<AuditAccountCustomHeaderItem> CustomHeaderDetails { get; set; }
     }
 
     public class AuditAccountOpeningBalanceItem
@@ -5053,17 +5026,6 @@ namespace Cooperative.Models
         public int HeaderId { get; set; }
         public decimal OpeningBalance { get; set; }
         public decimal CurrentYearBalance { get; set; }
-    }
-
-
-    public class AuditAccountCustomHeaderItem
-    {
-        public int HeaderId { get; set; }
-        public int ParentHeaderId { get; set; }
-        public int SocietyTypeId { get; set; }
-        public string HeaderNameEnglish { get; set; }
-        public string HeaderNameHindi { get; set; }
-        public decimal OpeningBalance { get; set; }
     }
 
 

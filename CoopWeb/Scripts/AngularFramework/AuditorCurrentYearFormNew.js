@@ -464,7 +464,7 @@ CooperativeSocietyFormModule.controller("CooperativePLDBKPIFormCont", function (
                 if (data > 0) {
                     alert("Record Saved Successfully.");
                     //$scope.GetKPIResult();
-                    window.location.href = '/Auditor/AuditorAuditFees';
+                    location.reload();
                 }
                 else {
                     alert("Unable to save.");

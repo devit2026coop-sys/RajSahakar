@@ -7,11 +7,6 @@ MasterMod.controller("auditorProfitAndLossAcCtrl", function ($scope, $http) {
     $scope.Department = [];
     $scope.divClass = false; 
 
-    // MPR Auditor ProfitAndLoss Ac Form
-    $scope.ProfitAndLossList = [];
-    $scope.DrList = [];
-    $scope.CrList = [];
-
     // on page load
     $scope.OnPageLoad = function () {
         $scope._language = 'en-us';
@@ -34,49 +29,7 @@ MasterMod.controller("auditorProfitAndLossAcCtrl", function ($scope, $http) {
                     alert("Error while translation");
                 });
  
-        }
-        $scope.LoadProfitAndLossForm();
-    };
-
-    $scope.LoadProfitAndLossForm = function () {
-
-        var kvssId = 128090;
-        var finYear = '2025-26';
-        //var kvssId = 0;
-        //var finYear = '';
-
-        $http.get(SiteUrl + "Auditor/GetProfitAndLossDetails", {
-            params: { KVSSId: kvssId, financialYear: finYear }
-        }).success(function (response) {
-
-            //var data = response || {};
-            $scope.ProfitAndLossList = response;
-            console.log('ProfitAndLossList', $scope.ProfitAndLossList);
-            $scope.BindProfitAndLossDetails(response);
-
-            $(".se-pre-con").fadeOut("slow");
-        }, function (error) {
-
-            console.error("GetProfitAndLossDetails Error:", error);
-            alert("Unable to load Profit And Losst details.");
-            $(".se-pre-con").fadeOut("slow");
-        });
-
-    }
-
-    $scope.BindProfitAndLossDetails = function (data) {
-
-        $scope.ProfitAndLossList = data || [];
-
-        // Debit Records
-        $scope.DrList = $scope.ProfitAndLossList.filter(function (x) {
-            return x.EntrySide == 'Dr';
-        });
-
-        // Credit Records
-        $scope.CrList = $scope.ProfitAndLossList.filter(function (x) {
-            return x.EntrySide == 'Cr';
-        });
+        } 
     };
 
     $scope.BackTo = function () {
