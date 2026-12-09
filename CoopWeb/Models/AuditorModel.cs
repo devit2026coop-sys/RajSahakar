@@ -4198,11 +4198,144 @@ namespace Cooperative.Models
             }
             return dt;
         }
+
+
+        public DataTable GetAccountTabs(string tabGroupKey, string currentPageKey)
+
+        {
+
+            DataTable dt = new DataTable();
+
+            try
+
+            {
+
+                objDBAccess.OpenConnection();
+
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_GetAccountTabs", DBFactoryCommandType.PROCEDURE_COMMAND);
+
+                objDBAccess.AddParameterToCommand("@TabGroupKey", DBFactoryParameterType.NVarchar, tabGroupKey);
+
+                objDBAccess.AddParameterToCommand("@CurrentPageKey", DBFactoryParameterType.NVarchar, currentPageKey);
+
+                dt = objDBAccess.GetTable();
+
+            }
+
+            catch (Exception ex)
+
+            {
+
+                objILogger.ErrorHandle(
+
+                    new ErrorLogEntity()
+
+                    {
+
+                        PageName = "Cooperative.Models.AuditorModel",
+
+                        FunctionName = "GetAccountTabs(string tabGroupKey = '" + tabGroupKey + "', string currentPageKey = '" + tabGroupKey + "')"
+
+                    },
+
+                    ex);
+
+            }
+
+            finally
+
+            {
+
+                objDBAccess.CloseConnection();
+
+            }
+
+            return dt;
+
+        }
+
+        public List<AccountTabModel> GetAccountTabsList(string tabGroupKey, string currentPageKey)
+
+        {
+
+            List<AccountTabModel> tabs = new List<AccountTabModel>();
+
+            try
+
+            {
+
+                DataTable dt = GetAccountTabs(tabGroupKey, currentPageKey);
+
+                if (dt != null && dt.Rows.Count > 0)
+
+                {
+
+                    foreach (DataRow row in dt.Rows)
+
+                    {
+
+                        AccountTabModel tab = new AccountTabModel
+
+                        {
+
+                            TabId = Convert.ToInt32(row["TabId"]),
+
+                            TabGroupKey = Convert.ToString(row["TabGroupKey"]),
+
+                            PageKey = Convert.ToString(row["PageKey"]),
+
+                            TabNameEnglish = Convert.ToString(row["TabNameEnglish"]),
+
+                            TabNameHindi = Convert.ToString(row["TabNameHindi"]),
+
+                            ActionUrl = Convert.ToString(row["ActionUrl"]),
+
+                            DisplayOrder = Convert.ToInt32(row["DisplayOrder"]),
+
+                            IsSelected = Convert.ToBoolean(row["IsSelected"])
+
+                        };
+
+                        tabs.Add(tab);
+
+                    }
+
+                }
+
+            }
+
+            catch (Exception ex)
+
+            {
+
+                objILogger.ErrorHandle(
+
+                    new ErrorLogEntity()
+
+                    {
+
+                        PageName = "Cooperative.Models.AuditorModel",
+
+                        FunctionName = "GetAccountTabsList"
+
+                    },
+
+                    ex);
+
+            }
+
+            return tabs;
+
+        }
+
     }
 
 
+}
 
-    public class AuditorAssestExpencesMasterModel
+
+
+public class AuditorAssestExpencesMasterModel
     {
         public long AuditorAssestAndExpencesId { get; set; }
         public long MasterId { get; set; }
