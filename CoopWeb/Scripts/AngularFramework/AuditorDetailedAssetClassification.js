@@ -135,7 +135,7 @@ app.controller('assetClassificationCtrl', ['$scope', '$http', '$timeout', functi
 
             console.log('SelectedTabId:', $scope.SelectedTabId);
 
-            // $scope.CalculateSummary();
+             $scope.CalculateSummary();
 
         }, function (error) {
 

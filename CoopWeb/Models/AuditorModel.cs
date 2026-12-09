@@ -13,8 +13,12 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Data;
 using System.Data.SqlClient;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Cooperative.Controllers;
+using Newtonsoft.Json;
+using sun.security.util;
 using System.Linq;
-using System.Web.Mvc;
 
 namespace Cooperative.Models
 {
@@ -2199,6 +2203,196 @@ namespace Cooperative.Models
         }
 
 
+
+        public int SaveCurrentYearMPR(AuditMprCurrentYearRequest request)
+        {
+            int Result = 0;
+
+            UserEntity _LoggedInUser =
+                (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
+
+            if (_LoggedInUser == null ||
+                request == null ||
+                request.Records == null ||
+                request.Records.Count == 0)
+            {
+                return 0;
+            }
+
+            try
+            {
+                DataTable table = new DataTable();
+
+                table.Columns.Add("CommitteeTypeId", typeof(int));
+                table.Columns.Add("TotalCommitteesCurrentYear", typeof(int));
+                table.Columns.Add("ProposalDepartment", typeof(int));
+                table.Columns.Add("ProposalCA", typeof(int));
+                table.Columns.Add("AllocationDepartment", typeof(int));
+                table.Columns.Add("AllocationCA", typeof(int));
+                table.Columns.Add("ProposalAllocationRemaining", typeof(int));
+
+                table.Columns.Add("CurrentAuditedProposalDepartment", typeof(int));
+                table.Columns.Add("CurrentAuditedProposalCA", typeof(int));
+                table.Columns.Add("CurrentAuditedAllocationDepartment", typeof(int));
+                table.Columns.Add("CurrentAuditedAllocationCA", typeof(int));
+
+                table.Columns.Add("PreviousAuditedProposalDepartment", typeof(int));
+                table.Columns.Add("PreviousAuditedProposalCA", typeof(int));
+                table.Columns.Add("PreviousAuditedAllocationDepartment", typeof(int));
+                table.Columns.Add("PreviousAuditedAllocationCA", typeof(int));
+
+                foreach (var item in request.Records)
+                {
+                    table.Rows.Add(
+                        item.CommitteeTypeId,
+                        item.TotalCommitteesCurrentYear,
+                        item.ProposalDepartment,
+                        item.ProposalCA,
+                        item.AllocationDepartment,
+                        item.AllocationCA,
+                        item.ProposalAllocationRemaining,
+                        item.CurrentAuditedProposalDepartment,
+                        item.CurrentAuditedProposalCA,
+                        item.CurrentAuditedAllocationDepartment,
+                        item.CurrentAuditedAllocationCA,
+                        item.PreviousAuditedProposalDepartment,
+                        item.PreviousAuditedProposalCA,
+                        item.PreviousAuditedAllocationDepartment,
+                        item.PreviousAuditedAllocationCA
+                    );
+                }
+
+                objDBAccess.OpenConnection();
+
+                SqlCommand cmd = objDBAccess.CreateCommand(
+                    "USP_Save_AuditMprCommitteeCurrentYear",
+                    DBFactoryCommandType.PROCEDURE_COMMAND);
+
+                objDBAccess.AddParameterToCommand(
+                    "@DistrictId",
+                    DBFactoryParameterType.Int,
+                    request.DistrictId);
+
+                objDBAccess.AddParameterToCommand(
+                    "@FinancialYear",
+                    DBFactoryParameterType.VARCHAR,
+                    request.FinancialYear);
+
+                objDBAccess.AddParameterToCommand(
+                    "@Month",
+                    DBFactoryParameterType.Int,
+                    request.Month);
+
+                objDBAccess.AddParameterToCommand(
+                    "@Office",
+                    DBFactoryParameterType.Int,
+                    request.Office);
+
+                objDBAccess.AddParameterToCommand(
+                    "@RoleId",
+                    DBFactoryParameterType.Int,
+                    request.RoleId);
+
+                objDBAccess.AddParameterToCommand(
+                    "@CreatedBy",
+                    DBFactoryParameterType.Int,
+                    request.UpdatedBy);
+
+                objDBAccess.AddParameterToCommand(
+                    "@UserRoleMappingId",
+                    DBFactoryParameterType.Int,
+                    request.UserRoleMappingId);
+
+                SqlParameter parameter = cmd.Parameters.Add(
+                    "@Records", SqlDbType.Structured);
+
+                parameter.TypeName = "dbo.AuditMprCurrentYearTableType";
+                parameter.Value = table;
+
+                Result = Convert.ToInt32(objDBAccess.ExecuteScalarCommand());
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(
+                    new ErrorLogEntity()
+                    {
+                        PageName = "Cooperative.Models.AuditorModel",
+                        FunctionName = "SaveCurrentYearMPR"
+                    }, ex);
+
+                Result = 0;
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return Result;
+        }
+
+
+
+        public DataTable GetCurrentYearMPR(
+            int districtId,
+            string financialYear,
+            byte month,
+            long userId,
+            int roleId)
+        {
+            DataTable dt = new DataTable();
+
+            try
+            {
+                objDBAccess.OpenConnection();
+
+                SqlCommand cmd = objDBAccess.CreateCommand(
+                    "USP_Get_AuditMprCommitteeCurrentYear",
+                    DBFactoryCommandType.PROCEDURE_COMMAND);
+
+                objDBAccess.AddParameterToCommand(
+                    "@DistrictId",
+                    DBFactoryParameterType.Int,
+                    districtId);
+
+                objDBAccess.AddParameterToCommand(
+                    "@FinancialYear",
+                    DBFactoryParameterType.VARCHAR,
+                    financialYear);
+
+                objDBAccess.AddParameterToCommand(
+                    "@Month",
+                    DBFactoryParameterType.Int,
+                    month);
+
+                objDBAccess.AddParameterToCommand(
+                    "@UserId",
+                    DBFactoryParameterType.Int,
+                    userId);
+
+                objDBAccess.AddParameterToCommand(
+                    "@RoleId",
+                    DBFactoryParameterType.Int,
+                    roleId);
+
+                dt = objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(
+                    new ErrorLogEntity()
+                    {
+                        PageName = "Cooperative.Models.AuditorModel",
+                        FunctionName = "GetCurrentYearMPR"
+                    }, ex);
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return dt;
+        }
+
         public DataTable GetAuditFeesDetails(int month, string financialYear, int districtId)
         {
             DataTable dt = new DataTable();
@@ -3870,9 +4064,140 @@ namespace Cooperative.Models
             }
 
             return dt;
+        } 
+
+        public DataSet GetBudgetDetails(int KVSSId, string financialYear)
+        {
+            DataSet ds = new DataSet();
+            UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
+            try
+            {
+                objDBAccess.OpenConnection();
+
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_Get_AuditorBudgetDetails", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.Int, KVSSId);
+                objDBAccess.AddParameterToCommand("@FinancialYear", DBFactoryParameterType.VARCHAR, financialYear);
+                objDBAccess.AddParameterToCommand("@UserId", DBFactoryParameterType.VARCHAR, _LoggedInUser.UserId);
+                objDBAccess.AddParameterToCommand("@RoleId", DBFactoryParameterType.Int, _LoggedInUser.RoleId);
+                ds = objDBAccess.GetDataSet();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity() { PageName = "Cooperative.Models.AuditorModel", FunctionName = "GetBudgetDetails(int KVSSId, string financialYear)" }, ex);
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+            return ds;
+        } 
+
+        public int SaveBudgetDetails(AuditorBudgetRequest request)
+        {
+            int Result = 0;
+            UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
+
+            if (_LoggedInUser == null || request == null || request.KVSSId == 0)
+            {
+                return 0;
+            }
+            try
+            {
+                string financialYear = request.FinancialYear;
+                int KVSSId = request.KVSSId;
+                bool IsApprovedBudget = request.IsApprovedBudget;
+                string AGMDate = request.AGMDate;
+                string proposalNo = request.ProposalNumber;
+                // TODO: 
+                DataTable table = new DataTable();
+                table.Columns.Add("ParticularId", typeof(int));
+                table.Columns.Add("ApprovedBudgetAmount", typeof(decimal));
+
+                foreach (var item in request.BudgetList)
+                {
+                    table.Rows.Add(
+                        item.ParticularId,
+                        item.ApprovedBudgetAmount
+                    );
+                }
+
+                objDBAccess.OpenConnection();
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_Save_AuditorBudgetDetails", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@UserId", DBFactoryParameterType.Int, _LoggedInUser.UserId);
+                objDBAccess.AddParameterToCommand("@UserRoleMappingId", DBFactoryParameterType.Int, _LoggedInUser.UserRoleDeptMappingId);
+                objDBAccess.AddParameterToCommand("@RoleId", DBFactoryParameterType.Int, _LoggedInUser.RoleId);
+                objDBAccess.AddParameterToCommand("@FinancialYear", DBFactoryParameterType.VARCHAR, financialYear);
+                objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.Int, KVSSId);
+                objDBAccess.AddParameterToCommand("@IsApprovedBudget", DBFactoryParameterType.Bit, IsApprovedBudget);
+                objDBAccess.AddParameterToCommand("@AGMDate", DBFactoryParameterType.VARCHAR, AGMDate);
+                objDBAccess.AddParameterToCommand("@ProposalNumber", DBFactoryParameterType.NVarchar, proposalNo);
+
+                SqlParameter parameter = cmd.Parameters.Add("@BudgetList", SqlDbType.Structured);
+                parameter.TypeName = "dbo.AuditorBudgetTableType";
+                parameter.Value = table;
+
+                Result = Convert.ToInt32(objDBAccess.ExecuteScalarCommand());
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity() { PageName = "AuditorBudget", FunctionName = "SaveBudgetDetails" }, ex);
+
+                Result = 0;
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+            return Result;
         }
 
+        public DataTable GetTradeAccountDetails(int KVSSId, string financialYear)
+        {
+            DataTable dt = new DataTable();
+            UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
+            try
+            {
+                objDBAccess.OpenConnection();
 
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_GetAuditTradeAccount", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@SocietyId", DBFactoryParameterType.Int, KVSSId);
+                objDBAccess.AddParameterToCommand("@FinancialYear", DBFactoryParameterType.VARCHAR, financialYear); 
+                dt = objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity() { PageName = "Cooperative.Models.AuditorModel", FunctionName = "GetTradeAccountDetails(int KVSSId, string financialYear)" }, ex);
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+            return dt;
+        }
+
+        public DataTable GetProfitAndLossDetails(int KVSSId, string financialYear)
+        {
+            DataTable dt = new DataTable();
+            UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
+            try
+            {
+                objDBAccess.OpenConnection();
+
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_GetAuditProfitAndLoss", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@SocietyId", DBFactoryParameterType.Int, KVSSId);
+                objDBAccess.AddParameterToCommand("@FinancialYear", DBFactoryParameterType.VARCHAR, financialYear); 
+                dt = objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity() { PageName = "Cooperative.Models.AuditorModel", FunctionName = "GetProfitAndLossDetails(int KVSSId, string financialYear)" }, ex);
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+            return dt;
+        }
     }
 
 

@@ -1062,6 +1062,7 @@ MasterMod.controller("ApplicationFlowCont", function ($scope, $rootScope, $http)
         }
 
         if ($scope.ApplicationFlowMaster.StatusId == 39) {
+            var BankId = $("#hdnbankId").val();
             $scope.GetOfficer(0, 0);
         }
 
@@ -1116,9 +1117,23 @@ MasterMod.controller("ApplicationFlowCont", function ($scope, $rootScope, $http)
                     $scope.OfficerData = [];
                 });
         }
-        else {
+        else if($scope.ApplicationFlowMaster.StatusId == 41) {
+            $http.post(SiteUrl + "/ApplicationFlow/GetOfficerBySocietyIDEnc", { "SocietyIDEnc": $scope.ApplicationFlowMaster.SocietyIDEnc, "NextStatusId": $scope.ApplicationFlowMaster.StatusId, "CurrentStatusId": $scope.CurrentStatusId, "RoleId": $scope.RoleId, "LoanBankId": $scope.ApplicationFlowMaster.LoanBranchId }).
+                success(function (data, status) {
+                    $scope.ApplicationFlowMaster.OfficeId = '0';
+                    $scope.OfficerData = data;
+                    if (data.length > 0) {
+                        $("#ddlOffice").attr("disabled", 'disabled');
+                        $scope.ApplicationFlowMaster.OfficeId = data[0].userid;
+                    }
+                }).
+                error(function (data, status) {
+                    $scope.OfficerData = [];
+                });
+        }
+        else{
             //if ($scope.ApplicationFlowMaster.StatusId == 3 || $scope.ApplicationFlowMaster.StatusId == 9 || $scope.ApplicationFlowMaster.StatusId == 12 || $scope.ApplicationFlowMaster.StatusId == 19 || $scope.ApplicationFlowMaster.StatusId == 23 || $scope.ApplicationFlowMaster.StatusId == 35 || $scope.ApplicationFlowMaster.StatusId == 36 || $scope.ApplicationFlowMaster.StatusId == 1058) {
-            if ($scope.ApplicationFlowMaster.StatusId == 3 || $scope.ApplicationFlowMaster.StatusId == 9 || $scope.ApplicationFlowMaster.StatusId == 12 || $scope.ApplicationFlowMaster.StatusId == 19 || $scope.ApplicationFlowMaster.StatusId == 23 || $scope.ApplicationFlowMaster.StatusId == 35 || $scope.ApplicationFlowMaster.StatusId == 36 || $scope.ApplicationFlowMaster.StatusId == 37 || $scope.ApplicationFlowMaster.StatusId == 38 || $scope.ApplicationFlowMaster.StatusId == 39 || $scope.ApplicationFlowMaster.StatusId == 40 || $scope.ApplicationFlowMaster.StatusId == 41 || $scope.ApplicationFlowMaster.StatusId == 1058 || $scope.ApplicationFlowMaster.StatusId == 43) {
+            if ($scope.ApplicationFlowMaster.StatusId == 3 || $scope.ApplicationFlowMaster.StatusId == 9 || $scope.ApplicationFlowMaster.StatusId == 12 || $scope.ApplicationFlowMaster.StatusId == 19 || $scope.ApplicationFlowMaster.StatusId == 23 || $scope.ApplicationFlowMaster.StatusId == 35 || $scope.ApplicationFlowMaster.StatusId == 36 || $scope.ApplicationFlowMaster.StatusId == 37 || $scope.ApplicationFlowMaster.StatusId == 38 || $scope.ApplicationFlowMaster.StatusId == 40 || $scope.ApplicationFlowMaster.StatusId == 39 || $scope.ApplicationFlowMaster.StatusId == 1058 || $scope.ApplicationFlowMaster.StatusId == 43) {
                 $http.post(SiteUrl + "/ApplicationFlow/GetOfficerBySocietyIDEnc", { "SocietyIDEnc": $scope.ApplicationFlowMaster.SocietyIDEnc, "NextStatusId": $scope.ApplicationFlowMaster.StatusId, "CurrentStatusId": $scope.CurrentStatusId, "RoleId": $scope.RoleId }).
                     success(function (data, status) {
                         $scope.ApplicationFlowMaster.OfficeId = '0';
