@@ -241,15 +241,11 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
     };
 
     $scope.SaveAllBankReconciliationData = function (isFinal) {
-
-        // Issued Cheques is mandatory
         let issuesCheckValidatedField = ["ChequeDate", "ChequeNo", "PartyName", "BankName", "Amount"];
-
         if (!$scope.isValidData($scope.IssuedCheques, issuesCheckValidatedField)) {
             return $q.reject("Issued Cheques data is mandatory.");
         }
 
-        // Convert dates before posting
         let issuedCheques = angular.copy($scope.IssuedCheques || []);
         let unclearedCheques = angular.copy($scope.UnclearedCheques || []);
         let bankInterest = angular.copy($scope.BankInterest || []);
@@ -287,7 +283,7 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
                 x.ReturnDate = $scope.FormatDateForPost(x.ReturnDate);
         });
 
-        // All sections in one JSON object
+
         let allData = {
             IssuedCheques: issuedCheques,
             UnclearedCheques: unclearedCheques,
@@ -671,7 +667,6 @@ MasterMod.directive('partyName', function () {
     return {
         require: 'ngModel',
         link: function (scope, element, attrs, ngModel) {
-
             element.on('input', function () {
                 var value = element.val();
                 var cleanValue = value.replace(/[^a-zA-Z\s]/g, '');
