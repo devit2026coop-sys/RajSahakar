@@ -5019,6 +5019,9 @@ namespace Cooperative.Models
         public string FinancialYear { get; set; }
 
         public List<AuditAccountOpeningBalanceItem> Details { get; set; }
+
+        // Newly added custom headings
+        public List<AuditAccountCustomHeaderItem> CustomHeaderDetails { get; set; }
     }
 
     public class AuditAccountOpeningBalanceItem
@@ -5026,6 +5029,17 @@ namespace Cooperative.Models
         public int HeaderId { get; set; }
         public decimal OpeningBalance { get; set; }
         public decimal CurrentYearBalance { get; set; }
+    }
+
+
+    public class AuditAccountCustomHeaderItem
+    {
+        public int HeaderId { get; set; }
+        public int ParentHeaderId { get; set; }
+        public int SocietyTypeId { get; set; }
+        public string HeaderNameEnglish { get; set; }
+        public string HeaderNameHindi { get; set; }
+        public decimal OpeningBalance { get; set; }
     }
 
 

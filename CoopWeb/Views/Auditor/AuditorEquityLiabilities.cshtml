@@ -1,5 +1,4 @@
-﻿<script src="~/Scripts/AngularFramework/AccountTabs.js?v=@DateTime.Now.Ticks"></script>
-<script src="~/Scripts/AngularFramework/AuditorEquityLiabilities.js?v=@DateTime.Now.Ticks"></script>
+﻿<script src="~/Scripts/AngularFramework/AuditorEquityLiabilities.js?v=@DateTime.Now.Ticks"></script>
 <style>
 
 
@@ -147,7 +146,16 @@
 
     <div class="page">
         <div class="col-md-12">
-            <h4 class="citizen-dash-head ng-binding" style="font-weight:bold;">Opening Balance  </h4>
+            <h4 class="citizen-dash-head ng-binding"
+                style="font-weight:bold; position:relative;">
+
+                Opening Balance
+
+                <strong ng-if="KVSSSocietyID != '0'"
+                        style="color:#1899a0; position:absolute; left:50%; transform:translateX(-50%);">
+                    <b style="color:black;font-size:14px;"> Name of KVSS:</b> {{GetSelectedSocietyName()}}
+                </strong>
+            </h4>
         </div>
         <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
             <div class="devpage-breadcrumb">
@@ -165,249 +173,314 @@
                 </ul>
             </div>
         </div>
-        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-            <div class="devpage-breadcrumb">
-                <div class="form-inline"
-                     style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                    <!-- Tab 1: Society Name + Dropdown -->
-                    <div ng-show="SelectedTabId == 1" style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                        <strong ng-if="KVSSSocietyID != '0'" style="color:#1899a0;">
-                            {{GetSelectedSocietyName()}}
-                        </strong>
-                        <label for="ddlGSS" style="margin:0; white-space:nowrap;">
-                            Name of KVSS <span style="color:red;">*</span>
-                        </label>
-                        <select class="form-control" style="width:300px;" id="ddlGSS" ng-model="KVSSSocietyID" ng-change="OnSocietyChange()" ng-options="item.SocietyID as item.SocietyName for item in SocietyList | filter:{SocietyName: SocietySearch}">
-                            <option value="">--Select--</option>
-                        </select>
-                    </div>
-
-                    <!-- Tab 2: Society Name Only -->
-                    <div ng-show="SelectedTabId == 2">
-                        <strong>Name of KVSS:</strong>
-                        <span style="font-weight:bold; color:#1899a0;">
-                            {{GetSelectedSocietyName()}}
-                        </span>
-                    </div>
-
-                    <!-- Financial Year: Visible on Both Tabs -->
-                    <div style="display:flex; align-items:center; gap:8px;">
-                        <label for="ddlFinancialYear" style="margin:0;">
-                            Financial Year <span style="color:red;">*</span>
-                        </label>
-                        <select class="form-control" id="ddlFinancialYear" style="width:140px;" ng-model="FinancialYear" ng-options="year for year in FinancialYearList" ng-change="OnFinancialYearChange()" ng-disabled="SelectedTabId == 2">
-                            <option value="">--Select FY--</option>
-                        </select>
-                    </div>
-                    <button type="button" class="btn btn-primary dev-btn text-center" ng-show="SelectedTabId == 2" ng-click="GoToPreviousTab()"> Back </button>
-                    <!-- Save & Next: Always Visible -->
-                    <button type="button" class="btn btn-primary dev-btn text-center" ng-click="SaveAndNext()">
-                        Save & Next
-                    </button>
-                </div>
-            </div>
-        </div>
         <div class="col-md-12">
             <div class="citizen-dash-head">
-                <!--Table-Tabs-Start -->
-                <div class="top-tbs-btn" ng-if="KVSSSocietyID && KVSSSocietyID != 0">
-                    @*<ul class="nav nav-tabs custom-tbls-tabs" role="tablist">
-                            <li ng-repeat="tab in TabList" ng-class="{active: SelectedTabId == tab.TabId}">
-                                <a href="javascript:void(0)" ng-click="SelectAccountTab(tab.TabId)">
-                                    {{_language == 'hi-in' ? tab.TabNameHindi : tab.TabNameEnglish}}
-                                </a>
-                            </li>
-                        </ul>*@
-                    @Html.Partial("_AccountTabs", ViewBag.AccountTabs as IEnumerable<Cooperative.Models.AccountTabModel>)
-                    @*<ul class="nav nav-tabs custom-tbls-tabs" role="tablist">
-                            <li ng-repeat="tab in TabList" ng-class="{active: SelectedTabId == tab.TabId}">
-                                <a href="" ng-click="SelectAccountTab(tab.TabId)">
-                                    {{_language == 'hi-in'  ? tab.TabNameHindi : tab.TabNameEnglish}}
-                                </a>
-                            </li>
-                            <li>
-                                <a href="">Trading Account</a>
-                                <a href="">Profit &amp; Loss Account</a>
-                            </li>
-                        </ul>*@
 
-                    <!--<div class="form-inline"
-                    style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">-->
-                    <!-- Tab 1: Society Name + Dropdown -->
-                    <!--<div ng-show="SelectedTabId == 1"
+                @*Table-Tabs-Start*@
+                <div class="top-tbs-btn">
+
+                    <ul class="nav nav-tabs custom-tbls-tabs" role="tablist">
+
+                        <li ng-repeat="tab in TabList"
+                            ng-class="{active: SelectedTabId == tab.TabId}">
+
+                            <a href=""
+                               ng-click="SelectAccountTab(tab.TabId)">
+                                {{_language == 'hi-in'  ? tab.TabNameHindi : tab.TabNameEnglish}}
+                            </a>
+
+                        </li>
+                    </ul>
+
+
+                    <div class="form-inline"
                          style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
 
-                        <strong ng-if="KVSSSocietyID != '0'" style="color:#1899a0;">
-                            {{GetSelectedSocietyName()}}
-                        </strong>
+                        <!-- Tab 1: Society Name + Dropdown -->
+                        <div ng-show="SelectedTabId == 1"
+                             style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
 
-                        <label for="ddlGSS" style="margin:0; white-space:nowrap;">
-                            Name of KVSS <span style="color:red;">*</span>
-                        </label>
 
-                        <select class="form-control"
-                                style="width:300px;"
-                                id="ddlGSS"
-                                ng-model="KVSSSocietyID"
-                                ng-change="OnSocietyChange()"
-                                ng-options="item.SocietyID as item.SocietyName for item in SocietyList | filter:{SocietyName: SocietySearch}">
 
-                            <option value="">--Select--</option>
+                            <label for="ddlGSS" style="margin:0; white-space:nowrap;">
+                                Name of KVSS <span style="color:red;">*</span>
+                            </label>
 
-                        </select>
+                            <select class="form-control"
+                                    style="width:300px;"
+                                    id="ddlGSS"
+                                    ng-model="KVSSSocietyID"
+                                    ng-change="OnSocietyChange()"
+                                    ng-options="item.SocietyID as item.SocietyName for item in SocietyList | filter:{SocietyName: SocietySearch}">
 
-                    </div>-->
-                    <!-- Tab 2: Society Name Only -->
-                    <!--<div ng-show="SelectedTabId == 2">
-                        <strong>Name of KVSS:</strong>
-                        <span style="font-weight:bold; color:#1899a0;">
-                            {{GetSelectedSocietyName()}}
-                        </span>
-                    </div>-->
-                    <!-- Financial Year: Visible on Both Tabs -->
-                    <!--<div style="display:flex; align-items:center; gap:8px;">
+                                <option value="">--Select--</option>
 
-                        <label for="ddlFinancialYear" style="margin:0;">
-                            Financial Year <span style="color:red;">*</span>
-                        </label>
+                            </select>
 
-                        <select class="form-control"
-                                id="ddlFinancialYear"
-                                style="width:140px;"
-                                ng-model="FinancialYear"
-                                ng-options="year for year in FinancialYearList"
-                                ng-change="OnFinancialYearChange()"
-                                ng-disabled="SelectedTabId == 2">
+                        </div>
 
-                            <option value="">--Select FY--</option>
-                        </select>
+                        <!-- Tab 2: Society Name Only -->
+                        <div ng-show="SelectedTabId == 2">
+                            @*<strong>Name of KVSS:</strong>
+                                <span style="font-weight:bold; color:#1899a0;">
+                                    {{GetSelectedSocietyName()}}
+                                </span>*@
+                        </div>
 
-                    </div>
 
-                    <button type="button"
-                            class="btn btn-primary dev-btn text-center"
-                            ng-show="SelectedTabId == 2"
-                            ng-click="GoToPreviousTab()">
-                        Back
-                    </button>-->
-                    <!-- Save & Next: Always Visible -->
-                    <!--<button type="button"
+                        <!-- Financial Year: Visible on Both Tabs -->
+                        <div style="display:flex; align-items:center; gap:8px;">
+
+                            <label for="ddlFinancialYear" style="margin:0;">
+                                Financial Year <span style="color:red;">*</span>
+                            </label>
+
+                            <select class="form-control"
+                                    id="ddlFinancialYear"
+                                    style="width:140px;"
+                                    ng-model="FinancialYear"
+                                    ng-options="year for year in FinancialYearList"
+                                    ng-change="OnFinancialYearChange()"
+                                    ng-disabled="SelectedTabId == 2">
+
+                                <option value="">--Select FY--</option>
+                            </select>
+
+                        </div>
+
+                        <button type="button"
+                                class="btn btn-primary dev-btn text-center"
+                                ng-show="SelectedTabId == 2"
+                                ng-click="GoToPreviousTab()">
+                            Back
+                        </button>
+
+                        <!-- Save & Next: Always Visible -->
+                        <button type="button"
                                 class="btn btn-primary dev-btn text-center"
                                 ng-click="SaveAndNext()">
                             Save & Next
                         </button>
 
-                    </div>-->
+                    </div>
                 </div>
 
                 <div class="tab-content custom-tbls-tab-content" ng-if="KVSSSocietyID && KVSSSocietyID != 0">
-                    <div ng-repeat="tab in TabList" ng-show="SelectedTabId == tab.TabId">
+                    <div ng-repeat="tab in TabList"
+                         ng-show="SelectedTabId == tab.TabId">
+
                         <table class="table table-bordered table-striped devtable">
+
                             <thead>
                                 <tr>
                                     <th style="width:70%;">
                                         Particulars / विवरण
                                     </th>
+
                                     <th>
                                         Opening Balance (₹)
                                     </th>
                                 </tr>
                             </thead>
+
+
+
                             <!-- One tbody for each Parent Heading -->
                             <tbody ng-repeat="parent in GetParentHeadersByTab(tab.TabId)">
+
                                 <!-- 1. Parent Heading -->
                                 <tr class="section-row">
+
                                     <th>
                                         {{$index + 1}}.
                                         {{_language == 'hi-in' ? parent.HeaderNameHindi : parent.HeaderNameEnglish}}
-                                        <button type="button" class="add" style="float:right;" ng-click="AddMainHeaderRow(parent)" title="Add Entry">
+
+                                        <button type="button"
+                                                class="add"
+                                                style="float:right;"
+                                                ng-click="AddMainHeaderRow(parent)"
+                                                title="Add Entry">
                                             <i class="fa fa-plus"></i>
                                         </button>
                                     </th>
+
                                     <th>
                                         <div style="display:flex; justify-content:space-between;">
                                             <span>Total</span>
                                             <span>{{GetParentHeaderTotal(parent.HeaderId) | number:2}}</span>
                                         </div>
                                     </th>
+
                                 </tr>
+
                                 <!-- 2. Custom Entries Directly Under Parent -->
                                 <tr ng-repeat="row in GetAdditionalRowsByHeader(parent.HeaderId)">
+
                                     <td class="sub-item sub-item-btn">
-                                        <input type="text" class="form-control" placeholder="Enter particulars" ng-model="row.HeaderName" />
+
+                                        <input type="text"
+                                               class="form-control"
+                                               placeholder="Enter particulars"
+                                               ng-model="row.HeaderName" />
+
                                         <div>
-                                            <button type="button" class="add" ng-click="SaveAdditionalRow(parent.HeaderId, row)" title="Save Row">
+                                            <button type="button"
+                                                    class="add"
+                                                    ng-click="SaveAdditionalRow(parent.HeaderId, row)"
+                                                    title="Save Row">
                                                 <i class="fa fa-save"></i>
                                             </button>
-                                            <button type="button" class="remove" ng-click="RemoveAdditionalRow(parent.HeaderId, $index)" title="Remove Row">
+
+                                            <button type="button"
+                                                    class="remove"
+                                                    ng-click="RemoveAdditionalRow(parent.HeaderId, $index)"
+                                                    title="Remove Row">
                                                 <i class="fa fa-trash-o"></i>
                                             </button>
                                         </div>
+
                                     </td>
+
                                     <td>
-                                        <input type="number" min="0" step="0.01" class="form-control numeric" ng-model="row.OpeningBalance" placeholder="0.00" />
+                                        <input type="text"
+                                               inputmode="decimal"
+                                               decimal-input
+                                               class="form-control numeric"
+                                               ng-model="row.OpeningBalance"
+                                               placeholder="0.00" />
                                     </td>
+
                                 </tr>
 
                                 <!-- 3. Child, Grandchild and Further-Level Headings -->
                                 <tr ng-repeat-start="node in GetAllDescendants(parent.HeaderId)">
-                                    <td class="sub-item" ng-attr-style="padding-left: {{node.Level * 25}}px !important;">
+
+                                    <td class="sub-item"
+                                        ng-attr-style="padding-left: {{node.Level * 25}}px !important;">
+
                                         {{_language == 'hi-in' ? node.HeaderNameHindi : node.HeaderNameEnglish}}
+
                                         <div style="float:right;">
+
                                             <!-- Add Custom Entry -->
-                                            <button type="button" class="add" ng-if=" node.FinalSubmit == 0 && node.SubHead==1" ng-click="AddMainHeaderRow(node)" title="Add Entry">
+                                            <button type="button"
+                                                    class="add"
+                                                    ng-if=" node.FinalSubmit == 0 && node.SubHead==1"
+                                                    ng-click="AddMainHeaderRow(node)"
+                                                    title="Add Entry">
                                                 <i class="fa fa-plus"></i>
                                             </button>
+
                                             <!-- Delete Custom Heading -->
-                                            <button type="button" class="remove" ng-if="node.KVSSSocietyId > 0 && node.FinalSubmit == 0" ng-click="RemoveAdditionalRowExist(node.ParentHeaderId, node)" title="Delete Heading">                                                <i class="fa fa-trash-o"></i>                                            </button>
+                                            <button type="button"
+                                                    class="remove"
+                                                    ng-if="node.KVSSSocietyId > 0 && node.FinalSubmit == 0"
+                                                    ng-click="RemoveAdditionalRowExist(node.ParentHeaderId, node)"
+                                                    title="Delete Heading">
+                                                <i class="fa fa-trash-o"></i>
+                                            </button>
+
                                         </div>
+
                                     </td>
+
                                     <td>
-                                        <input type="number" min="0" step="0.01" class="form-control numeric" ng-model="node.OpeningBalance" ng-change="UpdateParentTotal(parent.HeaderId)" placeholder="0.00" />
+                                        <!-- Show total for heading having child headings -->
+                                        <div ng-if="GetChildHeaders(node.HeaderId).length > 0"
+                                             style="text-align:right; font-weight:bold;">
+                                            {{GetHeaderTotal(node.HeaderId) | number:2}}
+                                        </div>
+
+                                        <!-- Input for leaf heading -->
+                                        <input type="text"
+                                               inputmode="decimal"
+                                               decimal-input
+                                               class="form-control numeric"
+                                               ng-if="GetChildHeaders(node.HeaderId).length == 0"
+                                               ng-model="node.OpeningBalance"
+                                               ng-change="UpdateParentTotal(node.HeaderId)"
+                                               
+                                               placeholder="0.00" />
                                     </td>
+
                                 </tr>
 
                                 <!-- 4. Custom Entries Under Each Child / Grandchild -->
                                 <tr ng-repeat="row in GetAdditionalRowsByHeader(node.HeaderId)">
+
                                     <td class="sub-item sub-item-btn"
                                         ng-style="{'padding-left': (15 + (node.Level * 15)) + 'px'}">
-                                        <input type="text" class="form-control" placeholder="Enter particulars" ng-model="row.HeaderName" />
+
+                                        <input type="text"
+                                               class="form-control"
+                                               placeholder="Enter particulars"
+                                               ng-model="row.HeaderName" />
+
                                         <div>
-                                            <button type="button" class="add" ng-click="SaveAdditionalRow(node.HeaderId, row)" title="Save Row">
+                                            <button type="button"
+                                                    class="add"
+                                                    ng-click="SaveAdditionalRow(node.HeaderId, row)"
+                                                    title="Save Row">
                                                 <i class="fa fa-save"></i>
                                             </button>
-                                            <button type="button" class="remove" ng-click="RemoveAdditionalRow(node.HeaderId, $index)" title="Remove Row">
+
+                                            <button type="button"
+                                                    class="remove"
+                                                    ng-click="RemoveAdditionalRow(node.HeaderId, $index)"
+                                                    title="Remove Row">
                                                 <i class="fa fa-trash-o"></i>
                                             </button>
                                         </div>
+
                                     </td>
+
                                     <td>
-                                        <input type="number" min="0" step="0.01" class="form-control numeric" ng-model="row.OpeningBalance" placeholder="0.00" />
+
+
+                                        <input type="text"
+                                               inputmode="decimal"
+                                               decimal-input
+                                               class="form-control numeric"
+                                               ng-model="row.OpeningBalance"
+                                               ng-change="UpdateParentTotal(node.HeaderId)"
+                                               placeholder="0.00" />
                                     </td>
+
                                 </tr>
 
                                 <!-- End of this Heading Group -->
                                 <tr ng-repeat-end style="display:none;">
                                     <td colspan="2"></td>
                                 </tr>
+
                             </tbody>
+
+
                             <tfoot>
+
                                 <tr class="total-row">
+
                                     <th>Grand Total / कुल योग</th>
+
                                     <td style="text-align:right;">
                                         {{GetGrandTotal() | number:2}}
                                     </td>
+
                                 </tr>
+
                             </tfoot>
+
                         </table>
+
                     </div>
                 </div>
 
-                <!--Table-Tabs-End -->
+                @*Table-Tabs-End*@
 
 
                 <div style="display: flex; gap: 10px; justify-content: center;" ng-if="KVSSSocietyID && KVSSSocietyID != 0">
                     <button class="btn btn-primary dev-btn text-center" ng-click="SaveAndNext()">Save & Next</button>
+                    @*<button class="btn btn-primary dev-btn text-center">Save as Draft</button>*@
                 </div>
             </div>
         </div>
