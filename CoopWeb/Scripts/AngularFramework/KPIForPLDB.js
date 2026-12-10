@@ -66,7 +66,7 @@ CooperativeSocietyFormModule.controller("CooperativePLDBKPIFormCont", function (
 
 
         // load form data from database once page/translations are ready
-
+        $scope.KPIforPacs();
         //$scope.LoanBankList();
         $scope.GetSocietyByPacsSSO();
         $scope.GetSAKPIRAODetails();
@@ -1218,6 +1218,97 @@ CooperativeSocietyFormModule.controller("CooperativePLDBKPIFormCont", function (
             });
     };
 
+    $scope.KPIforPacs = function () {
+        $scope.buldingtype = [];
+        $scope.landavailble = [];
+        $scope.godownmt = [];
+        $scope.godownlessthen = [];
+        $scope.businessut = [];
+        $scope.membership = [];
+        $scope.loanee = [];
+        $scope.profit = [];
+        $scope.share = [];
+        $scope.deposit = [];
+        $scope.Imbalance = [];
+        $scope.dividend = [];
+        $scope.otherkcclon = [];
+        $scope.kccrecovery = [];
+        $scope.gccrecovery = [];
+        $scope.otherloan = [];
+        $scope.auditcomplte = [];
+        $scope.auditclasifiction = [];
+        $scope.agmconvened = [];
+        $scope.bodmeting = [];
+        $scope.compliencaudit = [];
+        $scope.fertilizer = [];
+        $scope.seed = [];
+        $scope.pesticide = [];
+        $scope.animal = [];
+        $scope.csc = [];
+        $scope.pmksk = [];
+        $scope.chc = [];
+        $scope.grains = [];
+        $scope.fpo = [];
+        $scope.pmbjk = [];
+        $scope.kusum = [];
+        $scope.pds = [];
+        $scope.anyother = [];
+        $scope.epacs = [];
+        $scope.systmaudit = [];
+        $scope.dynamic = [];
+        $scope.migration = [];
+
+        $(".blockUI").fadeIn("slow");
+        $http.get(SiteUrl + "/Master/GetMasterData/?MasterType=KPIFORPACS").
+            success(function (data, status) {
+                $scope.KPIforPacsdata = data;
+                $scope.buldingtype = data.filter(x => x.MeasurableKey == 'Own building');
+                $scope.landavailble = data.filter(x => x.MeasurableKey == 'Land Available');
+                $scope.godownmt = data.filter(x => x.MeasurableKey == 'Godown - 500 MT Godown Available in total');
+                $scope.godownlessthen = data.filter(x => x.MeasurableKey == 'Godown - Less than 500 MT Godown Available in total');
+                $scope.businessut = data.filter(x => x.MeasurableKey == 'Business utilisation i.e. other then for self consumption');
+                $scope.membership = data.filter(x => x.MeasurableKey == 'Membership increased in comparison to last year');
+                $scope.loanee = data.filter(x => x.MeasurableKey == 'Loanee members in comparison to total members');
+                $scope.profit = data.filter(x => x.MeasurableKey == 'Profit & Loss for last year');
+                $scope.share = data.filter(x => x.MeasurableKey == 'Share Capital growth in comparison to last year');
+                $scope.Deposit = data.filter(x => x.MeasurableKey == 'Deposit');
+                $scope.Imbalance = data.filter(x => x.MeasurableKey == 'Imbalance with DCCB');
+                $scope.dividend = data.filter(x => x.MeasurableKey == 'Dividend distribution');
+                $scope.otherkcclon = data.filter(x => x.MeasurableKey == 'Other than KCC Loan Disbursed');
+                $scope.kccrecovery = data.filter(x => x.MeasurableKey == 'KCC Recovery against demand');
+                $scope.gccrecovery = data.filter(x => x.MeasurableKey == 'GCC Recovery against demand');
+                $scope.otherloan = data.filter(x => x.MeasurableKey == 'Other Loan Recovery against demand');
+                $scope.auditcomplte = data.filter(x => x.MeasurableKey == 'Audit completed for last year');
+                $scope.auditclasifiction = data.filter(x => x.MeasurableKey == 'Audit classification');
+                $scope.agmconvened = data.filter(x => x.MeasurableKey == 'AGM convened of current year before 30 Sept');
+                $scope.bodmeting = data.filter(x => x.MeasurableKey == 'At least 1 BOD meeting convened in last quarter');
+                $scope.compliencaudit = data.filter(x => x.MeasurableKey == 'Compliance of Audit submitted within stipulated time');
+                $scope.fertilizer = data.filter(x => x.MeasurableKey == 'Fertilizer distribution');
+                $scope.seed = data.filter(x => x.MeasurableKey == 'Seed distribution');
+                $scope.pesticide = data.filter(x => x.MeasurableKey == 'Pesticide distribution');
+                $scope.animal = data.filter(x => x.MeasurableKey == 'Animal feed distribution');
+                $scope.csc = data.filter(x => x.MeasurableKey == 'Working as CSC');
+                $scope.pmksk = data.filter(x => x.MeasurableKey == 'Working as PMKSK');
+                $scope.chc = data.filter(x => x.MeasurableKey == 'Working as CHC');
+                $scope.grains = data.filter(x => x.MeasurableKey == 'Engaged in procurement of food grains');
+                $scope.fpo = data.filter(x => x.MeasurableKey == 'Working as FPO');
+                $scope.pmbjk = data.filter(x => x.MeasurableKey == 'Working as PMBJK');
+                $scope.kusum = data.filter(x => x.MeasurableKey == 'Participating in PM KUSUM');
+                $scope.pds = data.filter(x => x.MeasurableKey == 'Engaged in PDS');
+                $scope.anyother = data.filter(x => x.MeasurableKey == 'Any other : Please Specify');
+                $scope.epacs = data.filter(x => x.MeasurableKey == 'E-PACS declared');
+                $scope.systmaudit = data.filter(x => x.MeasurableKey == 'On System Audit');
+                $scope.dynamic = data.filter(x => x.MeasurableKey == 'Dynamic Day end');
+                $scope.migration = data.filter(x => x.MeasurableKey == 'Migration diffrence');
+
+
+                $(".blockUI").fadeOut("slow");
+            }).
+            error(function (data, status) {
+                $scope.KPIforPacsdata = [];
+                $(".blockUI").fadeOut("slow");
+            });
+    }
 
     // Check For Time to Form Disable Added By Narpat
 

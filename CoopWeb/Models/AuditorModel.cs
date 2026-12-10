@@ -2,6 +2,7 @@
 using Cooperative.Controllers;
 using Cooperative.Controllers;
 using Cooperative.DBConnector;
+using FactoryAndBoiler.Payment;
 using Newtonsoft.Json;
 using Newtonsoft.Json;
 using sun.security.util;
@@ -13,12 +14,8 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Data;
 using System.Data.SqlClient;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using Cooperative.Controllers;
-using Newtonsoft.Json;
-using sun.security.util;
 using System.Linq;
+using System.Web.Mvc;
 
 namespace Cooperative.Models
 {
@@ -2203,196 +2200,6 @@ namespace Cooperative.Models
         }
 
 
-
-        public int SaveCurrentYearMPR(AuditMprCurrentYearRequest request)
-        {
-            int Result = 0;
-
-            UserEntity _LoggedInUser =
-                (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
-
-            if (_LoggedInUser == null ||
-                request == null ||
-                request.Records == null ||
-                request.Records.Count == 0)
-            {
-                return 0;
-            }
-
-            try
-            {
-                DataTable table = new DataTable();
-
-                table.Columns.Add("CommitteeTypeId", typeof(int));
-                table.Columns.Add("TotalCommitteesCurrentYear", typeof(int));
-                table.Columns.Add("ProposalDepartment", typeof(int));
-                table.Columns.Add("ProposalCA", typeof(int));
-                table.Columns.Add("AllocationDepartment", typeof(int));
-                table.Columns.Add("AllocationCA", typeof(int));
-                table.Columns.Add("ProposalAllocationRemaining", typeof(int));
-
-                table.Columns.Add("CurrentAuditedProposalDepartment", typeof(int));
-                table.Columns.Add("CurrentAuditedProposalCA", typeof(int));
-                table.Columns.Add("CurrentAuditedAllocationDepartment", typeof(int));
-                table.Columns.Add("CurrentAuditedAllocationCA", typeof(int));
-
-                table.Columns.Add("PreviousAuditedProposalDepartment", typeof(int));
-                table.Columns.Add("PreviousAuditedProposalCA", typeof(int));
-                table.Columns.Add("PreviousAuditedAllocationDepartment", typeof(int));
-                table.Columns.Add("PreviousAuditedAllocationCA", typeof(int));
-
-                foreach (var item in request.Records)
-                {
-                    table.Rows.Add(
-                        item.CommitteeTypeId,
-                        item.TotalCommitteesCurrentYear,
-                        item.ProposalDepartment,
-                        item.ProposalCA,
-                        item.AllocationDepartment,
-                        item.AllocationCA,
-                        item.ProposalAllocationRemaining,
-                        item.CurrentAuditedProposalDepartment,
-                        item.CurrentAuditedProposalCA,
-                        item.CurrentAuditedAllocationDepartment,
-                        item.CurrentAuditedAllocationCA,
-                        item.PreviousAuditedProposalDepartment,
-                        item.PreviousAuditedProposalCA,
-                        item.PreviousAuditedAllocationDepartment,
-                        item.PreviousAuditedAllocationCA
-                    );
-                }
-
-                objDBAccess.OpenConnection();
-
-                SqlCommand cmd = objDBAccess.CreateCommand(
-                    "USP_Save_AuditMprCommitteeCurrentYear",
-                    DBFactoryCommandType.PROCEDURE_COMMAND);
-
-                objDBAccess.AddParameterToCommand(
-                    "@DistrictId",
-                    DBFactoryParameterType.Int,
-                    request.DistrictId);
-
-                objDBAccess.AddParameterToCommand(
-                    "@FinancialYear",
-                    DBFactoryParameterType.VARCHAR,
-                    request.FinancialYear);
-
-                objDBAccess.AddParameterToCommand(
-                    "@Month",
-                    DBFactoryParameterType.Int,
-                    request.Month);
-
-                objDBAccess.AddParameterToCommand(
-                    "@Office",
-                    DBFactoryParameterType.Int,
-                    request.Office);
-
-                objDBAccess.AddParameterToCommand(
-                    "@RoleId",
-                    DBFactoryParameterType.Int,
-                    request.RoleId);
-
-                objDBAccess.AddParameterToCommand(
-                    "@CreatedBy",
-                    DBFactoryParameterType.Int,
-                    request.UpdatedBy);
-
-                objDBAccess.AddParameterToCommand(
-                    "@UserRoleMappingId",
-                    DBFactoryParameterType.Int,
-                    request.UserRoleMappingId);
-
-                SqlParameter parameter = cmd.Parameters.Add(
-                    "@Records", SqlDbType.Structured);
-
-                parameter.TypeName = "dbo.AuditMprCurrentYearTableType";
-                parameter.Value = table;
-
-                Result = Convert.ToInt32(objDBAccess.ExecuteScalarCommand());
-            }
-            catch (Exception ex)
-            {
-                objILogger.ErrorHandle(
-                    new ErrorLogEntity()
-                    {
-                        PageName = "Cooperative.Models.AuditorModel",
-                        FunctionName = "SaveCurrentYearMPR"
-                    }, ex);
-
-                Result = 0;
-            }
-            finally
-            {
-                objDBAccess.CloseConnection();
-            }
-
-            return Result;
-        }
-
-
-
-        public DataTable GetCurrentYearMPR(
-            int districtId,
-            string financialYear,
-            byte month,
-            long userId,
-            int roleId)
-        {
-            DataTable dt = new DataTable();
-
-            try
-            {
-                objDBAccess.OpenConnection();
-
-                SqlCommand cmd = objDBAccess.CreateCommand(
-                    "USP_Get_AuditMprCommitteeCurrentYear",
-                    DBFactoryCommandType.PROCEDURE_COMMAND);
-
-                objDBAccess.AddParameterToCommand(
-                    "@DistrictId",
-                    DBFactoryParameterType.Int,
-                    districtId);
-
-                objDBAccess.AddParameterToCommand(
-                    "@FinancialYear",
-                    DBFactoryParameterType.VARCHAR,
-                    financialYear);
-
-                objDBAccess.AddParameterToCommand(
-                    "@Month",
-                    DBFactoryParameterType.Int,
-                    month);
-
-                objDBAccess.AddParameterToCommand(
-                    "@UserId",
-                    DBFactoryParameterType.Int,
-                    userId);
-
-                objDBAccess.AddParameterToCommand(
-                    "@RoleId",
-                    DBFactoryParameterType.Int,
-                    roleId);
-
-                dt = objDBAccess.GetTable();
-            }
-            catch (Exception ex)
-            {
-                objILogger.ErrorHandle(
-                    new ErrorLogEntity()
-                    {
-                        PageName = "Cooperative.Models.AuditorModel",
-                        FunctionName = "GetCurrentYearMPR"
-                    }, ex);
-            }
-            finally
-            {
-                objDBAccess.CloseConnection();
-            }
-
-            return dt;
-        }
-
         public DataTable GetAuditFeesDetails(int month, string financialYear, int districtId)
         {
             DataTable dt = new DataTable();
@@ -2703,17 +2510,15 @@ namespace Cooperative.Models
 
 
 
-
-
-        public DataTable SaveAuditAccountOpeningBalance(
-            int kvssId,
-            int tabId,
-            string financialYear,
-            long userId,
-            DataTable details,
-            DataTable dtCustomHeaderDetails)
+        public DataTable SaveAuditAccountOpeningBalance(int kvssId,
+    int tabId,
+    string financialYear,
+    long userId,
+    DataTable details)
         {
             DataTable dt = new DataTable();
+
+
 
             try
             {
@@ -2736,7 +2541,7 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand(
                     "@UserId", DBFactoryParameterType.BigInt, userId);
 
-                // 1. Normal Opening Balance TVP
+                // Table-Valued Parameter
                 SqlParameter tvpParameter = cmd.Parameters.Add(
                     "@OpeningBalanceDetails",
                     SqlDbType.Structured
@@ -2745,16 +2550,6 @@ namespace Cooperative.Models
                 tvpParameter.TypeName = "dbo.AuditAccountOpeningBalanceType";
                 tvpParameter.Value = details;
 
-                // 2. Custom Header TVP
-                SqlParameter customHeaderParameter = cmd.Parameters.Add(
-                    "@CustomHeaderDetails",
-                    SqlDbType.Structured
-                );
-
-                customHeaderParameter.TypeName = "dbo.AuditAccountCustomHeaderType";
-                customHeaderParameter.Value = dtCustomHeaderDetails;
-
-                // Execute Stored Procedure
                 dt = objDBAccess.GetTable();
             }
             catch (Exception ex)
@@ -2775,69 +2570,6 @@ namespace Cooperative.Models
 
             return dt;
         }
-
-
-
-        //    public DataTable SaveAuditAccountOpeningBalance(int kvssId,
-        //int tabId,
-        //string financialYear,
-        //long userId,
-        //DataTable details, DataTable dtCustomHeaderDetails)
-        //    {
-        //        DataTable dt = new DataTable();
-
-
-
-        //        try
-        //        {
-        //            objDBAccess.OpenConnection();
-
-        //            SqlCommand cmd = objDBAccess.CreateCommand(
-        //                "USP_Save_AuditAccountOpeningBalance",
-        //                DBFactoryCommandType.PROCEDURE_COMMAND
-        //            );
-
-        //            objDBAccess.AddParameterToCommand(
-        //                "@KVSSId", DBFactoryParameterType.Int, kvssId);
-
-        //            objDBAccess.AddParameterToCommand(
-        //                "@TabId", DBFactoryParameterType.Int, tabId);
-
-        //            objDBAccess.AddParameterToCommand(
-        //                "@FinancialYear", DBFactoryParameterType.VARCHAR, financialYear);
-
-        //            objDBAccess.AddParameterToCommand(
-        //                "@UserId", DBFactoryParameterType.BigInt, userId);
-
-        //            // Table-Valued Parameter
-        //            SqlParameter tvpParameter = cmd.Parameters.Add(
-        //                "@OpeningBalanceDetails",
-        //                SqlDbType.Structured
-        //            );
-
-        //            tvpParameter.TypeName = "dbo.AuditAccountOpeningBalanceType";
-        //            tvpParameter.Value = details;
-
-        //            dt = objDBAccess.GetTable();
-        //        }
-        //        catch (Exception ex)
-        //        {
-        //            objILogger.ErrorHandle(
-        //                new ErrorLogEntity()
-        //                {
-        //                    PageName = "Cooperative.Models.AuditorModel",
-        //                    FunctionName = "SaveAuditAccountOpeningBalance"
-        //                },
-        //                ex
-        //            );
-        //        }
-        //        finally
-        //        {
-        //            objDBAccess.CloseConnection();
-        //        }
-
-        //        return dt;
-        //    }
 
 
 
@@ -3517,54 +3249,7 @@ namespace Cooperative.Models
         }
 
 
-        #region Added By Narpat Kumawat MPR Audit 
-        public DataSet GetAuditorliabilityIncomeHeading(string actionName = "")
-        {
-            try
-            {
-                objDBAccess.OpenConnection();
-                SqlCommand cmd = objDBAccess.CreateCommand("USP_AuditorliabilityIncomeMasterMapping", DBFactoryCommandType.PROCEDURE_COMMAND);
-                objDBAccess.AddParameterToCommand("@Action", DBFactoryParameterType.NVarchar, "GetAuditorliabilityIncome");
-                return objDBAccess.GetDataSet();
-            }
-            catch (Exception ex)
-            {
-                objILogger.ErrorHandle(new ErrorLogEntity()
-                {
-                    PageName = "Cooperative.Models.AuditorModel",
-                    FunctionName = "GetAuditorliabilityIncomeHeading()"
-                }, ex);
-            }
-            finally
-            {
-                objDBAccess.CloseConnection();
-            }
-            return null;
-        }
-
-        public DataSet GetAuditorAssestExpencesHeading(string actionName = "")
-        {
-            try
-            {
-                objDBAccess.OpenConnection();
-                SqlCommand cmd = objDBAccess.CreateCommand("USP_AuditorliabilityIncomeMasterMapping", DBFactoryCommandType.PROCEDURE_COMMAND);
-                objDBAccess.AddParameterToCommand("@Action", DBFactoryParameterType.NVarchar, "GetAuditorAssestAndExpences");
-                return objDBAccess.GetDataSet();
-            }
-            catch (Exception ex)
-            {
-                objILogger.ErrorHandle(new ErrorLogEntity()
-                {
-                    PageName = "Cooperative.Models.AuditorModel",
-                    FunctionName = "GetAuditorAssestExpencesHeading()"
-                }, ex);
-            }
-            finally
-            {
-                objDBAccess.CloseConnection();
-            }
-            return null;
-        }
+        #region Added By Narpat Kumawat MPR Audit       
 
         public DataSet SaveAuditorLiabilityAndIncomeMaster(List<AuditorLiabilityAndIncomeMasterModel> model)
         {
@@ -3702,7 +3387,7 @@ namespace Cooperative.Models
             return null;
         }
 
-        public DataSet GetAuditorBankSummaryData(int KVSSId = 0, string FinYearId = "")
+        public DataSet GetAuditorBankSummaryData(int KVSSId = 0, string FinYearId = "", int HeaderId = 0)
         {
             try
             {
@@ -3711,6 +3396,7 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@Action", DBFactoryParameterType.NVarchar, "GetBankSummary");
                 objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.BigInt, KVSSId);
                 objDBAccess.AddParameterToCommand("@FinYearId", DBFactoryParameterType.NVarchar, FinYearId);
+                objDBAccess.AddParameterToCommand("@BankId", DBFactoryParameterType.Int, HeaderId);
                 return objDBAccess.GetDataSet();
             }
             catch (Exception ex)
@@ -3728,28 +3414,16 @@ namespace Cooperative.Models
             return null;
         }
 
-        public DataSet GetAuditorBankReconciliationTabWise(int KVSSId = 0, string FinYearId = "", int TabNo = 0, int headerId = 0)
+        public DataSet GetAuditorBankReconciliationTabWise(int KVSSId = 0, string FinYearId = "", int headerId = 0)
         {
-            string actionName = "";
-            switch (TabNo)
-            {
-                case 1: actionName = "IssuedCheques"; break;
-                case 2: actionName = "UnclearedCheques"; break;
-                case 3: actionName = "BankInterest"; break;
-                case 4: actionName = "DirectDeposits"; break;
-                case 5: actionName = "BankCharges"; break;
-                case 6: actionName = "DishonouredCheques"; break;
-                default: actionName = ""; break;
-            }
-
             try
             {
                 objDBAccess.OpenConnection();
                 SqlCommand cmd = objDBAccess.CreateCommand("USP_GetAuditorBankReconciliationData", DBFactoryCommandType.PROCEDURE_COMMAND);
-                objDBAccess.AddParameterToCommand("@Action", DBFactoryParameterType.NVarchar, actionName);
+                objDBAccess.AddParameterToCommand("@Action", DBFactoryParameterType.NVarchar, "GetAllData");
                 objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.BigInt, KVSSId);
                 objDBAccess.AddParameterToCommand("@FinYearId", DBFactoryParameterType.NVarchar, FinYearId);
-                objDBAccess.AddParameterToCommand("@TabNo", DBFactoryParameterType.NVarchar, TabNo);
+                //objDBAccess.AddParameterToCommand("@TabNo", DBFactoryParameterType.NVarchar, TabNo);
                 objDBAccess.AddParameterToCommand("@BankId", DBFactoryParameterType.NVarchar, headerId);
                 return objDBAccess.GetDataSet();
             }
@@ -3793,6 +3467,41 @@ namespace Cooperative.Models
                 objDBAccess.CloseConnection();
             }
             return null;
+        }
+
+        public DataSet SaveAuditorBankReconciliation(AuditorBankReconciliationModel model)
+        {
+            DataSet ds = new DataSet();
+            UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
+            try
+            {
+                objDBAccess.OpenConnection();
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_SaveAuditorBankReconciliationMaster", DBFactoryCommandType.PROCEDURE_COMMAND);
+
+                objDBAccess.AddParameterToCommand("@Action", DBFactoryParameterType.NVarchar, "IssuedCheques");
+                objDBAccess.AddParameterToCommand("@JsonData", DBFactoryParameterType.NVarchar, model.JsonData);
+                objDBAccess.AddParameterToCommand("@CreatedBy", DBFactoryParameterType.Float, _LoggedInUser.UserId);
+                objDBAccess.AddParameterToCommand("@IsPermanent", DBFactoryParameterType.Bit, model.IsPermanent);
+                objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.BigInt, model.KVSSId);
+                objDBAccess.AddParameterToCommand("@FinYearId", DBFactoryParameterType.NVarchar, model.FinYearId);
+                objDBAccess.AddParameterToCommand("@BankId", DBFactoryParameterType.Int, model.BankId);
+                ds = objDBAccess.GetDataSet();
+                return ds;
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity()
+                {
+                    PageName = "Cooperative.Models.AuditorModel",
+                    FunctionName = "SaveAuditorBankReconciliation()"
+                }, ex);
+
+                return null;
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
         }
 
         public DataSet SaveIssuedCheques(AuditorBankReconciliationModel model)
@@ -4012,7 +3721,7 @@ namespace Cooperative.Models
             try
             {
                 objDBAccess.OpenConnection();
-                SqlCommand cmd = objDBAccess.CreateCommand("USP_SaveAuditorBankReconciliationMaster", DBFactoryCommandType.PROCEDURE_COMMAND);
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_SaveAuditorBankReconciliationData", DBFactoryCommandType.PROCEDURE_COMMAND);
 
                 objDBAccess.AddParameterToCommand("@Action", DBFactoryParameterType.NVarchar, "BankAccountDetails");
                 objDBAccess.AddParameterToCommand("@JsonData", DBFactoryParameterType.NVarchar, model.JsonData);
@@ -4139,7 +3848,78 @@ namespace Cooperative.Models
             }
 
             return dt;
-        } 
+        }
+
+        public DataTable GetAccountTabs(string tabGroupKey, string currentPageKey)
+        {
+            DataTable dt = new DataTable();
+
+            try
+            {
+                objDBAccess.OpenConnection();
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_GetAccountTabs", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@TabGroupKey", DBFactoryParameterType.NVarchar, tabGroupKey);
+                objDBAccess.AddParameterToCommand("@CurrentPageKey", DBFactoryParameterType.NVarchar, currentPageKey);
+                dt = objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(
+                    new ErrorLogEntity()
+                    {
+                        PageName = "Cooperative.Models.AuditorModel",
+                        FunctionName = "GetAccountTabs(string tabGroupKey = '" + tabGroupKey + "', string currentPageKey = '" + tabGroupKey + "')"
+                    },
+                    ex);
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return dt;
+        }
+
+        public List<AccountTabModel> GetAccountTabsList(string tabGroupKey, string currentPageKey)
+        {
+            List<AccountTabModel> tabs = new List<AccountTabModel>();
+            try
+            {
+                DataTable dt = GetAccountTabs(tabGroupKey, currentPageKey);
+                if (dt != null && dt.Rows.Count > 0)
+                {
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        AccountTabModel tab = new AccountTabModel
+                        {
+                            TabId = Convert.ToInt32(row["TabId"]),
+                            TabGroupKey = Convert.ToString(row["TabGroupKey"]),
+                            PageKey = Convert.ToString(row["PageKey"]),
+                            TabNameEnglish = Convert.ToString(row["TabNameEnglish"]),
+                            TabNameHindi = Convert.ToString(row["TabNameHindi"]),
+                            ActionUrl = Convert.ToString(row["ActionUrl"]),
+                            DisplayOrder = Convert.ToInt32(row["DisplayOrder"]),
+                            IsSelected = Convert.ToBoolean(row["IsSelected"])
+                        };
+
+                        tabs.Add(tab);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(
+                    new ErrorLogEntity()
+                    {
+                        PageName = "Cooperative.Models.AuditorModel",
+                        FunctionName = "GetAccountTabsList"
+                    },
+                    ex);
+            }
+
+            return tabs;
+        }
+
 
         public DataSet GetBudgetDetails(int KVSSId, string financialYear)
         {
@@ -4165,7 +3945,7 @@ namespace Cooperative.Models
                 objDBAccess.CloseConnection();
             }
             return ds;
-        } 
+        }
 
         public int SaveBudgetDetails(AuditorBudgetRequest request)
         {
@@ -4226,6 +4006,7 @@ namespace Cooperative.Models
             return Result;
         }
 
+
         public DataTable GetTradeAccountDetails(int KVSSId, string financialYear)
         {
             DataTable dt = new DataTable();
@@ -4236,7 +4017,7 @@ namespace Cooperative.Models
 
                 SqlCommand cmd = objDBAccess.CreateCommand("USP_GetAuditTradeAccount", DBFactoryCommandType.PROCEDURE_COMMAND);
                 objDBAccess.AddParameterToCommand("@SocietyId", DBFactoryParameterType.Int, KVSSId);
-                objDBAccess.AddParameterToCommand("@FinancialYear", DBFactoryParameterType.VARCHAR, financialYear); 
+                objDBAccess.AddParameterToCommand("@FinancialYear", DBFactoryParameterType.VARCHAR, financialYear);
                 dt = objDBAccess.GetTable();
             }
             catch (Exception ex)
@@ -4260,7 +4041,7 @@ namespace Cooperative.Models
 
                 SqlCommand cmd = objDBAccess.CreateCommand("USP_GetAuditProfitAndLoss", DBFactoryCommandType.PROCEDURE_COMMAND);
                 objDBAccess.AddParameterToCommand("@SocietyId", DBFactoryParameterType.Int, KVSSId);
-                objDBAccess.AddParameterToCommand("@FinancialYear", DBFactoryParameterType.VARCHAR, financialYear); 
+                objDBAccess.AddParameterToCommand("@FinancialYear", DBFactoryParameterType.VARCHAR, financialYear);
                 dt = objDBAccess.GetTable();
             }
             catch (Exception ex)
@@ -4273,10 +4054,19 @@ namespace Cooperative.Models
             }
             return dt;
         }
+
     }
-
-
-
+    public class AccountTabModel
+    {
+        public int TabId { get; set; }
+        public string PageKey { get; set; }
+        public string TabNameEnglish { get; set; }
+        public string TabNameHindi { get; set; }
+        public string TabGroupKey { get; set; }
+        public string ActionUrl { get; set; }
+        public int DisplayOrder { get; set; }
+        public bool IsSelected { get; set; }
+    }
     public class AuditorAssestExpencesMasterModel
     {
         public long AuditorAssestAndExpencesId { get; set; }
@@ -4312,4 +4102,6 @@ namespace Cooperative.Models
         public int TabNo { get; set; }
         public int BankId { get; set; }
     }
+
+
 }

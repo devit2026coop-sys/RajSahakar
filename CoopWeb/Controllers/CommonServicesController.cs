@@ -3311,7 +3311,7 @@ namespace Cooperative.Controllers
 
         public JsonResult PMK_DataPullnPushInDB(string GID = "")
         {
-            string logid = "";
+            //string logid = "";
             int minGid = 0, maxGid = 0;
             if (GID != null && GID.Length > 0)
             {

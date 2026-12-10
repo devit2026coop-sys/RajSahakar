@@ -44,6 +44,11 @@ MasterMod.controller("auditorAssestAndExpencesCtrl", function ($scope, $http) {
 
         $scope.GetAuditorAssestExpencesData();
     };
+
+    $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
+        AccountTabsCommonData.SelectAccountTab(tabId, pageKey, actionUrl, $scope);
+    };
+
     $scope.CalculteCreditAmt = function () {
         let totalMasterCredit = 0;
         $scope.AuditorAssestExpencesData.forEach(function (parentItem) {
@@ -184,21 +189,21 @@ MasterMod.controller("auditorAssestAndExpencesCtrl", function ($scope, $http) {
         });
 
     };
-    $scope.GetMasterHeadingData = function () {
-        $scope.AuditorAssestExpencesData = [];
-        $(".se-pre-con").fadeIn("slow");
-        $http.get(SiteUrl + "/Auditor/GetAuditorAssestExpencesHeading?actionName=GetAuditorAssestAndExpences").success(function (data) {
-            if (data.Result.Data && data.Result.Data.headingData) {
-                $scope.AuditorAssestExpencesData = JSON.parse(data.Result.Data.headingData);
-                console.log($scope.AuditorAssestExpencesData);
-            }
-            $(".se-pre-con").fadeOut("slow");
-        }).error(function () {
-            $(".se-pre-con").fadeOut("slow");
-        });
+    //$scope.GetMasterHeadingData = function () {
+    //    $scope.AuditorAssestExpencesData = [];
+    //    $(".se-pre-con").fadeIn("slow");
+    //    $http.get(SiteUrl + "/Auditor/GetAuditorAssestExpencesHeading?actionName=GetAuditorAssestAndExpences").success(function (data) {
+    //        if (data.Result.Data && data.Result.Data.headingData) {
+    //            $scope.AuditorAssestExpencesData = JSON.parse(data.Result.Data.headingData);
+    //            console.log($scope.AuditorAssestExpencesData);
+    //        }
+    //        $(".se-pre-con").fadeOut("slow");
+    //    }).error(function () {
+    //        $(".se-pre-con").fadeOut("slow");
+    //    });
 
 
-    };
+    //};
     $scope.BackTo = function () {
         window.location.href = '/Auditor/AuditorliabilityAndIncome';
     };

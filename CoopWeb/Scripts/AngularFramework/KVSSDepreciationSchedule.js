@@ -92,6 +92,10 @@ MasterMod.controller("KVSSDepreciationScheduleCtrl",
             $scope.GetDepreciationSchedule();
         };
 
+        $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
+            AccountTabsCommonData.SelectAccountTab(tabId, pageKey, actionUrl, $scope);
+        };
+
         $scope.GetDepreciationSchedule = function () {
 
             $scope.loading = true;

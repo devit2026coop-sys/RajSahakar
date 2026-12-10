@@ -725,7 +725,7 @@ CitizenModule.controller("SocietyActionViewCnt", function ($scope, $http) {
             success(function (data, status) {
                 $scope.WorkscopeDetailsData = [];
                 if (data.length > 0) {
-                   //console.table('showDetailWork', data);
+                    //console.table('showDetailWork', data);
                     $scope.lstSocietyWorkScope = data;
                     $scope.singlearray = data[0];
 
@@ -1525,7 +1525,9 @@ CitizenModule.controller("SocietyActionViewCnt", function ($scope, $http) {
 
     // eSign process 2.1 on 29-06-2026
     $scope.RedirectToESPportal = function () {
+        debugger;
         $scope.GenerateAmendmentCertificateLatter().then(function (data) {
+            debugger;
             $scope.dataPayload = data;
             $scope.esignData = {
                 SiteUrl: SiteUrl,
@@ -1548,9 +1550,10 @@ CitizenModule.controller("SocietyActionViewCnt", function ($scope, $http) {
                 alert("Not valid document");
                 return;
             }
-
+            console.log('esignData', $scope.esignData);
             EsignCommonData.validateEsign($http, $scope.esignData, function () {
                 EsignCommonData.startEsign($http, $scope.esignData, function (xml) {
+                    console.log('xml', xml);
                     EsignCommonData.redirectToESP(xml);
                 });
             });
@@ -1745,7 +1748,9 @@ CitizenModule.controller("SocietyActionViewCnt", function ($scope, $http) {
                     return;
                 }
                 EsignCommonData.validateEsign($http, $scope.esignData, function () {
+                    console.log($scope.esignData);
                     EsignCommonData.startEsign($http, $scope.esignData, function (xml) {
+                        console.log('xml', xml);
                         EsignCommonData.redirectToESP(xml);
                     });
                 });

@@ -1,11 +1,12 @@
-﻿var MasterMod = angular.module('auditorTradeAccountMod', ['angularUtils.directives.dirPagination']);
+﻿
+var MasterMod = angular.module('auditorTradeAccountMod', ['angularUtils.directives.dirPagination']);
 MasterMod.controller("auditorTradeAccountCtrl", function ($scope, $http) {
     // SCOPE
     $scope._language = 'en-us';
     $scope.currentPage = 1;
     $scope.pageSize = 12;
     $scope.Department = [];
-    $scope.divClass = false; 
+    $scope.divClass = false;
 
     // MPR Auditor TradeAccount Form
     $scope.TradeAccountList = [];
@@ -33,8 +34,8 @@ MasterMod.controller("auditorTradeAccountCtrl", function ($scope, $http) {
                 error(function (data, status) {
                     alert("Error while translation");
                 });
- 
-        } 
+
+        }
         $scope.LoadTradeAccountForm();
     };
 
@@ -86,13 +87,7 @@ MasterMod.controller("auditorTradeAccountCtrl", function ($scope, $http) {
     $scope.NextStep = function () {
         window.location.href = '/Auditor/AuditorProfitAndLossAc';
     };
-     
-    $scope.OnPageLoad(); 
+
+    $scope.OnPageLoad();
 
 });
-
-
-
-
-
-

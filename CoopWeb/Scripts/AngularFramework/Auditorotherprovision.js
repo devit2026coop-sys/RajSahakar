@@ -264,4 +264,7 @@ app.controller('auditorotherprovisionCtrl', function ($scope, $http) {
             SiteUrl + 'Auditor/AuditorDetailedAssetClassification';
     };
 
+    $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
+        AccountTabsCommonData.SelectAccountTab(tabId, pageKey, actionUrl, $scope);
+    };
 });

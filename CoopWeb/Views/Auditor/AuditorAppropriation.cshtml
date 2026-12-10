@@ -1,4 +1,5 @@
-﻿<script src="~/Scripts/AngularFramework/AuditorAppropriation.js?v=@DateTime.Now.Ticks"></script>
+﻿<script src="~/Scripts/AngularFramework/AccountTabs.js?v=@DateTime.Now.Ticks"></script>
+<script src="~/Scripts/AngularFramework/AuditorAppropriation.js?v=@DateTime.Now.Ticks"></script>
 
 <style>
 
@@ -171,14 +172,19 @@
                             <label>@Session["FinancialYear"]</label>
                         </span>
                     </div>
-                    <button class="btn btn-primary dev-btn text-center" ng-click="SaveAppropriationDetails()">Save & Next</button> 
+                    <button class="btn btn-primary dev-btn text-center" ng-click="SaveAppropriationDetails()">Save & Next</button>
+                    @*<button class="btn btn-primary dev-btn text-center">Save as Draft</button>*@
+                    @*<button class="btn btn-primary dev-btn text-center">Clear</button>*@
                     <button class="btn btn-primary dev-btn text-center" ng-click="BackTo()">Back</button>
+                </div>
+                <div class="top-tbs-btn">
+                    @Html.Partial("_AccountTabs", ViewBag.AccountTabs as IEnumerable<Cooperative.Models.AccountTabModel>)
                 </div>
 
                 <table class="table table-bordered table-striped devtable">
                     <thead>
                         <tr>
-                            <th colspan="5">लाभ-हानि नियोजन खाता (P&L Appropriation A/c)</th>
+                            <th colspan="5">लाभ-हानि नियोजन खाता (P&L Appropriation A/c) - 31 मार्च -------</th>
                         </tr>
                         <tr>
                             <th style="background-color: #168178; color: #fff; text-align: center;">विवरण (Particulars) [Dr.]</th>
@@ -204,15 +210,20 @@
                                     {{dr.Percentage}}%
                                 </span>
                             </td>
-                              
-                        <td> 
-                            <input type="number"
-                                   class="form-control numeric"
-                                   ng-model="dr.CurrentYearAmount"
-                                   min="0"
-                                   step="0.01"
-                                   style="text-align:right;" />
-                        </td>
+
+                            <!-- Dr Amount -->
+                            @*<td style="text-align:right;">
+                                    {{dr.CurrentYearAmount | number:2}}
+                                </td>*@
+
+                            <td>
+                                <input type="number"
+                                       class="form-control numeric"
+                                       ng-model="dr.CurrentYearAmount"
+                                       min="0"
+                                       step="0.01"
+                                       style="text-align:right;" />
+                            </td>
 
                             <!-- Cr Particulars -->
                             <td>
@@ -221,16 +232,23 @@
                                     ({{CrList[$index].ParticularName_En}})
                                 </span>
                             </td>
-                             
-                        <td> 
-                            <input ng-if="CrList[$index]"
-                                   type="number"
-                                   class="form-control numeric"
-                                   ng-model="CrList[$index].CurrentYearAmount"
-                                   min="0"
-                                   step="0.01"
-                                   style="text-align:right;" />
-                        </td>
+
+                            <!-- Cr Amount -->
+                            @*<td style="text-align:right;">
+                                    <span ng-if="CrList[$index]">
+                                        {{CrList[$index].CurrentYearAmount | number:2}}
+                                    </span>
+                                </td>*@
+
+                            <td>
+                                <input ng-if="CrList[$index]"
+                                       type="number"
+                                       class="form-control numeric"
+                                       ng-model="CrList[$index].CurrentYearAmount"
+                                       min="0"
+                                       step="0.01"
+                                       style="text-align:right;" />
+                            </td>
 
                         </tr>
 
@@ -260,12 +278,98 @@
 
                         </tr>
                     </tfoot>
-                      
+
+                    @*<tbody>
+                            <tr>
+                                <td>सामान्य आरक्षित निधि (General Reserve Fund) (25% of Net profit of year)</td>
+                                <td>25%</td>
+                                <td style="text-align:right;">0.00</td>
+                                <td>शुद्ध लाभ (Net Profit from P&amp;L A/c)</td>
+                                <td style="text-align:right;">0.00</td>
+                            </tr>
+
+                            <tr>
+                                <td>सहकारी शिक्षा एवं विकास निधि (Co-op Education Fund) (1% of Net profit of year)</td>
+                                <td>1%</td>
+                                <td style="text-align:right;">0.00</td>
+                                <td>पिछले वर्ष का शेष (Last Year Balance)</td>
+                                <td style="text-align:right;">0.00</td>
+                            </tr>
+
+                            <tr>
+                                <td>लाभांश कोष (Maximum 7% of Share Capital)</td>
+                                <td></td>
+                                <td style="text-align:right;">0.00</td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+
+                            <tr>
+                                <td>उक्त प्रावधान के पश्चात् शेष लाभ (Remaining Profit)</td>
+                                <td></td>
+                                <td style="text-align:right;">0.00</td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+
+                            <tr>
+                                <td>मूल्य घटत बढ़त कोष (20% of remaining Profit)</td>
+                                <td></td>
+                                <td style="text-align:right;">0.00</td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+
+                            <tr>
+                                <td>भूमि एवं भवन कोष (15% of remaining Profit)</td>
+                                <td></td>
+                                <td style="text-align:right;">0.00</td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+
+                            <tr>
+                                <td>जनहितकारी कोष (10% of remaining Profit)</td>
+                                <td></td>
+                                <td style="text-align:right;">0.00</td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+
+                            <tr>
+                                <td>अन्य कोष</td>
+                                <td></td>
+                                <td style="text-align:right;">0.00</td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+
+                            <tr>
+                                <td>आगामी वर्ष हेतु आधिक्य (Surplus carried to B/S)</td>
+                                <td></td>
+                                <td style="text-align:right;">0.00</td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+
+                        <tfoot>
+                            <tr class="total-row">
+                                <th>योग (Total)</th>
+                                <th></th>
+                                <th style="text-align:right;">0.00</th>
+                                <th>योग (Total)</th>
+                                <th style="text-align:right;">0.00</th>
+                            </tr>
+                        </tfoot>*@
+
                 </table>
 
 
                 <div style="display: flex; gap: 10px; justify-content: center;">
-                    <button class="btn btn-primary dev-btn text-center" ng-click="SaveAppropriationDetails()">Save & Next</button> 
+                    <button class="btn btn-primary dev-btn text-center" ng-click="SaveAppropriationDetails()">Save & Next</button>
+                    @*<button class="btn btn-primary dev-btn text-center">Save as Draft</button>*@
+                    @*<button class="btn btn-primary dev-btn text-center">Clear</button>*@
                     <button class="btn btn-primary dev-btn text-center" ng-click="BackTo()">Back</button>
                 </div>
             </div>

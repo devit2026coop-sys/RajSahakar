@@ -15,7 +15,7 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
     $scope.borrowingsRows = [];
     $scope.amt = { memberDepsoitAmt: "0" }
     $scope.TabList = [];
-    $scope.HeaderList = []; 
+    $scope.HeaderList = [];
 
     //$scope.KVSSSocietyID = '128090';
     $scope.SelectedTabId = 1;
@@ -24,7 +24,7 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
 
     // on page load
     $scope.OnPageLoad = function () {
-        
+
         $scope._language = 'en-us';
         $(".se-pre-con").fadeIn("slow");
         if (_language == 'en-us') {
@@ -43,20 +43,20 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
                 }).
                 error(function (data, status) {
                     alert("Error while translation");
-                }); 
-           
+                });
+
             $scope.ClearAuditorForm = function () {
                 $scope.AuditorMaster = null;
                 $(".se-pre-con").fadeOut("slow");
 
             };
 
-            
+
 
         }
 
 
-       // $scope.KVSSSocietyID = 0;
+        // $scope.KVSSSocietyID = 0;
 
 
 
@@ -65,7 +65,7 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
         //$scope.GetSelectedSocietyName();
         //$scope.SetFinancialYears();
 
-       
+
         $scope.SetFinancialYears();
         $scope.GetSocietyBySSO();
 
@@ -147,9 +147,9 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
         }
 
         // Call GetAuditAccountHeaderMaster on dropdown change
-        $scope.GetAuditAccountHeaderMaster($scope.SelectedTabId || 1 );
+        $scope.GetAuditAccountHeaderMaster($scope.SelectedTabId || 1);
     };
- 
+
     // Load tabs and parent/child headings from database
     $scope.GetAuditAccountHeaderMaster = function (tabId) {
 
@@ -181,7 +181,7 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
                 });
 
                 // Set selected tab
-                if ( $scope.TabList.length > 0) {
+                if ($scope.TabList.length > 0) {
                     $scope.SelectedTabId = tabId;
                 }
 
@@ -370,7 +370,7 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
     };
 
 
- 
+
     // Common save function
     $scope.SaveOpeningBalanceRows = function (details, moveNext, customHeaderDetails) {
 
@@ -436,7 +436,7 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
         });
     };
 
-  
+
     // Save & Next button
     $scope.SaveAndNext = function () {
 

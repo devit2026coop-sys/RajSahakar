@@ -88,7 +88,6 @@ namespace Cooperative.Models
         #endregion
 
         #region 2D GENERATE SIGNED XML
-
         public async Task<SignedXmlResponse> GenerateSignedXmlAsync(string pdfPath, string prn, string responseUrl, bool isSecondTime = false, string DocType = "", string location = "", string designation = "", string personName = "", bool isThirdTime = false)
         {
             DBLogger objDBLogger1 = new DBLogger();
@@ -164,7 +163,7 @@ namespace Cooperative.Models
                         objDBLogger1.ErrorHandle(new ErrorLogEntity()
                         {
                             PageName = "Esign Model start setup : personName",
-                            FunctionName = "GenerateSignedXmlAsync(personName=" + personName + ")"
+                            FunctionName = "GenerateSignedXmlAsync(personName="+ personName + ")"
                         }, new System.Exception(prn));
                     }
                     else
@@ -190,10 +189,10 @@ namespace Cooperative.Models
                         if (!string.IsNullOrEmpty(fileName))
                         {
                             // PDF File details
-                            var fileContent = pdfBytes?.Length ?? 0;
+                            var fileContent = item.Headers.ContentLength;
 
                             formStr += fieldName + " = [PDF File: " + fileName
-                                + ", Size: " + fileContent + " bytes]"
+                                + ", Size: " + (fileContent?.ToString() ?? "Unknown") + " bytes]"
                                 + Environment.NewLine;
                         }
                         else

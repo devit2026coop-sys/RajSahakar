@@ -135,7 +135,7 @@ app.controller('assetClassificationCtrl', ['$scope', '$http', '$timeout', functi
 
             console.log('SelectedTabId:', $scope.SelectedTabId);
 
-             $scope.CalculateSummary();
+            // $scope.CalculateSummary();
 
         }, function (error) {
 
@@ -740,62 +740,3 @@ app.controller('assetClassificationCtrl', ['$scope', '$http', '$timeout', functi
 
 
 }]);
-
-
-app.directive('decimalInput', function () {
-
-    return {
-        restrict: 'A',
-        require: 'ngModel',
-
-        link: function (scope, element, attrs, ngModel) {
-
-            element.on('input', function () {
-
-                var value = element.val();
-
-                // Allow digits and one decimal point
-                value = value.replace(/[^0-9.]/g, '');
-
-                var parts = value.split('.');
-
-                // Remove additional decimal points
-                if (parts.length > 2) {
-                    value = parts[0] + '.' + parts.slice(1).join('');
-                    parts = value.split('.');
-                }
-
-                // Maximum two digits after decimal
-                if (parts.length === 2) {
-                    value = parts[0] + '.' + parts[1].substring(0, 2);
-                }
-
-                element.val(value);
-
-                scope.$applyAsync(function () {
-                    ngModel.$setViewValue(value);
-                });
-
-            });
-
-            element.on('blur', function () {
-
-                var value = element.val();
-
-                if (value !== '' && value !== '.') {
-
-                    element.val(parseFloat(value).toFixed(2));
-
-                    scope.$applyAsync(function () {
-                        ngModel.$setViewValue(element.val());
-                    });
-                }
-            });
-
-            scope.$on('$destroy', function () {
-                element.off('input');
-                element.off('blur');
-            });
-        }
-    };
-});

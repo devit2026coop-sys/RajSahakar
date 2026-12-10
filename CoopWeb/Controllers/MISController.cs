@@ -110,12 +110,6 @@ namespace Cooperative.Controllers
         }
 
         [HttpGet]
-        public ActionResult SocietyLocationNCDReportList()
-        {
-            return View();
-        }
-
-        [HttpGet]
         public ActionResult AuditForm1()
         {
             return View();
@@ -7224,22 +7218,6 @@ namespace Cooperative.Controllers
         }
 
         #endregion SocietyLocationReportList
-
-        #region SocietyLocationNCDReportList
-
-        [HttpPost]
-        [ActionName("SocietyLocationNCDReportList")]
-        public JsonResult SocietyLocationNCDReportList(DataPagingModel Details)
-        {
-            if (Details == null) throw new ArgumentNullException("Details");
-            MISModel objLoan = new MISModel(new DBLogger());
-            DataTable DT = objLoan.GetSocietyLocationNCDByDistrictReportList(ref Details);
-            var result = new { DataList = COMMON_FUNCTION.DataTableToJSONWithJSONNet(DT), DataPaging = Details };
-            return new JsonResult { Data = result, JsonRequestBehavior = JsonRequestBehavior.AllowGet, MaxJsonLength = int.MaxValue };
-        }
-
-
-        #endregion SocietyLocationNCDReportList
 
 
         #region GetSocietyGeoTaggingReport on 02-09-2026

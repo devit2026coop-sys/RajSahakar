@@ -9111,6 +9111,7 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@RoleId", DBFactoryParameterType.Int, _LoggedInUser.RoleId);
                 objDBAccess.AddParameterToCommand("@DivisionId", DBFactoryParameterType.Int, _LoggedInUser.DivisionId);
 
+
                 dt = objDBAccess.GetTable();
             }
             catch (Exception ex)

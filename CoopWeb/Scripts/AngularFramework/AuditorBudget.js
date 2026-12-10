@@ -1,4 +1,5 @@
-﻿var MasterMod = angular.module('auditorBudgetMod', ['angularUtils.directives.dirPagination']);
+﻿
+var MasterMod = angular.module('auditorBudgetMod', ['angularUtils.directives.dirPagination']);
 MasterMod.controller("auditorBudgetCtrl", function ($scope, $http) {
     // SCOPE
     $scope._language = 'en-us';
@@ -49,7 +50,7 @@ MasterMod.controller("auditorBudgetCtrl", function ($scope, $http) {
 
             $scope.BudgetList = response.DetailList || [];
             $scope.MasterList = response.MasterList || [];
-            
+
             //var data = response || {};
             //$scope.BudgetList = response;
             console.log('BudgetList', $scope.MasterList);
@@ -156,9 +157,3 @@ MasterMod.controller("auditorBudgetCtrl", function ($scope, $http) {
     $scope.OnPageLoad();
 
 });
-
-
-
-
-
-

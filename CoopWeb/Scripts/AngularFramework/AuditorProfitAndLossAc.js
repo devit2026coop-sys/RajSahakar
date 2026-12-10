@@ -1,11 +1,12 @@
-﻿var MasterMod = angular.module('auditorProfitAndLossAcMod', ['angularUtils.directives.dirPagination']);
+﻿
+var MasterMod = angular.module('auditorProfitAndLossAcMod', ['angularUtils.directives.dirPagination']);
 MasterMod.controller("auditorProfitAndLossAcCtrl", function ($scope, $http) {
     // SCOPE
     $scope._language = 'en-us';
     $scope.currentPage = 1;
     $scope.pageSize = 12;
     $scope.Department = [];
-    $scope.divClass = false; 
+    $scope.divClass = false;
 
     // MPR Auditor ProfitAndLoss Ac Form
     $scope.ProfitAndLossList = [];
@@ -33,7 +34,7 @@ MasterMod.controller("auditorProfitAndLossAcCtrl", function ($scope, $http) {
                 error(function (data, status) {
                     alert("Error while translation");
                 });
- 
+
         }
         $scope.LoadProfitAndLossForm();
     };
@@ -86,13 +87,8 @@ MasterMod.controller("auditorProfitAndLossAcCtrl", function ($scope, $http) {
     $scope.NextStep = function () {
         window.location.href = '/Auditor/AuditorAppropriation';
     };
-     
-    $scope.OnPageLoad(); 
+
+    $scope.OnPageLoad();
 
 });
-
-
-
-
-
 
