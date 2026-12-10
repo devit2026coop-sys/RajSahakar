@@ -24,7 +24,6 @@ namespace Cooperative.Controllers
     public class KVSSAuditAccountController : BaseController
     {
         UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
-        AuditorModel _auditorService = new AuditorModel(new FileLogger());
         // GET: Auditor
         // ============================================
         // GET TRADING / PROFIT & LOSS ACCOUNT
@@ -36,7 +35,7 @@ namespace Cooperative.Controllers
             ].ConnectionString;
 
         [HttpGet]
-        public ActionResult KVSSDepreciationSchedule(int TabId = 6)
+        public ActionResult KVSSDepreciationSchedule()
         {
             int KVSSId = 0;
             string finYear = "";
@@ -62,11 +61,11 @@ namespace Cooperative.Controllers
             }
 
             Session["KVSSAuthorizedSocietyId"] = KVSSId;
-            ViewBag.AccountTabs = _auditorService.GetAccountTabsList("KVSS", "KVSSDepreciationSchedule");
+
             ViewBag.SocietyId = KVSSId;
             ViewBag.FinancialYear = finYear;
             ViewBag.AuditKVSSName = Session["AuditKVSSName"];
-            ViewBag.SelectedTabId = TabId;
+
             return View();
         }
 
@@ -159,12 +158,17 @@ namespace Cooperative.Controllers
         }
 
         [HttpGet]
-        public JsonResult GetAccount(int societyId, string financialYear, int accountId)
+        public JsonResult GetAccount(
+     int societyId,
+     string financialYear,
+     int accountId)
         {
             try
             {
                 // 1. Validate request
-                if (societyId <= 0 || accountId <= 0 || string.IsNullOrWhiteSpace(financialYear))
+                if (societyId <= 0 ||
+                    accountId <= 0 ||
+                    string.IsNullOrWhiteSpace(financialYear))
                 {
                     Response.StatusCode = 400;
 
@@ -178,26 +182,46 @@ namespace Cooperative.Controllers
                 // Enforce the same authorized society scope on reads and writes.
                 var authorized = Session["KVSSAuthorizedSocietyId"];
                 int allowedSocietyId;
-                if (authorized == null || !int.TryParse(Convert.ToString(authorized), out allowedSocietyId) || allowedSocietyId != societyId)
+                if (authorized == null ||
+                    !int.TryParse(Convert.ToString(authorized), out allowedSocietyId) ||
+                    allowedSocietyId != societyId)
                 {
                     Response.StatusCode = 403;
-                    return Json(new { Success = false, Message = "Society access denied." }, JsonRequestBehavior.AllowGet);
+                    return Json(new { Success = false, Message = "Society access denied." },
+                        JsonRequestBehavior.AllowGet);
                 }
 
                 var result = new KVSSAuditAccountResponseModel
                 {
                     Header = new KVSSAuditAccountHeaderModel(),
-                    Particulars = new List<KVSSAuditAccountParticularModel>(),
-                    Breakups = new List<KVSSAuditAccountBreakupModel>()
+
+                    Particulars =
+                        new List<KVSSAuditAccountParticularModel>(),
+
+                    Breakups =
+                        new List<KVSSAuditAccountBreakupModel>()
                 };
 
-                using (SqlConnection con = new SqlConnection(_connectionString))
-                using (SqlCommand cmd = new SqlCommand("dbo.USP_GetKVSSAuditAccount", con))
+                using (SqlConnection con =
+                    new SqlConnection(_connectionString))
+                using (SqlCommand cmd =
+                    new SqlCommand(
+                        "dbo.USP_GetKVSSAuditAccount", con))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.Add("@SocietyId", SqlDbType.Int).Value = societyId;
-                    cmd.Parameters.Add("@FinancialYear", SqlDbType.VarChar, 10).Value = financialYear.Trim();
-                    cmd.Parameters.Add("@KVSSAuditAccountId", SqlDbType.Int).Value = accountId;
+
+                    cmd.Parameters.Add(
+                        "@SocietyId", SqlDbType.Int
+                    ).Value = societyId;
+
+                    cmd.Parameters.Add(
+                        "@FinancialYear", SqlDbType.VarChar, 10
+                    ).Value = financialYear.Trim();
+
+                    cmd.Parameters.Add(
+                        "@KVSSAuditAccountId", SqlDbType.Int
+                    ).Value = accountId;
+
                     con.Open();
 
                     using (SqlDataReader dr = cmd.ExecuteReader())
@@ -211,10 +235,17 @@ namespace Cooperative.Controllers
                             result.Header = new KVSSAuditAccountHeaderModel
                             {
                                 EntryId = GetLong(dr, "EntryId"),
+
                                 SocietyId = GetInt(dr, "SocietyId"),
-                                FinancialYear = GetString(dr, "FinancialYear"),
-                                KVSSAuditAccountId = GetInt(dr, "KVSSAuditAccountId"),
-                                EntryStatus = GetString(dr, "EntryStatus")
+
+                                FinancialYear =
+                                    GetString(dr, "FinancialYear"),
+
+                                KVSSAuditAccountId =
+                                    GetInt(dr, "KVSSAuditAccountId"),
+
+                                EntryStatus =
+                                    GetString(dr, "EntryStatus")
                             };
                         }
 
