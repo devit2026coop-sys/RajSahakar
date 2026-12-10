@@ -3022,5 +3022,104 @@ namespace Cooperative.Controllers
         }
 
 
+        public JsonResult GetBudgetDetails(int KVSSId, string financialYear)
+        {
+            try
+            {
+                string auditKVSSName = "";
+                // If Session is null, assign the selected KVSS ID
+                if (Session["KVSSId"] == null && KVSSId > 0)
+                {
+                    Session["KVSSId"] = KVSSId;
+                }
+                else
+                {
+                    // Otherwise, use the existing Session value
+                    KVSSId = Convert.ToInt32(Session["KVSSId"]);
+                    SocietyModel objMenuActionModel = new SocietyModel(new FileLogger());
+                    DataTable DT = null;
+                    DT = objMenuActionModel.ServiceGetSocietyNameById(KVSSId);
+                    if (DT != null && DT.Rows.Count > 0)
+                    {
+                        auditKVSSName = Convert.ToString(DT.Rows[0]["SocietyName"]);
+                    }
+                    Session["AuditKVSSName"] = auditKVSSName;
+                }
+
+                // Financial Year Session
+                if (Session["FinancialYear"] == null && !string.IsNullOrEmpty(financialYear))
+                {
+                    Session["FinancialYear"] = financialYear;
+                }
+                else if (Session["FinancialYear"] != null)
+                {
+                    financialYear = Convert.ToString(Session["FinancialYear"]);
+                }
+
+                // Pass KVSS ID to View
+                ViewBag.KVSSId = Convert.ToInt32(Session["KVSSId"]);
+
+                ViewBag.FinancialYear = Session["FinancialYear"];
+
+                ViewBag.AuditKVSSName = Session["AuditKVSSName"];
+
+                //AuditorModel auditorModel = new AuditorModel();
+                //return COMMON_FUNCTION.DataTableToJSONWithJSONNet(auditorModel.GetBudgetDetails(KVSSId, financialYear));
+
+
+                DataSet ds = new AuditorModel().GetBudgetDetails(KVSSId, financialYear);
+
+                var result = new
+                {
+                    DetailList = ds.Tables.Count > 0 ? csCommon.ConvertDataTableToDynamic(ds.Tables[0]) : new List<Dictionary<string, object>>(),
+
+                    MasterList = ds.Tables.Count > 1 ? csCommon.ConvertDataTableToDynamic(ds.Tables[1]) : new List<Dictionary<string, object>>()
+                };
+
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    TabList = new List<Dictionary<string, object>>(),
+                    HeaderList = new List<Dictionary<string, object>>(),
+                    Message = ex.Message
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpPost]
+        public int SaveBudgetDetails(AuditorBudgetRequest request)
+        {
+            if (Session["FinancialYear"] != null)
+            {
+                request.FinancialYear = Convert.ToString(Session["FinancialYear"]);
+            }
+            if (Session["KVSSId"] != null && Convert.ToInt32(Session["KVSSId"]) > 0)
+            {
+                request.KVSSId = Convert.ToInt32(Session["KVSSId"]);
+            }
+
+            int result = new AuditorModel().SaveBudgetDetails(request);
+            return result;
+        }
+
+        [HttpGet]
+        [ActionName("GetTradeAccountDetails")]
+        public string GetTradeAccountDetails(int KVSSId, string financialYear)
+        { 
+            AuditorModel auditorModel = new AuditorModel();
+            return COMMON_FUNCTION.DataTableToJSONWithJSONNet(auditorModel.GetTradeAccountDetails(KVSSId, financialYear));
+        }
+
+        [HttpGet]
+        [ActionName("GetProfitAndLossDetails")]
+        public string GetProfitAndLossDetails(int KVSSId, string financialYear)
+        { 
+            AuditorModel auditorModel = new AuditorModel();
+            return COMMON_FUNCTION.DataTableToJSONWithJSONNet(auditorModel.GetProfitAndLossDetails(KVSSId, financialYear));
+        }
+
     }
 }
