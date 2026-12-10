@@ -7,11 +7,6 @@ MasterMod.controller("auditorTradeAccountCtrl", function ($scope, $http) {
     $scope.Department = [];
     $scope.divClass = false; 
 
-    // MPR Auditor TradeAccount Form
-    $scope.TradeAccountList = [];
-    $scope.DrList = [];
-    $scope.CrList = [];
-
     // on page load
     $scope.OnPageLoad = function () {
         $scope._language = 'en-us';
@@ -35,48 +30,6 @@ MasterMod.controller("auditorTradeAccountCtrl", function ($scope, $http) {
                 });
  
         } 
-        $scope.LoadTradeAccountForm();
-    };
-
-    $scope.LoadTradeAccountForm = function () {
-
-        var kvssId = 128090;
-        var finYear = '2025-26';
-        //var kvssId = 0;
-        //var finYear = '';
-
-        $http.get(SiteUrl + "Auditor/GetTradeAccountDetails", {
-            params: { KVSSId: kvssId, financialYear: finYear }
-        }).success(function (response) {
-
-            //var data = response || {};
-            $scope.TradeAccountList = response;
-            console.log('TradeAccountList', $scope.TradeAccountList);
-            $scope.BindTradeAccountDetails(response);
-
-            $(".se-pre-con").fadeOut("slow");
-        }, function (error) {
-
-            console.error("GetTradeAccountDetails Error:", error);
-            alert("Unable to load Trade Account details.");
-            $(".se-pre-con").fadeOut("slow");
-        });
-
-    }
-
-    $scope.BindTradeAccountDetails = function (data) {
-
-        $scope.TradeAccountList = data || [];
-
-        // Debit Records
-        $scope.DrList = $scope.TradeAccountList.filter(function (x) {
-            return x.EntrySide == 'Dr';
-        });
-
-        // Credit Records
-        $scope.CrList = $scope.TradeAccountList.filter(function (x) {
-            return x.EntrySide == 'Cr';
-        });
     };
 
     $scope.BackTo = function () {

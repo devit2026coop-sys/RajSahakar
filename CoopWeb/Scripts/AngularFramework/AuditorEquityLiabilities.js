@@ -239,20 +239,15 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
     };
 
 
-    // Change selected tab By Manoj Sir
-    //$scope.SelectAccountTab = function (tabId) {
-    //    debugger;
-    //    $scope.SelectedTabId = tabId;
-    //    $scope.GetAuditAccountHeaderMaster(tabId);
-    //};
-
-
-    // Added new function for Tabing wise Narpat
-    $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
-        AccountTabsCommonData.SelectAccountTab(tabId, pageKey, actionUrl, $scope);
+    // Change selected tab
+    $scope.SelectAccountTab = function (tabId) {
+        $scope.SelectedTabId = tabId;
+        $scope.GetAuditAccountHeaderMaster(tabId);
     };
 
+
     $scope.AdditionalRows = {};
+
     $scope.AddMainHeaderRow = function (parent) {
 
         if (!parent || !parent.HeaderId) {
@@ -375,7 +370,7 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
     };
 
 
- 
+
     // Common save function
     $scope.SaveOpeningBalanceRows = function (details, moveNext, customHeaderDetails) {
 
@@ -420,6 +415,7 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
 
                     if (currentIndex !== -1 &&
                         currentIndex < $scope.TabList.length - 1) {
+
                         var nextTab = $scope.TabList[currentIndex + 1];
                         $scope.SelectAccountTab(nextTab.TabId);
 
@@ -440,7 +436,7 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
         });
     };
 
-  
+
     // Save & Next button
     $scope.SaveAndNext = function () {
 

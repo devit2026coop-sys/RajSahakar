@@ -197,16 +197,11 @@ MasterMod.controller("SocietKPIReportECont", function ($scope, $rootScope, $http
         $scope.GetKPIReport();
     };
 
-    $scope.IsPACSIndicator = function (item, indicatorId) {
-        debugger;
-        return item.KPIIndicatorsId == indicatorId;
-    };
-
-    $scope.GetKPIReport = function (officeId, financialYearId, month, kpiFor, DistrictId, divisionId, UnitResionId, ActId) {
-        var formData = { OfficeId: officeId, FY: financialYearId, Month: month, KPIFor: kpiFor, DistrictId: DistrictId, DivisionId: divisionId, UnitResionId: UnitResionId, ActId: ActId };
+    $scope.GetKPIReport = function (officeId, financialYearId, month, kpiFor, DistrictId, UnitResionId, ActId) {
+        var formData = { OfficeId: officeId, FY: financialYearId, Month: month, KPIFor: kpiFor, DistrictId: DistrictId, UnitResionId: UnitResionId, ActId: ActId };
         $http({ method: "POST", url: '/MIS/GetKPIReport', data: JSON.stringify(formData) }).then(function (response) {
             $scope.ReportData = response.data;
-            console.log('$scope.ReportData', $scope.ReportData);
+
             if ($scope.ReportData.length > 0) {
 
                 var first = $scope.ReportData[0];
@@ -243,10 +238,6 @@ MasterMod.controller("SocietKPIReportECont", function ($scope, $rootScope, $http
                                 MonthYear: first.MonthName + ", " + (parseInt($scope.Month) >= 4 ? $scope.FY.split('-')[0] : $scope.FY.split('-')[1])
                             };
                         }
-                        break;
-
-                    case "PACS":
-                        $scope.ReportHeading = "KPI For " + $scope.OfficeName + " PACS " + $scope.MonthName + " (" + $scope.FY + ") तक प्रगति रिपोर्ट";
                         break;
 
                     default:
@@ -549,7 +540,7 @@ MasterMod.controller("SocietKPIReportECont", function ($scope, $rootScope, $http
         debugger;
         $scope.ShowSummary = false;
         $scope.ShowDetails = true;
-        $scope.GetKPIReport(item.OfficeId, $scope.FinYear, $scope.Month, $scope.KPIFor, item.districtId, item.DivisionId, item.UnitResionId, item.ActId);
+        $scope.GetKPIReport(item.OfficeId, $scope.FinYear, $scope.Month, $scope.KPIFor, item.districtId, item.UnitResionId, item.ActId);
         $scope.GetKPIOverallRating(item.OfficeId, item.districtId, item.DivisionId, item.ResionId, item.UnitResionId, item.ActId);
         $scope.GetKPI_PerformanceCriteria($scope.KPIFor);
     };
