@@ -27,7 +27,7 @@ Role.controller("Godown", function ($scope, $http, $window) {
     $scope.TblDetails = [];
     $scope.godown = { isGSSKVSS: "1", SocietyType: 'GSS' };
     $scope.IsVisible = false;
-    $scope.assemblyId = "0";
+    //$scope.assemblyId = "0";
     //Insert user role details in db
     $scope.UploadFile = function (file) {
         $scope.File = file[0];
@@ -69,6 +69,17 @@ Role.controller("Godown", function ($scope, $http, $window) {
     }
     //New
     $scope.InsertGodownForm = function () {
+        if (!$scope.DeclarationText ||
+            $scope.godown.IsDeclarationAccepted !== true) {
+
+            alert("Please accept the declaration before submitting.");
+
+            return;
+        }
+
+        if (!$scope.ValidateGodownDocuments()) {
+            return;
+        }
         debugger;
         console.log("$scope.godown", $scope.godown);
         var formData = new FormData();
@@ -91,9 +102,9 @@ Role.controller("Godown", function ($scope, $http, $window) {
         formData.append("ApplicantName", $scope.godown.ApplicantName);
         formData.append("DocumentPath", $scope.godown.DocumentPath);
         formData.append("SocietyAvailabilityRemark", $scope.godown.SocietyAvailabilityRemark ?? '');
-        formData.append("LandSize1", $scope.godown.LandSize1);
-        formData.append("LandSize2", $scope.godown.LandSize2);
-        formData.append("TotalLandSize1", $scope.godown.TotalLandSize1);
+        //formData.append("LandSize1", $scope.godown.LandSize1);
+        //formData.append("LandSize2", $scope.godown.LandSize2);
+        //formData.append("TotalLandSize1", $scope.godown.TotalLandSize1);
         formData.append("TotalLandSize2", $scope.godown.TotalLandSize2);
         formData.append("IFSCCode", $scope.godown.IFSCCode);
         formData.append("AccountNumber", $scope.godown.AccountNumber);
@@ -774,7 +785,98 @@ Role.controller("Godown", function ($scope, $http, $window) {
             $scope.SocietyList = [];
         });
     };
+  
 
+    $scope.OnMTChange = function () {
+       
+        var selectedItem = $scope.MTCapacityList.find(function (item) {
+            return item.LovValuesId == $scope.godown.MTCapacityId;
+        });
+
+        if (!selectedItem) {
+            $scope.godown.Amt = "";
+            return;
+        }
+
+        switch (String(selectedItem.LovCode).trim()) {
+
+            case "100":
+            case "100 MT(Time Bound)":
+                $scope.godown.Amt = 1500000;
+                $scope.godown.TotalLandSize2 = 1500 
+                break;
+
+            case "250":
+                $scope.godown.Amt = 16000000;
+                $scope.godown.TotalLandSize2 = 812.50 
+                break;
+
+            case "500":
+                $scope.godown.Amt = 2500000;
+                $scope.godown.TotalLandSize2 = 133.78 
+                break;
+
+            default:
+                $scope.godown.Amt = "";
+                break;
+        }
+        $scope.SetGodownDeclaration();
+    };
+
+    // Check document visibility (existing condition)
+    $scope.IsGodownDocumentVisible = function (doc) {
+
+        return ($scope.godown.MTCapacityId == '20068') ||
+            (doc.LovValuesId != '20075' &&
+                doc.LovValuesId != '20076');
+    };
+
+
+    // Check whether document is mandatory
+    $scope.IsGodownDocumentMandatory = function (doc) {
+
+        return String(doc.LovCode).trim().toLowerCase()
+            !== "godown site plan";
+    };
+
+
+    // Validate mandatory documents
+    $scope.ValidateGodownDocuments = function () {
+
+        var missingDocuments = [];
+
+        angular.forEach($scope.GodownDocList, function (doc) {
+
+            // Skip hidden and non-mandatory documents
+            if (!$scope.IsGodownDocumentVisible(doc) ||
+                !$scope.IsGodownDocumentMandatory(doc)) {
+                return;
+            }
+
+            var isUploaded = ($scope.GodownDocuments || [])
+                .some(function (item) {
+
+                    return item.DocId == doc.LovValuesId &&
+                        item.FilePath &&
+                        String(item.FilePath).trim() !== "";
+
+                });
+
+            if (!isUploaded) {
+                missingDocuments.push(doc.Lovdescription);
+            }
+        });
+
+        if (missingDocuments.length > 0) {
+
+            alert("Please upload the following mandatory documents:\n\n" +
+                missingDocuments.join("\n"));
+
+            return false;
+        }
+
+        return true;
+    };
 
     $scope.OnSocietyChange = function () {
         $scope.district_MemberAdd = "";
@@ -1048,8 +1150,10 @@ Role.controller("Godown", function ($scope, $http, $window) {
 
     $scope.GodownDocuments = [];
 
+
+
     $scope.GodownUploadDocument = function (files, docId) {
-        debugger;
+        
         if (!files || files.length == 0) return;
 
         let file = files[0];
@@ -1088,6 +1192,47 @@ Role.controller("Godown", function ($scope, $http, $window) {
             }
         });
     };
+
+    $scope.DeclarationText = "";
+
+    $scope.SetGodownDeclaration = function () {
+
+        $scope.DeclarationText = "";
+        $scope.godown.IsDeclarationAccepted = false;
+
+        var selectedItem = ($scope.MTCapacityList || [])
+            .find(function (item) {
+                return item.LovValuesId == $scope.godown.MTCapacityId;
+            });
+
+        if (!selectedItem) {
+            return;
+        }
+
+        switch (String(selectedItem.LovCode).trim()) {
+
+            case "100":
+                $scope.DeclarationText =
+                    "मैं प्रमाणित करता हूँ कि समिति के पास 100 एमटी गोदाम निर्माण हेतु आवश्यक भूमि उपलब्ध है एवं विभाग द्वारा निर्धारित समस्त नियम एवं शर्तें समिति को स्वीकार हैं।";
+                break;
+
+            case "250":
+                $scope.DeclarationText =
+                    "मैं प्रमाणित करता हूँ कि समिति के पास 250 एमटी गोदाम निर्माण हेतु आवश्यक भूमि उपलब्ध है एवं विभाग द्वारा निर्धारित समस्त नियम एवं शर्तें समिति को स्वीकार हैं।";
+                break;
+
+            case "500":
+                $scope.DeclarationText =
+                    "मैं प्रमाणित करता हूँ कि समिति के पास 500 एमटी गोदाम निर्माण हेतु आवश्यक भूमि उपलब्ध है एवं विभाग द्वारा निर्धारित समस्त नियम एवं शर्तें समिति को स्वीकार हैं।";
+                break;
+
+            case "100 MT(Time Bound)":
+                $scope.DeclarationText =
+                    "मैं प्रमाणित करता हूँ कि समिति द्वारा 100 एमटी (समयबद्ध) गोदाम निर्माण हेतु प्रस्तुत समस्त जानकारी एवं दस्तावेज सत्य हैं तथा निर्धारित समय सीमा में गोदाम निर्माण कार्य पूर्ण किया जाएगा।";
+                break;
+        }
+    };
+
 
     $scope.GetDistrictList = function () {
         $http.get(SiteUrl + "/Master/GetMasterData/?MasterType=DISTRICT&MasterCode=0").

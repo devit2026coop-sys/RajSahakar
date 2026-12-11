@@ -385,10 +385,10 @@ namespace Cooperative.Controllers
 
         [HttpPost]
         [ActionName("UpdateAction")]
-        public JsonResult UpdateAction(string selectedApplications, string Status)
+        public JsonResult UpdateAction(string selectedApplications, string Status,string remark)
         {
             GodownModel objNew = new GodownModel(new DBLogger());
-            return Json(objNew.UpdateAction(selectedApplications, Status));
+            return Json(objNew.UpdateAction(selectedApplications, Status, remark));
         }
 
         [HttpGet]
