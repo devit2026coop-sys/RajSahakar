@@ -9231,6 +9231,158 @@ namespace Cooperative.Models
         #endregion  GetSocietyLocationByDistrictReportList
 
 
+
+
+
+
+
+        #region GetSocietyLocationNCDByDistrictReportList
+
+        public DataTable GetSocietyLocationNCDByDistrictReportList(ref DataPagingModel Details)
+        {
+            dt.Clear();
+            string qry = "";
+
+            try
+            {
+                string whereCase = "";
+                int districtId = 0;
+                int reportId = 0;
+
+                // Get Search Parameters
+                if (Details.SearchParameter != null)
+                {
+                    var district = Details.SearchParameter
+                        .FirstOrDefault(x => x.Key == "DISTRICT_ID");
+
+                    var report = Details.SearchParameter
+                        .FirstOrDefault(x => x.Key == "Report_ID");
+
+                    int.TryParse(district.Value, out districtId);
+                    int.TryParse(report.Value, out reportId);
+                }
+
+                // District Filter
+                if (districtId > 0)
+                {
+                    whereCase += " AND Societies.DISTRICT_ID = " + districtId;
+                }
+
+                // Report Type Validation
+                // 0 = All, 1 = Correct, 2 = Incorrect
+                if (reportId != 1 && reportId != 2)
+                {
+                    reportId = 0;
+                }
+
+                UserEntity _LoggedInUser =
+                    (UserEntity)System.Web.HttpContext.Current
+                    .Session[SessionIdentity.Admin];
+
+                objDBAccess.OpenConnection();
+
+                // Pagination Validation
+                if (Details.IsAllRecords)
+                {
+                    Details.PageNumber = 1;
+                }
+
+                if (Details.PageNumber < 1)
+                {
+                    Details.PageNumber = 1;
+                }
+
+                if (Details.PageSize < 1)
+                {
+                    Details.PageSize = 50;
+                }
+
+                // Get Total Records
+                if (Details.PageNumber == 1)
+                {
+                    objDBAccess.CreateCommand(
+                        "USP_GetSocietyLocationNCDByDistrict",
+                        DBFactoryCommandType.PROCEDURE_COMMAND
+                    );
+
+                    AddNCDReportParameters(
+                        _LoggedInUser,
+                        Details,
+                        whereCase,
+                        reportId,
+                        true
+                    );
+
+                    qry += objDBAccess.getSqlCommandText();
+
+                    Details.TotalRecords =
+                        Convert.ToInt32(objDBAccess.ExecuteScalarCommand());
+                }
+
+                // Export All Records
+                if (Details.IsAllRecords)
+                {
+                    Details.PageSize = Math.Max(1, Details.TotalRecords);
+                }
+
+                // Get Filtered Records
+                objDBAccess.CreateCommand(
+                    "USP_GetSocietyLocationNCDByDistrict",
+                    DBFactoryCommandType.PROCEDURE_COMMAND
+                );
+
+                AddNCDReportParameters(
+                    _LoggedInUser,
+                    Details,
+                    whereCase,
+                    reportId,
+                    false
+                );
+
+                qry += objDBAccess.getSqlCommandText();
+
+                dt = objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(
+                    new ErrorLogEntity()
+                    {
+                        PageName = "Cooperative.Models.MISModel",
+                        FunctionName =
+                            "GetSocietyLocationNCDByDistrictReportList" + qry
+                    },
+                    ex
+                );
+
+                throw;
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return dt;
+        }
+
+        #endregion
+        private void AddNCDReportParameters(UserEntity user, DataPagingModel details, string whereCase, int reportId, bool isRowCount)
+        {
+            objDBAccess.AddParameterToCommand("@UserId", DBFactoryParameterType.NVarchar, user.UserId);
+            objDBAccess.AddParameterToCommand("@RoleId", DBFactoryParameterType.NVarchar, user.RoleId);
+            objDBAccess.AddParameterToCommand("@UserRoleDeptMappingId", DBFactoryParameterType.NVarchar, user.UserRoleDeptMappingId);
+            objDBAccess.AddParameterToCommand("@PageSize", DBFactoryParameterType.Int, details.PageSize);
+            objDBAccess.AddParameterToCommand("@PageNumber", DBFactoryParameterType.Int, details.PageNumber);
+            objDBAccess.AddParameterToCommand("@IsRowCount", DBFactoryParameterType.Int, isRowCount);
+            objDBAccess.AddParameterToCommand("@WhereCase", DBFactoryParameterType.NVarchar, whereCase);
+            objDBAccess.AddParameterToCommand("@ReportId", DBFactoryParameterType.Int, reportId);
+        }
+        
+
+
+        
+
+
         public DataSet GetSocietyGeoTaggingReport()
         {
             try
