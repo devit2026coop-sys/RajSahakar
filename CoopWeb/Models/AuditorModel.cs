@@ -3860,14 +3860,14 @@ namespace Cooperative.Models
             return dt;
         }
 
-        public DataTable GetAccountTabs(string tabGroupKey, string currentPageKey)
+        public DataTable GetAuditorTabs(string tabGroupKey, string currentPageKey)
         {
             DataTable dt = new DataTable();
 
             try
             {
                 objDBAccess.OpenConnection();
-                SqlCommand cmd = objDBAccess.CreateCommand("USP_GetAccountTabs", DBFactoryCommandType.PROCEDURE_COMMAND);
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_GetAuditorTabs", DBFactoryCommandType.PROCEDURE_COMMAND);
                 objDBAccess.AddParameterToCommand("@TabGroupKey", DBFactoryParameterType.NVarchar, tabGroupKey);
                 objDBAccess.AddParameterToCommand("@CurrentPageKey", DBFactoryParameterType.NVarchar, currentPageKey);
                 dt = objDBAccess.GetTable();
@@ -3878,7 +3878,7 @@ namespace Cooperative.Models
                     new ErrorLogEntity()
                     {
                         PageName = "Cooperative.Models.AuditorModel",
-                        FunctionName = "GetAccountTabs(string tabGroupKey = '" + tabGroupKey + "', string currentPageKey = '" + tabGroupKey + "')"
+                        FunctionName = "GetAuditorTabs(string tabGroupKey = '" + tabGroupKey + "', string currentPageKey = '" + tabGroupKey + "')"
                     },
                     ex);
             }
@@ -3890,17 +3890,17 @@ namespace Cooperative.Models
             return dt;
         }
 
-        public List<AccountTabModel> GetAccountTabsList(string tabGroupKey, string currentPageKey)
+        public List<AuditorTabModel> GetAuditorTabsList(string tabGroupKey, string currentPageKey)
         {
-            List<AccountTabModel> tabs = new List<AccountTabModel>();
+            List<AuditorTabModel> tabs = new List<AuditorTabModel>();
             try
             {
-                DataTable dt = GetAccountTabs(tabGroupKey, currentPageKey);
+                DataTable dt = GetAuditorTabs(tabGroupKey, currentPageKey);
                 if (dt != null && dt.Rows.Count > 0)
                 {
                     foreach (DataRow row in dt.Rows)
                     {
-                        AccountTabModel tab = new AccountTabModel
+                        AuditorTabModel tab = new AuditorTabModel
                         {
                             TabId = Convert.ToInt32(row["TabId"]),
                             TabGroupKey = Convert.ToString(row["TabGroupKey"]),
@@ -4066,7 +4066,7 @@ namespace Cooperative.Models
         }
 
     }
-    public class AccountTabModel
+    public class AuditorTabModel
     {
         public int TabId { get; set; }
         public string PageKey { get; set; }
@@ -4077,6 +4077,7 @@ namespace Cooperative.Models
         public int DisplayOrder { get; set; }
         public bool IsSelected { get; set; }
     }
+
     public class AuditorAssestExpencesMasterModel
     {
         public long AuditorAssestAndExpencesId { get; set; }

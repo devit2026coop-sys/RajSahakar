@@ -240,11 +240,15 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
 
 
     // Change selected tab
-    $scope.SelectAccountTab = function (tabId) {
-        $scope.SelectedTabId = tabId;
-        $scope.GetAuditAccountHeaderMaster(tabId);
-    };
+    //$scope.SelectAccountTab = function (tabId) {
+    //    $scope.SelectedTabId = tabId;
+    //    $scope.GetAuditAccountHeaderMaster(tabId);
+    //};
 
+    $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
+        debugger;
+        AccountTabsCommonData.SelectAccountTab(tabId, pageKey, actionUrl, $scope);
+    };
 
     $scope.AdditionalRows = {};
 
@@ -373,10 +377,8 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
 
     // Common save function
     $scope.SaveOpeningBalanceRows = function (details, moveNext, customHeaderDetails) {
-
         details = details || [];
         customHeaderDetails = customHeaderDetails || [];
-
         if (details.length === 0 && customHeaderDetails.length === 0) {
             alert("No entries found to save.");
             return;
@@ -386,7 +388,6 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
             KVSSId: $scope.KVSSSocietyID,
             TabId: $scope.SelectedTabId,
             FinancialYear: $scope.FinancialYear,
-
             // Existing normal opening balances
             Details: details,
 
@@ -395,30 +396,17 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
         };
 
         $(".se-pre-con").fadeIn("slow");
-
-        $http.post(
-            SiteUrl + "Auditor/SaveAuditAccountOpeningBalance",
-            request
-        ).success(function (response) {
-
+        $http.post(SiteUrl + "Auditor/SaveAuditAccountOpeningBalance", request).success(function (response) {
             $(".se-pre-con").fadeOut("slow");
-
             if (response.Status === 1) {
-
                 alert(response.Message);
-
                 if (moveNext) {
-
                     var currentIndex = $scope.TabList.findIndex(function (tab) {
                         return tab.TabId == $scope.SelectedTabId;
                     });
-
-                    if (currentIndex !== -1 &&
-                        currentIndex < $scope.TabList.length - 1) {
-
+                    if (currentIndex !== -1 && currentIndex < $scope.TabList.length - 1) {
                         var nextTab = $scope.TabList[currentIndex + 1];
                         $scope.SelectAccountTab(nextTab.TabId);
-
                     } else {
                         window.location.href = "/KVSSAuditAccount/KVSSAuditAccount";
                     }
