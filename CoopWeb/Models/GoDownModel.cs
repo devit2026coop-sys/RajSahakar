@@ -665,7 +665,7 @@ namespace Cooperative.Models
         }
 
 
-        public int UpdateAction(string selectedApplications, string Status, string remark)
+        public int UpdateAction(string selectedApplications, string Status, string remark ="")
         {
             int Result = 0;
             try
