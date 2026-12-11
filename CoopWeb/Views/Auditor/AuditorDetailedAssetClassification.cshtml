@@ -147,9 +147,19 @@
     <div class="page">
         <div class="col-md-12">
 
-            <h4 class="citizen-dash-head" style="font-weight:bold;">
-                KRAY VIKRAY SAHAKARI SAMITI (KVSS) - क्रय-विक्रय सहकारी समिति
+
+            <h4 class="citizen-dash-head ng-binding"
+                style="font-weight:bold; position:relative;">
+                Assest classification
+                @*KRAY VIKRAY SAHAKARI SAMITI (KVSS) - क्रय-विक्रय सहकारी समिति*@
+
+                <strong ng-if="KVSSSocietyID != '0'"
+                        style="color:#1899a0; position:absolute; left:50%; transform:translateX(-50%);">
+                    <b style="color:black;font-size:14px;"> Name of KVSS:</b>  @Session["AuditKVSSName"]
+                </strong>
             </h4>
+
+
 
             <div class="devpage-breadcrumb">
                 <ul class="page-breadcrumb">
@@ -167,31 +177,33 @@
             </div>
 
             <div class="citizen-dash-head">
-                <div class="top-tbs-btn">
-                    <div class="top-tbs-btn">
-                        @Html.Partial("_AccountTabs", ViewBag.AccountTabs as IEnumerable<Cooperative.Models.AuditorTabModel>)
-                    </div>
-                    @*<ul class="nav nav-tabs custom-tbls-tabs">
-                            <li ng-class="{active: SelectedViewTab == 1}">
-                                <a ng-click="SelectViewTab(1)">
-                                    Detailed Classification
-                                </a>
-                            </li>
 
-                            <li ng-class="{active: SelectedViewTab == 2}">
-                                <a ng-click="SelectViewTab(2)">
-                                    Classification Summary
-                                </a>
-                            </li>
-                        </ul>*@
+                <div class="top-tbs-btn">
+
+                    <ul class="nav nav-tabs custom-tbls-tabs">
+                        <li ng-class="{active: SelectedViewTab == 1}">
+                            <a ng-click="SelectViewTab(1)">
+                                Detailed Classification
+                            </a>
+                        </li>
+
+                        <li ng-class="{active: SelectedViewTab == 2}">
+                            <a ng-click="SelectViewTab(2)">
+                                Classification Summary
+                            </a>
+                        </li>
+                    </ul>
 
                     <div style="display: flex; gap: 10px; justify-content: end; margin-bottom: 15px;">
-                        <div>
-                            <strong>Name of KVSS:</strong>
-                            <span style="font-weight:bold; color:#1899a0;">
-                                <label>@Session["AuditKVSSName"]</label>
-                            </span>
-                        </div>
+
+
+                        @*<div>
+                                <strong>Name of KVSS:</strong>
+                                <span style="font-weight:bold; color:#1899a0;">
+                                    <label>@Session["AuditKVSSName"]</label>
+                                </span>
+                            </div>*@
+
                         <div>
                             <strong>Financial Year:</strong>
                             <span style="font-weight:bold; color:#1899a0;">
@@ -203,6 +215,7 @@
                                 ng-click="SaveAndNext()">
                             Save & Next
                         </button>
+
                         @*<button class="btn btn-primary dev-btn"
                                     ng-click="SaveAsDraft()">
                                 Save as Draft
@@ -214,16 +227,21 @@
                         </button>
                     </div>
                 </div>
+
                 <!-- TAB 1: DETAILED CLASSIFICATION -->
                 <div class="tab-content custom-tbls-tab-content"
                      ng-show="SelectedViewTab == 1">
+
                     <h4>
                         Detailed Asset Classification & Provisioning
                         (Including Loans, Advances & Other Assets)
                         As on 31st March {{FinancialYearEnd}}
                     </h4>
+
                     <div class="asset-table-wrapper">
+
                         <table class="table table-bordered table-striped devtable">
+
                             <thead>
                                 <tr>
                                     @*<th rowspan="2">S.No.<br />(क्र.सं.)</th>*@
@@ -272,9 +290,10 @@
                                 </tr>
                             </thead>
 
+
                             <tbody ng-repeat="parent in GetParentHeadersByTab(SelectedTabId) track by parent.HeaderId">
 
-                                <!-- Main section heading -->
+                                <!-- Parent heading -->
                                 <tr class="section-row">
                                     @*<th>{{$index + 1}}</th>*@
                                     <th colspan="14">
@@ -282,13 +301,16 @@
                                     </th>
                                 </tr>
 
-                                <!-- Dynamic leaf headings -->
-                                <tr ng-repeat="row in GetLeafHeadersByParent(parent.HeaderId) track by row.HeaderId">
+                                <!-- All child and grandchild headings -->
+                                <tr ng-repeat="row in GetAllDescendants(parent.HeaderId) track by row.HeaderId">
 
                                     @*<td>{{$parent.$index + 1}}.{{$index + 1}}</td>*@
 
-                                    <td class="header-name">
+                                    <td class="header-name"
+                                        ng-style="{'padding-left': (15 * row.HierarchyLevel) + 'px'}">
+
                                         {{row.HeaderNameEnglish}}
+
                                     </td>
 
                                     <td class="asset-type">
@@ -310,10 +332,9 @@
                                     </td>
 
                                     <td>
-                                        <input type="number"
+                                        <input type="text"
                                                class="form-control numeric"
-                                               min="0"
-                                               step="0.01"
+                                               decimal-input
                                                ng-model="row.AssetDetail.Principal"
                                                ng-change="CalculateRow(row)" />
                                     </td>
@@ -321,7 +342,6 @@
                                     <td>
                                         <input type="number"
                                                class="form-control numeric"
-                                               min="0"
                                                step="0.01"
                                                ng-model="row.AssetDetail.Interest"
                                                ng-change="CalculateRow(row)" />
@@ -330,7 +350,6 @@
                                     <td>
                                         <input type="number"
                                                class="form-control numeric"
-                                               min="0"
                                                step="0.01"
                                                ng-model="row.AssetDetail.TotalOverdue" />
                                     </td>
@@ -338,67 +357,55 @@
                                     <td>
                                         <input type="number"
                                                class="form-control numeric"
-                                               min="0"
-                                               step="1"
                                                ng-model="row.AssetDetail.PeriodOfOutstanding" />
                                     </td>
 
                                     <td>
                                         <input type="number"
                                                class="form-control numeric"
-                                               min="0"
-                                               step="0.01"
                                                ng-model="row.AssetDetail.StandardAmount" />
                                     </td>
 
                                     <td>
                                         <input type="number"
                                                class="form-control numeric"
-                                               min="0"
-                                               step="0.01"
                                                ng-model="row.AssetDetail.SubStandardAmount" />
                                     </td>
 
                                     <td>
                                         <input type="number"
                                                class="form-control numeric"
-                                               min="0"
-                                               step="0.01"
                                                ng-model="row.AssetDetail.DoubtfulIAmount" />
                                     </td>
 
                                     <td>
                                         <input type="number"
                                                class="form-control numeric"
-                                               min="0"
-                                               step="0.01"
                                                ng-model="row.AssetDetail.DoubtfulIIAmount" />
                                     </td>
 
                                     <td>
                                         <input type="number"
                                                class="form-control numeric"
-                                               min="0"
-                                               step="0.01"
                                                ng-model="row.AssetDetail.DoubtfulIIIAmount" />
                                     </td>
 
                                     <td>
                                         <input type="number"
                                                class="form-control numeric"
-                                               min="0"
-                                               step="0.01"
                                                ng-model="row.AssetDetail.LossAssetAmount" />
                                     </td>
+
                                 </tr>
 
-                                <tr ng-if="GetLeafHeadersByParent(parent.HeaderId).length == 0">
+                                <tr ng-if="GetAllDescendants(parent.HeaderId).length == 0">
                                     <td colspan="15" class="text-center">
                                         No detail headings found.
                                     </td>
                                 </tr>
 
                             </tbody>
+
 
                             <tfoot>
                                 <tr class="total-row">
@@ -414,8 +421,8 @@
                                     <th class="text-right">{{GetGrandTotal('StandardAmount') | number:2}}</th>
                                     <th class="text-right">{{GetGrandTotal('SubStandardAmount') | number:2}}</th>
                                     <th class="text-right">{{GetGrandTotal('DoubtfulIAmount') | number:2}}</th>
-                                    <th class="text-right">{{GetGrandTotal('DoubtfulIIAmount') | number:2}}</thclass="text-right">
-                                    <th class="text-right">{{GetGrandTotal('DoubtfulIIIAmount') | number:2}}</thclass="text-right">
+                                    <th class="text-right">{{GetGrandTotal('DoubtfulIIAmount') | number:2}}</th>
+                                    <th class="text-right">{{GetGrandTotal('DoubtfulIIIAmount') | number:2}}</th>
                                     <th class="text-right">{{GetGrandTotal('LossAssetAmount') | number:2}}</th>
                                 </tr>
                             </tfoot>
@@ -544,4 +551,4 @@
     </div>
 </div>
 
-    </div>
+  </div>

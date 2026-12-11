@@ -283,11 +283,35 @@ app.controller('assetClassificationCtrl', ['$scope', '$http', '$timeout', functi
     $scope.GetLeafHeadersByParent = function (parentHeaderId) {
 
         return $scope.HeaderList.filter(function (header) {
-
-            return header.ParentHeaderId == parentHeaderId;
-
+            return Number(header.ParentHeaderId) === Number(parentHeaderId);
         });
 
+    };
+
+    // Get all descendant headers recursively
+    $scope.GetAllDescendants = function (parentHeaderId, level) {
+
+        level = level || 0;
+
+        var result = [];
+
+        var children = $scope.GetLeafHeadersByParent(parentHeaderId);
+
+        angular.forEach(children, function (child) {
+
+            child.HierarchyLevel = level + 1;
+
+            result.push(child);
+
+            var descendants = $scope.GetAllDescendants(
+                child.HeaderId,
+                level + 1
+            );
+
+            result = result.concat(descendants);
+        });
+
+        return result;
     };
 
 
@@ -739,4 +763,40 @@ app.controller('assetClassificationCtrl', ['$scope', '$http', '$timeout', functi
     };
 
 
+    $scope.formatAmount = function (value) {
+        var amount = parseFloat(value);
+
+        return isNaN(amount) ? '0.00' : amount.toFixed(2);
+    };
+
+
 }]);
+
+app.directive('decimalFormat', function ($filter) {
+    return {
+        require: 'ngModel',
+        link: function (scope, element, attrs, ngModel) {
+
+            ngModel.$formatters.push(function (value) {
+                if (value === null || value === undefined || value === '') {
+                    return '0.00';
+                }
+                return parseFloat(value).toFixed(2);
+            });
+
+            ngModel.$parsers.push(function (value) {
+                if (!value) return 0;
+
+                var amount = parseFloat(value);
+                return isNaN(amount) ? 0 : amount;
+            });
+
+            element.on('blur', function () {
+                scope.$apply(function () {
+                    var value = parseFloat(ngModel.$modelValue);
+                    element.val(isNaN(value) ? '0.00' : value.toFixed(2));
+                });
+            });
+        }
+    };
+});

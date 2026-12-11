@@ -254,7 +254,7 @@ app.controller('auditorotherprovisionCtrl', function ($scope, $http) {
     // SAVE AND NEXT
     $scope.NextStep = function () {
         $scope.SaveOtherProvision(false);
-        window.location.href = '/Auditor/AuditorAppropriation'; 
+        window.location.href = '/Auditor/AuditorAppropriation';
     };
 
 
@@ -264,7 +264,4 @@ app.controller('auditorotherprovisionCtrl', function ($scope, $http) {
             SiteUrl + 'Auditor/AuditorDetailedAssetClassification';
     };
 
-    $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
-        AccountTabsCommonData.SelectAccountTab(tabId, pageKey, actionUrl, $scope);
-    };
 });
