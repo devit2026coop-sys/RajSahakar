@@ -24,18 +24,16 @@ namespace Cooperative.Controllers
     public class KVSSAuditAccountController : BaseController
     {
         UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
+        AuditorModel _auditorService = new AuditorModel(new FileLogger());
         // GET: Auditor
         // ============================================
         // GET TRADING / PROFIT & LOSS ACCOUNT
         // ============================================
 
-        private readonly string _connectionString =
-            ConfigurationManager.ConnectionStrings[
-                "wmsprod"
-            ].ConnectionString;
+        private readonly string _connectionString = ConfigurationManager.ConnectionStrings["wmsprod"].ConnectionString;
 
         [HttpGet]
-        public ActionResult KVSSDepreciationSchedule()
+        public ActionResult KVSSDepreciationSchedule(int TabId = 9)
         {
             int KVSSId = 0;
             string finYear = "";
@@ -55,9 +53,7 @@ namespace Cooperative.Controllers
 
             if (KVSSId <= 0)
             {
-                return new HttpStatusCodeResult(
-                    403, "Authorized society not selected."
-                );
+                return new HttpStatusCodeResult(403, "Authorized society not selected.");
             }
 
             Session["KVSSAuthorizedSocietyId"] = KVSSId;
@@ -66,6 +62,8 @@ namespace Cooperative.Controllers
             ViewBag.FinancialYear = finYear;
             ViewBag.AuditKVSSName = Session["AuditKVSSName"];
 
+            ViewBag.SelectedTabId = TabId;
+            TempData["AccountTabs"] = _auditorService.GetAuditorTabsList("AUDITOR", "KVSSDepreciationSchedule");
             return View();
         }
 
@@ -123,7 +121,7 @@ namespace Cooperative.Controllers
 
 
         [HttpGet]
-        public ActionResult KVSSAuditAccount()
+        public ActionResult KVSSAuditAccount(int TabId = 3)
         {
             int? KVSSId = 0;
             string finYear = "";
@@ -154,6 +152,8 @@ namespace Cooperative.Controllers
             ViewBag.SocietyId = Convert.ToInt32(authorizedSocietyId);
             ViewBag.FinancialYear = finYear; // Replace with your reporting-FY selection.
             ViewBag.AuditKVSSName = Session["AuditKVSSName"];
+            ViewBag.SelectedTabId = TabId;
+            ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "KVSSAuditAccount");
             return View();
         }
 

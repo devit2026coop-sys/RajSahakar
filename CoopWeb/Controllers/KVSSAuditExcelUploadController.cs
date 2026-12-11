@@ -23,15 +23,18 @@ namespace Cooperative.Controllers
         private const string UploadedExcelFolder = "~/App_Data/KVSSAuditExcelUploads";
         private const string LegacyUploadedExcelFolder = "~/Content/KVSSAuditExcelFormats/UploadedExcel";
 
-        private const string ExcelContentType =
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+        private const string ExcelContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+        AuditorModel _auditorService = new AuditorModel(new FileLogger());
 
         [HttpGet]
-        public ActionResult ShareCapitalPersonalExpences()
+        public ActionResult ShareCapitalPersonalExpences(int TabId = 14)
         {
             if (!(Session[SessionIdentity.Admin] is UserEntity))
                 return new HttpStatusCodeResult(401);
 
+
+            ViewBag.SelectedTabId = TabId;
+            ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "ShareCapitalPersonalExpences");
             return View();
         }
 
