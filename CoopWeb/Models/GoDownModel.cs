@@ -366,9 +366,9 @@ namespace Cooperative.Models
                     strbld.Replace("##PresidentName##", Convert.ToString(dr["PresidentName"]));
                     strbld.Replace("##SecretaryName##", Convert.ToString(dr["SecretaryName"]));
                     strbld.Replace("##CCBName##", Convert.ToString(dr["CCBName"]));
-                    strbld.Replace("##LandSize1##", Convert.ToString(dr["LandSize1"]));
-                    strbld.Replace("##LandSize2##", Convert.ToString(dr["LandSize2"]));
-                    strbld.Replace("##TotalLandSize1##", Convert.ToString(dr["TotalLandSize1"]));
+                    strbld.Replace("##LandSize1##", "0");
+                    strbld.Replace("##LandSize2##", "0");
+                    strbld.Replace("##TotalLandSize1##", "0");
                     strbld.Replace("##TotalLandSize2##", Convert.ToString(dr["TotalLandSize2"]));
                     strbld.Replace("##CurrentDate##", DateTime.Now.ToString("dd/MM/yyyy"));
                     strbld.Replace("##SocietyName##", Convert.ToString(dr["SocietyName"]));
@@ -665,7 +665,7 @@ namespace Cooperative.Models
         }
 
 
-        public int UpdateAction(string selectedApplications, string Status)
+        public int UpdateAction(string selectedApplications, string Status, string remark ="")
         {
             int Result = 0;
             try
@@ -677,6 +677,7 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@Status", DBFactoryParameterType.NVarchar, Status);
                 objDBAccess.AddParameterToCommand("@UserId", DBFactoryParameterType.BigInt, _LoggedInUser.UserId);
                 objDBAccess.AddParameterToCommand("@RoleId", DBFactoryParameterType.NVarchar, _LoggedInUser.RoleId);
+                objDBAccess.AddParameterToCommand("@Remark", DBFactoryParameterType.NVarchar, remark);
                 objDBAccess.AddParameterToCommand("@UserRoleDeptMappingId", DBFactoryParameterType.NVarchar, _LoggedInUser.UserRoleDeptMappingId);
 
 

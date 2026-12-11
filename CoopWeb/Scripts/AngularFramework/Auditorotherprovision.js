@@ -254,7 +254,7 @@ app.controller('auditorotherprovisionCtrl', function ($scope, $http) {
     // SAVE AND NEXT
     $scope.NextStep = function () {
         $scope.SaveOtherProvision(false);
-        window.location.href = '/Auditor/AuditorAppropriation'; 
+        window.location.href = '/Auditor/AuditorAppropriation';
     };
 
 

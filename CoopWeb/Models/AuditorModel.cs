@@ -2514,7 +2514,7 @@ namespace Cooperative.Models
     int tabId,
     string financialYear,
     long userId,
-    DataTable details)
+    DataTable details, DataTable dtCustomHeaderDetails)
         {
             DataTable dt = new DataTable();
 
@@ -2549,6 +2549,16 @@ namespace Cooperative.Models
 
                 tvpParameter.TypeName = "dbo.AuditAccountOpeningBalanceType";
                 tvpParameter.Value = details;
+
+
+                // 2. Custom Header TVP
+                SqlParameter customHeaderParameter = cmd.Parameters.Add(
+                    "@CustomHeaderDetails",
+                    SqlDbType.Structured
+                );
+
+                customHeaderParameter.TypeName = "dbo.AuditAccountCustomHeaderType";
+                customHeaderParameter.Value = dtCustomHeaderDetails;
 
                 dt = objDBAccess.GetTable();
             }
