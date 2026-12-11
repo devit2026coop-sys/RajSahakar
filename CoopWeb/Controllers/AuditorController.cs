@@ -1411,6 +1411,28 @@ namespace Cooperative.Controllers
                 // end testing 
 
 
+                // 2. Initialize lists if null
+                request.Details = request.Details
+                    ?? new List<AuditAccountOpeningBalanceItem>();
+
+                request.CustomHeaderDetails = request.CustomHeaderDetails
+                    ?? new List<AuditAccountCustomHeaderItem>();
+
+                // 3. Check whether any data is available
+                if (request.Details.Count == 0 &&
+                    request.CustomHeaderDetails.Count == 0)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "No entries found to save."
+                    });
+                }
+
+
+                
+
+
 
                 // Get logged-in user from session
                 UserEntity loggedInUser =
@@ -1439,6 +1461,28 @@ namespace Cooperative.Controllers
                 }
 
 
+                DataTable dtCustomHeaderDetails = new DataTable();
+
+                dtCustomHeaderDetails.Columns.Add("HeaderId", typeof(int));
+                dtCustomHeaderDetails.Columns.Add("ParentHeaderId", typeof(int));
+                dtCustomHeaderDetails.Columns.Add("SocietyTypeId", typeof(int));
+                dtCustomHeaderDetails.Columns.Add("HeaderNameEnglish", typeof(string));
+                dtCustomHeaderDetails.Columns.Add("HeaderNameHindi", typeof(string));
+                dtCustomHeaderDetails.Columns.Add("OpeningBalance", typeof(decimal));
+
+                foreach (var item in request.CustomHeaderDetails)
+                {
+                    dtCustomHeaderDetails.Rows.Add(
+                        item.HeaderId,
+                        item.ParentHeaderId,
+                        item.SocietyTypeId,
+                        item.HeaderNameEnglish ?? "",
+                        item.HeaderNameHindi ?? "",
+                        item.OpeningBalance
+                    );
+                }
+
+
                 DateTime today = DateTime.Today;
                 UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
 
@@ -1456,7 +1500,8 @@ namespace Cooperative.Controllers
                             request.TabId,
                             request.FinancialYear,
                             userId,
-                            dtDetails
+                            dtDetails,
+                            dtCustomHeaderDetails
                         );
 
                 if (result != null && result.Rows.Count > 0)
