@@ -32,7 +32,7 @@ KVSSAuditAccountModule.controller("KVSSAuditAccountCont", ["$scope", "$http", fu
     $scope.TotalDebit = 0;
     $scope.TotalCredit = 0;
     $scope.GrandTotal = 0;
-
+    $scope.SelectedTabId = 3;
     function childrenOf(id) {
         return $scope.AccountData.filter(function (x) { return Number(x.ParentParticularId) === Number(id); });
     }
@@ -352,6 +352,10 @@ KVSSAuditAccountModule.controller("KVSSAuditAccountCont", ["$scope", "$http", fu
 
     $scope.EquityBack = function (tabId) {
         window.location.href = '/Auditor/AuditorEquityLiabilities?TabNo=' + tabId;
+    };
+    $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
+        alert(tabId);
+        CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
     };
 
     $scope.AssetsBack = function (tabId) {

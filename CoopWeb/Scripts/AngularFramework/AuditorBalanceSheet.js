@@ -316,6 +316,9 @@ MasterMod.controller("auditorBalanceSheetCtrl", function ($scope, $http) {
 
     };
 
+    $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
+        CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
+    };
     // on page load
     $scope.OnPageLoad = function () {
 

@@ -11,7 +11,7 @@ MasterMod.controller("auditorAppropriationCtrl", function ($scope, $http) {
     $scope.AppropriationList = [];
     $scope.DrList = [];
     $scope.CrList = [];
-
+    $scope.SelectedTabId = 17;
     // on page load
     $scope.OnPageLoad = function () {
         $scope._language = 'en-us';
@@ -174,7 +174,7 @@ MasterMod.controller("auditorAppropriationCtrl", function ($scope, $http) {
         window.location.href = '/Auditor/AuditorBalanceSheet';
     };
     $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
-        AccountTabsCommonData.SelectAccountTab(tabId, pageKey, actionUrl, $scope);
+        CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
     };
 
     $scope.OnPageLoad();

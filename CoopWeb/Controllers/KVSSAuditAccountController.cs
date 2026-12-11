@@ -152,7 +152,7 @@ namespace Cooperative.Controllers
             ViewBag.SocietyId = Convert.ToInt32(authorizedSocietyId);
             ViewBag.FinancialYear = finYear; // Replace with your reporting-FY selection.
             ViewBag.AuditKVSSName = Session["AuditKVSSName"];
-            ViewBag.SelectedTabId = TabId;
+            TempData["TabNo"] = TabId;
             ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "KVSSAuditAccount");
             return View();
         }

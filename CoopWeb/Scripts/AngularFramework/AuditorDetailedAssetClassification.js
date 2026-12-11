@@ -18,6 +18,7 @@ app.controller('assetClassificationCtrl', ['$scope', '$http', '$timeout', functi
     $scope.SummaryList = [];
 
     $scope.translation = $scope.translation || {};
+    $scope.SelectedTabId = 10;
 
     // Set financial year ending year
     $scope.SetFinancialYearEnd = function () {
@@ -671,7 +672,9 @@ app.controller('assetClassificationCtrl', ['$scope', '$http', '$timeout', functi
         });
     };
 
-
+    $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
+        CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
+    };
 
     // =========================================================
     // SAVE AS DRAFT

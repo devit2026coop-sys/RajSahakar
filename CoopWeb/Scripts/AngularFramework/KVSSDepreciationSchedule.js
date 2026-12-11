@@ -1,11 +1,9 @@
 ﻿
-var MasterMod = angular.module('KVSSDepreciationScheduleMod',['angularUtils.directives.dirPagination']
+var MasterMod = angular.module('KVSSDepreciationScheduleMod', ['angularUtils.directives.dirPagination']
 );
 
 MasterMod.controller("KVSSDepreciationScheduleCtrl",
     function ($scope, $http) {
-
-
         $scope._language = 'en-us';
 
         $scope.rows = [];
@@ -18,10 +16,10 @@ MasterMod.controller("KVSSDepreciationScheduleCtrl",
         $scope.busy = false;
 
         $scope.societyId = 0;
-
+        $scope.SelectedTabId = 9;
         $scope.financialYear = "";
 
-        
+
         var fields = [
             "OpeningWDV",
             "AdditionsFull",
@@ -39,7 +37,7 @@ MasterMod.controller("KVSSDepreciationScheduleCtrl",
             "Sales"
         ];
 
-        
+
         function round(value) {
             return Math.round(
                 (value + Number.EPSILON) * 100
@@ -50,7 +48,7 @@ MasterMod.controller("KVSSDepreciationScheduleCtrl",
             return Number(value) || 0;
         }
 
-        
+
         $scope.OnPageLoad = function () {
 
             var society = document.getElementById("depSociety");
@@ -93,7 +91,7 @@ MasterMod.controller("KVSSDepreciationScheduleCtrl",
         };
 
         $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
-            AccountTabsCommonData.SelectAccountTab(tabId, pageKey, actionUrl, $scope);
+            CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
         };
 
         $scope.GetDepreciationSchedule = function () {
@@ -113,8 +111,8 @@ MasterMod.controller("KVSSDepreciationScheduleCtrl",
 
             ).then(function (response) {
 
-                var data = response.data; 
-                if (data.Success) { 
+                var data = response.data;
+                if (data.Success) {
                     $scope.rows = angular.isString(data.DataList)
                         ? JSON.parse(data.DataList)
                         : (data.DataList || []);
@@ -182,7 +180,7 @@ MasterMod.controller("KVSSDepreciationScheduleCtrl",
             $scope.GetDepreciationSchedule();
         };
 
-        
+
 
         $scope.calculate = function () {
 
@@ -217,7 +215,7 @@ MasterMod.controller("KVSSDepreciationScheduleCtrl",
                     sales
                 );
 
-               
+
                 var fullAmount =
                     openingWDV + additionsFull;
 
@@ -232,7 +230,7 @@ MasterMod.controller("KVSSDepreciationScheduleCtrl",
                     Math.max(0, sales - fullAmount)
                 );
 
-                
+
                 var fullDepreciation =
                     (fullBase * rate) / 100;
 
@@ -244,13 +242,13 @@ MasterMod.controller("KVSSDepreciationScheduleCtrl",
                     halfDepreciation
                 );
 
-               
+
                 item.ClosingWDV = round(
                     item.TotalValue -
                     item.Depreciation
                 );
 
-                
+
                 angular.forEach(fields, function (field) {
 
                     $scope.totals[field] = round(
@@ -262,7 +260,7 @@ MasterMod.controller("KVSSDepreciationScheduleCtrl",
             });
         };
 
-        
+
 
         $scope.ValidateData = function () {
 
@@ -322,7 +320,7 @@ MasterMod.controller("KVSSDepreciationScheduleCtrl",
                 if (assetName == 'Other Fixed Assets') {
                     item.Rate = 0;
                 }
-               
+
                 if (item.Rate == null &&
                     item.TotalValue > 0) {
 
@@ -393,7 +391,7 @@ MasterMod.controller("KVSSDepreciationScheduleCtrl",
                 });
             });
 
-            
+
             var model = {
 
                 SocietyId: $scope.societyId,
@@ -406,7 +404,7 @@ MasterMod.controller("KVSSDepreciationScheduleCtrl",
 
             };
 
-           
+
 
             var token = document.querySelector(
                 'input[name="__RequestVerificationToken"]'
@@ -455,7 +453,7 @@ MasterMod.controller("KVSSDepreciationScheduleCtrl",
 
                         alert(message);
                     }
-                     
+
                     window.location.href = "/Auditor/AuditorDetailedAssetClassification";
 
                 }
@@ -481,7 +479,7 @@ MasterMod.controller("KVSSDepreciationScheduleCtrl",
             });
         };
 
-        
+
         $scope.NextStep = function () {
             $scope.SaveDepreciationSchedule();
         };
@@ -492,7 +490,7 @@ MasterMod.controller("KVSSDepreciationScheduleCtrl",
             window.location.href = "/Auditor/AuditorBankReconciliotion";
         };
 
-       
+
         $scope.OnPageLoad();
 
     });

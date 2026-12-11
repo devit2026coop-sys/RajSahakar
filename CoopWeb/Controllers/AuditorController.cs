@@ -939,8 +939,8 @@ namespace Cooperative.Controllers
 
         public ActionResult AuditorPurchaseSale(int TabId = 5)
         {
-            ViewBag.SelectedTabId = TabId;
-            ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "AuditorPurchaseSale");
+            TempData["TabNo"] = TabId;
+            ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "AuditorPurchaseSale", "Stock List");
             return View();
         }
 
@@ -1029,10 +1029,12 @@ namespace Cooperative.Controllers
 
         public ActionResult AuditorEquityLiabilities(int TabId = 1)
         {
-            ViewBag.SelectedTabId = TabId;
-            ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "AuditorEquityLiabilities");
+            TempData["TabNo"] = TabId;
+            ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "AuditorEquityLiabilities", "Equity & Liabilities");
             return View();
         }
+
+         
 
         public ActionResult AuditorSaleLiabilities()
         {
@@ -1051,8 +1053,8 @@ namespace Cooperative.Controllers
                 TempData["Message"] = "Please select KVSS and Financial Year first.";
             }
 
-            ViewBag.SelectedTabId = TabId;
-            ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "AuditorliabilityAndIncome");
+            TempData["TabNo"] = TabId;
+            ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "AuditorliabilityAndIncome", "Liability & Income");
             return View();
 
         }
@@ -1063,8 +1065,8 @@ namespace Cooperative.Controllers
             {
                 TempData["Message"] = "Please select KVSS and Financial Year first.";
             }
-            ViewBag.SelectedTabId = TabId;
-            ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "AuditorAssestAndExpences");
+            TempData["TabNo"] = TabId;
+            ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "AuditorAssestAndExpences", "Assest & Expences");
             return View();
 
 
@@ -1079,15 +1081,16 @@ namespace Cooperative.Controllers
             return View();
         }
 
-
+        [HttpGet]
+        [ActionName("AuditorBankReconciliotionDetail")]
         public ActionResult AuditorBankReconciliotionDetail(int TabId = 8)
         {
             if (Convert.ToInt32(Session["KVSSId"] ?? 0) == 0 && string.IsNullOrEmpty(Convert.ToString(Session["FinancialYear"])))
             {
                 TempData["Message"] = "Please select KVSS and Financial Year first.";
             }
-            ViewBag.SelectedTabId = TabId;
-            ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "AuditorBankReconciliotionDetail");
+            TempData["TabNo"] = TabId;
+            ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "AuditorBankReconciliotionDetail", "Bank Reconciliotion");
             return View();
         }
 
@@ -1097,19 +1100,19 @@ namespace Cooperative.Controllers
         }
         public ActionResult AuditorDetailedAssetClassification(int TabId = 10)
         {
-            ViewBag.SelectedTabId = TabId;
-            ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "AuditorDetailedAssetClassification");
+            TempData["TabNo"] = TabId;
+            ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "AuditorDetailedAssetClassification", "Asset Classification");
             return View();
         }
         public ActionResult Auditorotherprovision(int TabId = 12)
         {
-            ViewBag.SelectedTabId = TabId;
-            ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "Auditorotherprovision");
+            TempData["TabNo"] = TabId;
+            ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "Auditorotherprovision", "Other Provision");
             return View();
         }
         public ActionResult AuditorBudget(int TabId = 13)
         {
-            ViewBag.SelectedTabId = TabId;
+            TempData["TabNo"] = TabId;
             ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "AuditorBudget");
             return View();
         }
@@ -1119,25 +1122,25 @@ namespace Cooperative.Controllers
         }
         public ActionResult AuditorTradeAccount(int TabId = 15)
         {
-            ViewBag.SelectedTabId = TabId;
+            TempData["TabNo"] = TabId;
             ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "AuditorTradeAccount");
             return View();
         }
         public ActionResult AuditorProfitAndLossAc(int TabId = 16)
         {
-            ViewBag.SelectedTabId = TabId;
+            TempData["TabNo"] = TabId;
             ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "AuditorProfitAndLossAc");
             return View();
         }
         public ActionResult AuditorAppropriation(int TabId = 17)
         {
-            ViewBag.SelectedTabId = TabId;
+            TempData["TabNo"] = TabId;
             ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "AuditorAppropriation");
             return View();
         }
         public ActionResult AuditorBalanceSheet(int TabId = 18)
-        {            
-            ViewBag.SelectedTabId = TabId;
+        {
+            TempData["TabNo"] = TabId;
             ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "AuditorBalanceSheet");
             return View();
         }
