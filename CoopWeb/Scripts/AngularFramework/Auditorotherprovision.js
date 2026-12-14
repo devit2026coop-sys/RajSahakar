@@ -22,7 +22,7 @@ app.controller('auditorotherprovisionCtrl', function ($scope, $http) {
     };
 
     $scope.ProvisionList = [];
-
+    $scope.SelectedTabId = 12;
     // Initialize form
     $scope.Initialize = function (kvssId, financialYear) {
 
@@ -254,7 +254,7 @@ app.controller('auditorotherprovisionCtrl', function ($scope, $http) {
     // SAVE AND NEXT
     $scope.NextStep = function () {
         $scope.SaveOtherProvision(false);
-        window.location.href = '/Auditor/AuditorAppropriation'; 
+        window.location.href = '/Auditor/AuditorAppropriation';
     };
 
 
@@ -265,6 +265,6 @@ app.controller('auditorotherprovisionCtrl', function ($scope, $http) {
     };
 
     $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
-        AccountTabsCommonData.SelectAccountTab(tabId, pageKey, actionUrl, $scope);
+        CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
     };
 });

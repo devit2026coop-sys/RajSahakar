@@ -15,6 +15,7 @@ MasterMod.controller("auditorAssestAndExpencesCtrl", function ($scope, $http) {
     $scope.FinYearName = "";
     $scope.KVSSId = 0;
     $scope.RedirectPage = "";
+    $scope.SelectedTabId = 7;
 
     $scope.OnPageLoad = function () {
         $scope._language = 'en-us';
@@ -46,7 +47,7 @@ MasterMod.controller("auditorAssestAndExpencesCtrl", function ($scope, $http) {
     };
 
     $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
-        AccountTabsCommonData.SelectAccountTab(tabId, pageKey, actionUrl, $scope);
+        CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
     };
 
     $scope.CalculteCreditAmt = function () {

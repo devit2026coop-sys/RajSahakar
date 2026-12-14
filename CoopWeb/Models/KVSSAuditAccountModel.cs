@@ -69,6 +69,7 @@ namespace Cooperative.Models
             public int SocietyId { get; set; }
             public string FinancialYear { get; set; }
             public int KVSSAuditAccountId { get; set; }
+            public int TabId { get; set; }
             public string EntryStatus { get; set; }
         }
 
@@ -76,6 +77,7 @@ namespace Cooperative.Models
         {
             public int ParticularId { get; set; }
             public int KVSSAuditAccountId { get; set; }
+            public int TabId { get; set; }
             public int? ParentParticularId { get; set; }
 
             public string ParticularNameHindi { get; set; }

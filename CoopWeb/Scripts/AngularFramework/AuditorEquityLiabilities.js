@@ -240,15 +240,23 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
 
 
     // Change selected tab
-    //$scope.SelectAccountTab = function (tabId) {
-    //    $scope.SelectedTabId = tabId;
-    //    $scope.GetAuditAccountHeaderMaster(tabId);
-    //};
-
     $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
-        debugger;
-        AccountTabsCommonData.SelectAccountTab(tabId, pageKey, actionUrl, $scope);
+
+        $scope.SelectedTabId = tabId;
+        if (tabId == 1 || tabId == 2) {
+            $scope.GetAuditAccountHeaderMaster(tabId);
+        }
+        else {
+
+            CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
+        }
+
     };
+
+    //$scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
+    //    debugger;
+    //    AccountTabsCommonData.SelectAccountTab(tabId, pageKey, actionUrl, $scope);
+    //};
 
     $scope.AdditionalRows = {};
 

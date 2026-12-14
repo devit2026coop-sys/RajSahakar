@@ -947,8 +947,7 @@ namespace Cooperative.Models
                     errors.Add("No Fixed Assets and Equipment data found.");
                 }
             }
-            catch (Exception ex) when (
-                ex is ExcelDataReader.Exceptions.ExcelReaderException
+            catch (Exception ex) when (ex is ExcelDataReader.Exceptions.ExcelReaderException
                 || ex is System.IO.IOException
                 || ex is System.Xml.XmlException
                 || ex is FormatException
@@ -1112,7 +1111,7 @@ namespace Cooperative.Models
                           AND a.IsSuccess = 1 AND a.FormatId = @FormatId
                         ORDER BY d.ExcelRow, d.SerialNo
                         OFFSET @Offset ROWS FETCH NEXT @Take ROWS ONLY;";
-                     cmd.Parameters.Add("@FormatId", SqlDbType.NVarChar, 100).Value = formatId;
+                    cmd.Parameters.Add("@FormatId", SqlDbType.NVarChar, 100).Value = formatId;
                     cmd.Parameters.Add("@Offset", SqlDbType.BigInt).Value = offset;
                     cmd.Parameters.Add("@Take", SqlDbType.Int).Value = take;
 
