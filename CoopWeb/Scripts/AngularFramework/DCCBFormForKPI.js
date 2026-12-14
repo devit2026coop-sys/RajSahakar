@@ -272,6 +272,7 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
 
 
 
+
     $scope.Calculates = function (item) {
         debugger;
 
@@ -283,20 +284,12 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
 
         var isAllowed = allowedIds.includes(Number(item.KPIIndicatorsId));
 
-        //if (achievement > target) {
-        //    alert("Achievement cannot be greater than Target.");
-        //    item.Achievement = "";
-        //    item.Progress = "0.00";
-        //    item.MarksObtained = "0.00";
-        //    return;
-        //}
-
         if (target === 0 && achievement === 0) {
             item.Progress = "0.00";
             item.MarksObtained = "0.00";
             return;
         }
-      
+       
         if (target === 0 && !isAllowed) {
             item.Progress = "0.00";
             item.MarksObtained = "0.00";
@@ -311,8 +304,12 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
 
         var progress = (achievement / target) * 100;
         item.Progress = progress.toFixed(2);
-        item.MarksObtained = ((progress * weightedMarks) / 100).toFixed(2);
+        var calculatedMarks = (progress * weightedMarks) / 100;
+        calculatedMarks = Math.min(calculatedMarks, weightedMarks);
+        calculatedMarks = Math.max(calculatedMarks, 0);
+        item.MarksObtained = calculatedMarks.toFixed(2);
     };
+
 
 
 

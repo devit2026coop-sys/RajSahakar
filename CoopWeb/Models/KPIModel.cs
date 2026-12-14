@@ -725,5 +725,110 @@ namespace Cooperative.Models
                 objDBAccess.CloseConnection();
             }
         }
+
+
+        public DataTable RevertPacsKPI(int pacsId, int branchId, int month, string revertRemark)
+        {
+            DataTable dt = new DataTable();
+
+            try
+            {
+                objDBAccess.OpenConnection();
+
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_RevertPacsKPI", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@PacsId", DBFactoryParameterType.Int, pacsId);
+                objDBAccess.AddParameterToCommand("@BranchId", DBFactoryParameterType.Int, branchId);
+                objDBAccess.AddParameterToCommand("@Month", DBFactoryParameterType.Int, month);
+                objDBAccess.AddParameterToCommand("@RevertRemark", DBFactoryParameterType.NVarchar, revertRemark);
+
+                dt = objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity() { PageName = "Cooperative.Models.KPIModel", FunctionName = "RevertPacsKPI()" }, ex);
+                throw;
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return dt;
+        }
+
+
+        public DataTable GetDCCBKPIDetails()
+        {
+            DataTable dt = new DataTable();
+
+            try
+            {
+                objDBAccess.OpenConnection();
+
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_GetDCCBTable", DBFactoryCommandType.PROCEDURE_COMMAND);
+                dt = objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity() { PageName = "Cooperative.Models.KPIModel", FunctionName = "GetDCCBKPIDetails()" }, ex);
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return dt;
+        }
+
+
+        public DataTable GetPacsListByBranch(int branchId = 0)
+        {
+            DataTable dt = new DataTable();
+
+            try
+            {
+                objDBAccess.OpenConnection();
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_GetBranchPACSList", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@BranchId", DBFactoryParameterType.Int, branchId);
+
+                dt = objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity() { PageName = "Cooperative.Models.KPIModel", FunctionName = "GetPacsKPIDetails()" }, ex);
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return dt;
+        }
+
+        public DataTable ApprovePacsKPI(int pacsId, int branchId, int month)
+        {
+            DataTable dt = new DataTable();
+
+            try
+            {
+                objDBAccess.OpenConnection();
+
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_ApprovePacsKPI", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@PacsId", DBFactoryParameterType.Int, pacsId);
+                objDBAccess.AddParameterToCommand("@BranchId", DBFactoryParameterType.Int, branchId);
+                objDBAccess.AddParameterToCommand("@Month", DBFactoryParameterType.Int, month);
+                dt = objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity() { PageName = "Cooperative.Models.KPIModel", FunctionName = "ApprovePacsKPI()" }, ex); throw;
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return dt;
+        }
     }
 }
