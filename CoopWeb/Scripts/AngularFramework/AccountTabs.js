@@ -1,6 +1,4 @@
-﻿
-
-let CommonData = (function () {
+﻿let CommonData = (function () {
     function AuditorActiveTab(tabId, pageKey, actionUrl, scope) {
 
         let currentPath = window.location.pathname.toLowerCase().replace(/\/$/, "");
@@ -15,7 +13,7 @@ let CommonData = (function () {
             }
         }
         else {
-            window.location.href = actionUrl + "?TabId=" + tabId;
+            window.location.href = actionUrl; //+ "?TabId=" + tabId;
         }
     }
     return {

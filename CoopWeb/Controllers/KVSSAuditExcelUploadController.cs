@@ -27,13 +27,11 @@ namespace Cooperative.Controllers
         AuditorModel _auditorService = new AuditorModel(new FileLogger());
 
         [HttpGet]
-        public ActionResult ShareCapitalPersonalExpences(int TabId = 14)
+        public ActionResult ShareCapitalPersonalExpences()
         {
             if (!(Session[SessionIdentity.Admin] is UserEntity))
                 return new HttpStatusCodeResult(401);
 
-
-            TempData["TabNo"] = TabId;
             ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "ShareCapitalPersonalExpences");
             return View();
         }

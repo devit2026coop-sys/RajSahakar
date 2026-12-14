@@ -15,7 +15,7 @@ MasterMod.controller("auditorBalanceSheetCtrl", function ($scope, $http) {
     //$scope.FinancialYear = '2025-26';
     $scope.KVSSSocietyID = 0;
     $scope.FinancialYear = "";
-    $scope.SelectedTabId = 1;
+    $scope.SelectedTabId = 18;
 
     // Change selected tab
     $scope.SelectAccountTab = function (tabId) {
@@ -24,7 +24,7 @@ MasterMod.controller("auditorBalanceSheetCtrl", function ($scope, $http) {
     };
 
     $scope.GoToPreviousTab = function () {
-        $scope.SelectedTabId = 1;
+        $scope.SelectedTabId = 18;
         $scope.GetAuditAccountHeaderMaster(1);
     };
 
@@ -67,7 +67,7 @@ MasterMod.controller("auditorBalanceSheetCtrl", function ($scope, $http) {
     $scope.GetParentHeaderTotal = function (parentHeaderId) {
 
         var total = 0;
-
+       
         // 1. Include custom entries directly under parent
         var parentRows = $scope.GetAdditionalRowsByHeader(parentHeaderId) || [];
 
@@ -316,8 +316,22 @@ MasterMod.controller("auditorBalanceSheetCtrl", function ($scope, $http) {
 
     };
 
+    //$scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
+    //    CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
+    //};
+
+
     $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
-        CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
+
+        $scope.SelectedTabId = tabId;
+        if (tabId == 18 || tabId == 19) {
+            $scope.GetAuditAccountHeaderMaster(tabId);
+        }
+        else {
+
+            CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
+        }
+
     };
     // on page load
     $scope.OnPageLoad = function () {
@@ -348,7 +362,7 @@ MasterMod.controller("auditorBalanceSheetCtrl", function ($scope, $http) {
                 });
 
         }
-        $scope.GetAuditAccountHeaderMaster($scope.SelectedTabId || 1);
+        $scope.GetAuditAccountHeaderMaster($scope.SelectedTabId || 18);
     };
 
     $scope.BackTo = function () {

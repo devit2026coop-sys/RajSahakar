@@ -18,7 +18,7 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
     $scope.HeaderList = [];
 
     //$scope.KVSSSocietyID = '128090';
-   
+    $scope.SelectedTabId = 1;
     $scope.SocietyList = [];
     $scope.FinancialYearList = [];
 
@@ -28,24 +28,31 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
         $scope._language = 'en-us';
         $(".se-pre-con").fadeIn("slow");
         if (_language == 'en-us') {
-            $http.get(SiteUrl + "/Translations/Translation_EN.json").success(function (data, status) {
-                $scope.translation = data;
-            }).error(function (data, status) {
-                alert("Error while translation");
-            });
+            $http.get(SiteUrl + "/Translations/Translation_EN.json").
+                success(function (data, status) {
+                    $scope.translation = data;
+                }).
+                error(function (data, status) {
+                    alert("Error while translation");
+                });
         }
         else {
-            $http.get(SiteUrl + "/Translations/Translation_HI.json").success(function (data, status) {
-                $scope.translation = data;
-            }).error(function (data, status) {
-                alert("Error while translation");
-            });
+            $http.get(SiteUrl + "/Translations/Translation_HI.json").
+                success(function (data, status) {
+                    $scope.translation = data;
+                }).
+                error(function (data, status) {
+                    alert("Error while translation");
+                });
 
             $scope.ClearAuditorForm = function () {
                 $scope.AuditorMaster = null;
                 $(".se-pre-con").fadeOut("slow");
 
             };
+
+
+
         }
 
 
@@ -63,12 +70,15 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
         $scope.GetSocietyBySSO();
 
         $scope.Department = [];
-        $http.get(SiteUrl + "/Master/GetMasterData/?MasterType=Department&MasterCode=-1").success(function (data, status) {
+        $http.get(SiteUrl + "/Master/GetMasterData/?MasterType=Department&MasterCode=-1").
 
-            $scope.Department = data;
-        }).error(function (data, status) {
-            $scope.Department = [];
-        });
+            success(function (data, status) {
+
+                $scope.Department = data;
+            }).
+            error(function (data, status) {
+                $scope.Department = [];
+            });
 
     };
 
@@ -231,32 +241,21 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
 
     // Change selected tab
     $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
-        debugger;
-       
+
         $scope.SelectedTabId = tabId;
-        if(tabId == 1 || tabId == 2)
-        {
+        if (tabId == 1 || tabId == 2) {
             $scope.GetAuditAccountHeaderMaster(tabId);
         }
-        else
-        {   
-            
+        else {
+
             CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
         }
-        
+
     };
 
     //$scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
-    //    alert(tabId);
-    //    $scope.SelectedTabId = tabId;
-    //    CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
-    //    console.log(CommonData.AuditorActiveTab);
-    //};
-
-    //$scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
-    //    alert(actionUrl);
-    //    CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
-
+    //    debugger;
+    //    AccountTabsCommonData.SelectAccountTab(tabId, pageKey, actionUrl, $scope);
     //};
 
     $scope.AdditionalRows = {};
@@ -726,7 +725,7 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
 
                 // Load headers after society list and selected ID are ready
                 if ($scope.KVSSSocietyID) {
-                    $scope.GetAuditAccountHeaderMaster($scope.SelectedTabId || 1);
+                    $scope.GetAuditAccountHeaderMaster(1);
                 }
 
                 $(".se-pre-con").fadeOut("slow");
@@ -790,14 +789,18 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
         }
 
         // Reload account headers for selected Financial Year
-        $scope.GetAuditAccountHeaderMaster($scope.SelectedTabId || 1);
+        $scope.GetAuditAccountHeaderMaster(
+            $scope.SelectedTabId || 1
+        );
     };
 
 
 
     $scope.GoToPreviousTab = function () {
+
         $scope.SelectedTabId = 1;
-        $scope.GetAuditAccountHeaderMaster($scope.SelectedTabId || 1);
+
+        $scope.GetAuditAccountHeaderMaster(1);
     };
 
     // end new js
@@ -927,7 +930,7 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
     $scope.borrowingsRemoveRow = function (index) {
         $scope.borrowingsRows.splice(index, 1);
     };
-   // console.log($scope.SelectedTabId);
+
     $scope.OnPageLoad();
     $scope.GetAllAuditorList();
 

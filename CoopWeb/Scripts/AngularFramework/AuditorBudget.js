@@ -145,7 +145,6 @@ MasterMod.controller("auditorBudgetCtrl", function ($scope, $http) {
                 alert("Error while saving.");
             });
     };
-
     $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
         CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
     };
@@ -159,4 +158,29 @@ MasterMod.controller("auditorBudgetCtrl", function ($scope, $http) {
 
     $scope.OnPageLoad();
 
+});
+MasterMod.directive('decimalOnly', function () {
+    return {
+        require: 'ngModel',
+        link: function (scope, element, attrs, ngModel) {
+            element.on('input', function () {
+                var value = this.value;
+                value = value.replace(/[^0-9.]/g, '');
+                var parts = value.split('.');
+                if (parts.length > 2) {
+                    value = parts[0] + '.' + parts.slice(1).join('');
+                }
+
+                if (parts.length > 1) {
+                    value = parts[0] + '.' + parts[1].substring(0, 2);
+                }
+
+                if (value !== this.value) {
+                    this.value = value;
+                    ngModel.$setViewValue(value);
+                    ngModel.$render();
+                }
+            });
+        }
+    };
 });

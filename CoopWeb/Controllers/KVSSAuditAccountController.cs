@@ -121,7 +121,7 @@ namespace Cooperative.Controllers
 
 
         [HttpGet]
-        public ActionResult KVSSAuditAccount(int TabId = 3)
+        public ActionResult KVSSAuditAccount()
         {
             int? KVSSId = 0;
             string finYear = "";
@@ -152,76 +152,45 @@ namespace Cooperative.Controllers
             ViewBag.SocietyId = Convert.ToInt32(authorizedSocietyId);
             ViewBag.FinancialYear = finYear; // Replace with your reporting-FY selection.
             ViewBag.AuditKVSSName = Session["AuditKVSSName"];
-            TempData["TabNo"] = TabId;
             ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "KVSSAuditAccount");
             return View();
         }
 
         [HttpGet]
-        public JsonResult GetAccount(
-     int societyId,
-     string financialYear,
-     int accountId)
+        public JsonResult GetAccount(int societyId, string financialYear, int accountId)
         {
             try
             {
                 // 1. Validate request
-                if (societyId <= 0 ||
-                    accountId <= 0 ||
-                    string.IsNullOrWhiteSpace(financialYear))
+                if (societyId <= 0 || accountId <= 0 || string.IsNullOrWhiteSpace(financialYear))
                 {
                     Response.StatusCode = 400;
-
-                    return Json(new
-                    {
-                        Success = false,
-                        Message = "Invalid request parameters."
-                    }, JsonRequestBehavior.AllowGet);
+                    return Json(new { Success = false, Message = "Invalid request parameters." }, JsonRequestBehavior.AllowGet);
                 }
 
                 // Enforce the same authorized society scope on reads and writes.
                 var authorized = Session["KVSSAuthorizedSocietyId"];
                 int allowedSocietyId;
-                if (authorized == null ||
-                    !int.TryParse(Convert.ToString(authorized), out allowedSocietyId) ||
-                    allowedSocietyId != societyId)
+                if (authorized == null || !int.TryParse(Convert.ToString(authorized), out allowedSocietyId) || allowedSocietyId != societyId)
                 {
                     Response.StatusCode = 403;
-                    return Json(new { Success = false, Message = "Society access denied." },
-                        JsonRequestBehavior.AllowGet);
+                    return Json(new { Success = false, Message = "Society access denied." }, JsonRequestBehavior.AllowGet);
                 }
 
                 var result = new KVSSAuditAccountResponseModel
                 {
                     Header = new KVSSAuditAccountHeaderModel(),
-
-                    Particulars =
-                        new List<KVSSAuditAccountParticularModel>(),
-
-                    Breakups =
-                        new List<KVSSAuditAccountBreakupModel>()
+                    Particulars = new List<KVSSAuditAccountParticularModel>(),
+                    Breakups = new List<KVSSAuditAccountBreakupModel>()
                 };
 
-                using (SqlConnection con =
-                    new SqlConnection(_connectionString))
-                using (SqlCommand cmd =
-                    new SqlCommand(
-                        "dbo.USP_GetKVSSAuditAccount", con))
+                using (SqlConnection con = new SqlConnection(_connectionString))
+                using (SqlCommand cmd = new SqlCommand("dbo.USP_GetKVSSAuditAccount", con))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-
-                    cmd.Parameters.Add(
-                        "@SocietyId", SqlDbType.Int
-                    ).Value = societyId;
-
-                    cmd.Parameters.Add(
-                        "@FinancialYear", SqlDbType.VarChar, 10
-                    ).Value = financialYear.Trim();
-
-                    cmd.Parameters.Add(
-                        "@KVSSAuditAccountId", SqlDbType.Int
-                    ).Value = accountId;
-
+                    cmd.Parameters.Add("@SocietyId", SqlDbType.Int).Value = societyId;
+                    cmd.Parameters.Add("@FinancialYear", SqlDbType.VarChar, 10).Value = financialYear.Trim();
+                    cmd.Parameters.Add("@KVSSAuditAccountId", SqlDbType.Int).Value = accountId;
                     con.Open();
 
                     using (SqlDataReader dr = cmd.ExecuteReader())
@@ -235,17 +204,11 @@ namespace Cooperative.Controllers
                             result.Header = new KVSSAuditAccountHeaderModel
                             {
                                 EntryId = GetLong(dr, "EntryId"),
-
                                 SocietyId = GetInt(dr, "SocietyId"),
-
-                                FinancialYear =
-                                    GetString(dr, "FinancialYear"),
-
-                                KVSSAuditAccountId =
-                                    GetInt(dr, "KVSSAuditAccountId"),
-
-                                EntryStatus =
-                                    GetString(dr, "EntryStatus")
+                                FinancialYear = GetString(dr, "FinancialYear"),
+                                KVSSAuditAccountId = GetInt(dr, "KVSSAuditAccountId"),
+                                TabId = GetInt(dr, "TabId"),
+                                EntryStatus = GetString(dr, "EntryStatus")
                             };
                         }
 
@@ -257,58 +220,24 @@ namespace Cooperative.Controllers
                         {
                             while (dr.Read())
                             {
-                                var item =
-                                    new KVSSAuditAccountParticularModel
-                                    {
-                                        ParticularId =
-                                            GetInt(dr, "ParticularId"),
-
-                                        KVSSAuditAccountId =
-                                            GetInt(dr, "KVSSAuditAccountId"),
-
-                                        ParentParticularId =
-                                            GetNullableInt(
-                                                dr, "ParentParticularId"),
-
-                                        ParticularNameHindi =
-                                            GetString(
-                                                dr, "ParticularNameHindi"),
-
-                                        ParticularNameEnglish =
-                                            GetString(
-                                                dr, "ParticularNameEnglish"),
-
-                                        EntrySide =
-                                            GetString(dr, "EntrySide"),
-
-                                        DisplayOrder =
-                                            GetInt(dr, "DisplayOrder"),
-
-                                        IsAmountApplicable =
-                                            GetBool(
-                                                dr, "IsAmountApplicable"),
-
-                                        IsBreakupAllowed =
-                                            GetBool(
-                                                dr, "IsBreakupAllowed"),
-
-                                        IsCalculated =
-                                            GetBool(
-                                                dr, "IsCalculated"),
-
-                                        IsActive =
-                                            GetBool(dr, "IsActive"),
-
-                                        DetailId =
-                                            GetLong(dr, "DetailId"),
-
-                                        Amount =
-                                            GetDecimal(dr, "Amount"),
-
-                                        PreviousYearAmount =
-                                            GetDecimal(
-                                                dr, "PreviousYearAmount")
-                                    };
+                                var item = new KVSSAuditAccountParticularModel
+                                {
+                                    ParticularId = GetInt(dr, "ParticularId"),
+                                    KVSSAuditAccountId = GetInt(dr, "KVSSAuditAccountId"),
+                                    TabId = GetInt(dr, "TabId"),
+                                    ParentParticularId = GetNullableInt(dr, "ParentParticularId"),
+                                    ParticularNameHindi = GetString(dr, "ParticularNameHindi"),
+                                    ParticularNameEnglish = GetString(dr, "ParticularNameEnglish"),
+                                    EntrySide = GetString(dr, "EntrySide"),
+                                    DisplayOrder = GetInt(dr, "DisplayOrder"),
+                                    IsAmountApplicable = GetBool(dr, "IsAmountApplicable"),
+                                    IsBreakupAllowed = GetBool(dr, "IsBreakupAllowed"),
+                                    IsCalculated = GetBool(dr, "IsCalculated"),
+                                    IsActive = GetBool(dr, "IsActive"),
+                                    DetailId = GetLong(dr, "DetailId"),
+                                    Amount = GetDecimal(dr, "Amount"),
+                                    PreviousYearAmount = GetDecimal(dr, "PreviousYearAmount")
+                                };
 
                                 result.Particulars.Add(item);
                             }
@@ -322,25 +251,14 @@ namespace Cooperative.Controllers
                         {
                             while (dr.Read())
                             {
-                                var breakup =
-                                    new KVSSAuditAccountBreakupModel
-                                    {
-                                        BreakupId =
-                                            GetLong(dr, "BreakupId"),
-
-                                        DetailId =
-                                            GetLong(dr, "DetailId"),
-
-                                        ParticularId =
-                                            GetInt(dr, "ParticularId"),
-
-                                        BreakupName =
-                                            GetString(dr, "BreakupName"),
-
-                                        Amount =
-                                            GetDecimal(dr, "Amount")
-                                    };
-
+                                var breakup = new KVSSAuditAccountBreakupModel
+                                {
+                                    BreakupId = GetLong(dr, "BreakupId"),
+                                    DetailId = GetLong(dr, "DetailId"),
+                                    ParticularId = GetInt(dr, "ParticularId"),
+                                    BreakupName = GetString(dr, "BreakupName"),
+                                    Amount = GetDecimal(dr, "Amount")
+                                };
                                 result.Breakups.Add(breakup);
                             }
                         }
@@ -348,61 +266,34 @@ namespace Cooperative.Controllers
                 }
 
                 // 2. Return AngularJS-compatible response
-                return Json(
-                    result,
-                    JsonRequestBehavior.AllowGet
-                );
+                return Json(result, JsonRequestBehavior.AllowGet);
             }
             catch (SqlException ex)
             {
-                Trace.TraceError(
-                    "KVSS GetAccount SQL Error: " + ex
-                );
-
+                Trace.TraceError("KVSS GetAccount SQL Error: " + ex);
                 Response.StatusCode = 500;
-
-                return Json(new
-                {
-                    Success = false,
-                    Message = "Database error while loading account."
-                }, JsonRequestBehavior.AllowGet);
+                return Json(new { Success = false, Message = "Database error while loading account." }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
-                Trace.TraceError(
-                    "KVSS GetAccount Error: " + ex
-                );
-
-                Response.StatusCode = 500;
-
-                return Json(new
-                {
-                    Success = false,
-                    Message = "Unable to load account details."
-                }, JsonRequestBehavior.AllowGet);
+                Trace.TraceError("KVSS GetAccount Error: " + ex); Response.StatusCode = 500;
+                return Json(new { Success = false, Message = "Unable to load account details." }, JsonRequestBehavior.AllowGet);
             }
         }
 
         [HttpPost]
         [ActionName("GetDepreciationSchedule")]
-        public JsonResult GetDepreciationSchedule(
-            int societyId, string financialYear)
+        public JsonResult GetDepreciationSchedule(int societyId, string financialYear)
         {
             DataTable Dt = null;
-
             int authorizedSocietyId = 0;
 
             if (Session["KVSSAuthorizedSocietyId"] != null)
             {
-                int.TryParse(
-                    Convert.ToString(Session["KVSSAuthorizedSocietyId"]),
-                    out authorizedSocietyId
-                );
+                int.TryParse(Convert.ToString(Session["KVSSAuthorizedSocietyId"]), out authorizedSocietyId);
             }
 
-            if (authorizedSocietyId <= 0 ||
-                authorizedSocietyId != societyId ||
-                string.IsNullOrWhiteSpace(financialYear))
+            if (authorizedSocietyId <= 0 || authorizedSocietyId != societyId || string.IsNullOrWhiteSpace(financialYear))
             {
                 return Json(new
                 {
@@ -411,14 +302,9 @@ namespace Cooperative.Controllers
                 }, JsonRequestBehavior.AllowGet);
             }
 
-            KVSSAuditAccountModel obj =
-                new KVSSAuditAccountModel(new FileLogger());
+            KVSSAuditAccountModel obj = new KVSSAuditAccountModel(new FileLogger());
 
-            Dt = obj.GetDepreciationSchedule(
-                authorizedSocietyId,
-                financialYear
-            );
-
+            Dt = obj.GetDepreciationSchedule(authorizedSocietyId, financialYear);
             return Json(new
             {
                 Success = true,
@@ -440,29 +326,21 @@ namespace Cooperative.Controllers
                 }
 
                 // Required for AJAX POST: anti-forgery cookie + request header.
-                System.Web.Helpers.AntiForgery.Validate(
-                    Request.Cookies[System.Web.Helpers.AntiForgeryConfig.CookieName] == null
-                        ? null
-                        : Request.Cookies[System.Web.Helpers.AntiForgeryConfig.CookieName].Value,
-                    Request.Headers["RequestVerificationToken"]);
-
+                System.Web.Helpers.AntiForgery.Validate(Request.Cookies[System.Web.Helpers.AntiForgeryConfig.CookieName] == null ? null : Request.Cookies[System.Web.Helpers.AntiForgeryConfig.CookieName].Value, Request.Headers["RequestVerificationToken"]);
                 var selectedSociety = Session["KVSSAuthorizedSocietyId"];
                 int societyId;
-                if (selectedSociety == null ||
-                    !int.TryParse(Convert.ToString(selectedSociety), out societyId))
+                if (selectedSociety == null || !int.TryParse(Convert.ToString(selectedSociety), out societyId))
                 {
                     Response.StatusCode = 403;
                     return Json(new { Success = false, Message = "Society access denied." });
                 }
 
-                if (model.KVSSAuditAccountId != 1 && model.KVSSAuditAccountId != 2)
+                if (model.KVSSAuditAccountId != 3 && model.KVSSAuditAccountId != 4)
                 {
                     Response.StatusCode = 400;
                     return Json(new { Success = false, Message = "Invalid account." });
                 }
-                if (String.IsNullOrWhiteSpace(model.FinancialYear) ||
-                    !System.Text.RegularExpressions.Regex.IsMatch(model.FinancialYear, @"^\d{4}-\d{2}$") ||
-                    model.Details == null || model.Details.Count == 0 ||
+                if (String.IsNullOrWhiteSpace(model.FinancialYear) || !System.Text.RegularExpressions.Regex.IsMatch(model.FinancialYear, @"^\d{4}-\d{2}$") || model.Details == null || model.Details.Count == 0 ||
                     (model.SaveMode != "Draft" && model.SaveMode != "Next"))
                 {
                     Response.StatusCode = 400;
@@ -476,10 +354,8 @@ namespace Cooperative.Controllers
 
                 var details = model.Details;
                 var breakups = model.Breakups ?? new List<KVSSAccountSaveBreakup>();
-                if (details.Any(x => x.ParticularId <= 0 || x.Amount < 0) ||
-                    details.Select(x => x.ParticularId).Distinct().Count() != details.Count ||
-                    breakups.Any(x => x.ParticularId <= 0 || x.Amount < 0 ||
-                                       String.IsNullOrWhiteSpace(x.BreakupName) || x.BreakupName.Length > 300))
+                if (details.Any(x => x.ParticularId <= 0 || x.Amount < 0) || details.Select(x => x.ParticularId).Distinct().Count() != details.Count ||
+                    breakups.Any(x => x.ParticularId <= 0 || x.Amount < 0 || String.IsNullOrWhiteSpace(x.BreakupName) || x.BreakupName.Length > 300))
                 {
                     Response.StatusCode = 400;
                     return Json(new { Success = false, Message = "Invalid particulars or breakup rows." });
@@ -545,34 +421,20 @@ namespace Cooperative.Controllers
         // COMMON SQL READER HELPERS
         // ============================================
 
-        private static int GetInt(
-            SqlDataReader dr, string column)
+        private static int GetInt(SqlDataReader dr, string column)
         {
             int index = dr.GetOrdinal(column);
-
-            return dr.IsDBNull(index)
-                ? 0
-                : Convert.ToInt32(dr.GetValue(index));
+            return dr.IsDBNull(index) ? 0 : Convert.ToInt32(dr.GetValue(index));
         }
-
-        private static int? GetNullableInt(
-            SqlDataReader dr, string column)
+        private static int? GetNullableInt(SqlDataReader dr, string column)
         {
             int index = dr.GetOrdinal(column);
-
-            return dr.IsDBNull(index)
-                ? (int?)null
-                : Convert.ToInt32(dr.GetValue(index));
+            return dr.IsDBNull(index) ? (int?)null : Convert.ToInt32(dr.GetValue(index));
         }
-
-        private static long GetLong(
-            SqlDataReader dr, string column)
+        private static long GetLong(SqlDataReader dr, string column)
         {
             int index = dr.GetOrdinal(column);
-
-            return dr.IsDBNull(index)
-                ? 0L
-                : Convert.ToInt64(dr.GetValue(index));
+            return dr.IsDBNull(index) ? 0L : Convert.ToInt64(dr.GetValue(index));
         }
 
         private static decimal GetDecimal(

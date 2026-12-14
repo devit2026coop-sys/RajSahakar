@@ -19,7 +19,7 @@ KVSSAuditAccountModule.controller("KVSSAuditAccountCont", ["$scope", "$http", fu
         return y + "-" + String(y + 1).slice(-2);
     };
     $scope.FinancialYear = $scope.PreviousFY($scope.ReportingFY);
-    $scope.AccountId = 1;
+    //$scope.AccountId = 1;
     $scope.EntryId = 0;
     $scope.EntryStatus = "Draft";
     $scope.AccountData = [];
@@ -122,9 +122,10 @@ KVSSAuditAccountModule.controller("KVSSAuditAccountCont", ["$scope", "$http", fu
         if (!$scope.SocietyId || !$scope.FinancialYear) { $scope.ErrorMessage = "Valid SocietyId and Financial Year required."; return; }
         $scope.IsLoading = true;
         $scope.ErrorMessage = "";
-        $http.get(API.Get, { params: { societyId: $scope.SocietyId, financialYear: $scope.FinancialYear, accountId: $scope.AccountId } })
+        $http.get(API.Get, { params: { societyId: $scope.SocietyId, financialYear: $scope.FinancialYear, accountId: $scope.SelectedTabId } })
             .then(function (response) {
                 var data = response.data || {};
+                console.log(data);
                 if (data.Success === false) throw new Error(data.Message || "Unable to load account.");
                 $scope.EntryId = Number((data.Header || {}).EntryId) || 0;
                 $scope.EntryStatus = (data.Header || {}).EntryStatus || "Draft";
@@ -261,7 +262,7 @@ KVSSAuditAccountModule.controller("KVSSAuditAccountCont", ["$scope", "$http", fu
         var grossProfit = Math.max(0, round(cr - dr)), grossLoss = Math.max(0, round(dr - cr));
         $scope.AccountData.forEach(function (item) {
             var type = balanceType(item);
-            if ($scope.AccountId === 1) {
+            if ($scope.SelectedTabId === 3) {
                 if (type === "grossprofit") item.Amount = grossProfit;
                 if (type === "grossloss") item.Amount = grossLoss;
             } else {
@@ -300,7 +301,7 @@ KVSSAuditAccountModule.controller("KVSSAuditAccountCont", ["$scope", "$http", fu
         });
         return {
             EntryId: $scope.EntryId, SocietyId: $scope.SocietyId, FinancialYear: $scope.FinancialYear,
-            KVSSAuditAccountId: $scope.AccountId, SaveMode: mode, Details: details, Breakups: breakups
+            KVSSAuditAccountId: $scope.SelectedTabId, SaveMode: mode, Details: details, Breakups: breakups
         };
     };
     $scope.SaveAccount = function (mode) {
@@ -322,8 +323,8 @@ KVSSAuditAccountModule.controller("KVSSAuditAccountCont", ["$scope", "$http", fu
             $scope.EntryId = Number(data.EntryId) || $scope.EntryId;
             $scope.EntryStatus = data.EntryStatus || "Draft";
             notify(data.Message || "Account saved successfully.");
-            if (mode === "Next" && $scope.AccountId === 1) {
-                $scope.AccountId = 2;
+            if (mode === "Next" && $scope.SelectedTabId === 3) {
+                $scope.SelectedTabId = 4;
                 $scope.GetAccount();
             } else {
                 // Reload persisted rows and fresh BreakupId values.
@@ -336,8 +337,9 @@ KVSSAuditAccountModule.controller("KVSSAuditAccountCont", ["$scope", "$http", fu
     $scope.SaveAsDraft = function () { $scope.SaveAccount("Draft"); };
     $scope.SaveAndNext = function () { $scope.SaveAccount("Next"); };
     $scope.ChangeAccount = function (id) {
-        if ($scope.IsLoading || $scope.IsSaving || $scope.AccountId === Number(id)) return;
-        $scope.AccountId = Number(id); $scope.GetAccount();
+        debugger;
+        if ($scope.IsLoading || $scope.IsSaving || $scope.SelectedTabId === Number(id)) return;
+        $scope.SelectedTabId = Number(id); $scope.GetAccount();
     };
     $scope.OnReportingFYChange = function () {
         var fy = $scope.PreviousFY($scope.ReportingFY);
@@ -354,8 +356,14 @@ KVSSAuditAccountModule.controller("KVSSAuditAccountCont", ["$scope", "$http", fu
         window.location.href = '/Auditor/AuditorEquityLiabilities?TabNo=' + tabId;
     };
     $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
-        alert(tabId);
-        CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
+        $scope.SelectedTabId = tabId;
+        if (tabId == 3 || tabId == 4) {
+            $scope.ChangeAccount($scope.SelectedTabId); (tabId);
+        } else {
+            CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
+            //$scope.ChangeAccount($scope.SelectedTabId);
+            //$scope.GetAccount();
+        }
     };
 
     $scope.AssetsBack = function (tabId) {
