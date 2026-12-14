@@ -4962,7 +4962,8 @@ namespace Cooperative.Models
         public decimal ClosingQty { get; set; }
         public decimal ClosingRate { get; set; }
         public decimal ClosingAmount { get; set; }
-         
+        public string ItemUnit { get; set; }
+
     }
 
     public class AuditSPRequest
@@ -5027,6 +5028,7 @@ namespace Cooperative.Models
     {
         public int HeaderId { get; set; }
         public decimal OpeningBalance { get; set; }
+        public decimal CurrentYearBalance { get; set; }
     }
 
 
@@ -5060,6 +5062,56 @@ namespace Cooperative.Models
     {
         public int HeaderId { get; set; }
         public int KVSSSocietyId { get; set; }
+    }
+
+
+    public class AssetClassificationSaveRequest
+    {
+        public int KVSSId { get; set; }
+        public int TabId { get; set; }
+        public string FinancialYear { get; set; }
+
+        public List<AssetClassificationDetailModel> Details { get; set; }
+    }
+
+    public class AssetClassificationDetailModel
+    {
+        public int HeaderId { get; set; }
+
+        public string NatureOfFacility { get; set; }
+
+        public DateTime? DateOfAdvance { get; set; }
+
+        public decimal Principal { get; set; }
+        public decimal Interest { get; set; }
+        public decimal TotalOverdue { get; set; }
+
+        public int? PeriodOfOutstanding { get; set; }
+
+        public decimal StandardAmount { get; set; }
+        public decimal SubStandardAmount { get; set; }
+
+        public decimal DoubtfulIAmount { get; set; }
+        public decimal DoubtfulIIAmount { get; set; }
+        public decimal DoubtfulIIIAmount { get; set; }
+
+        public decimal LossAssetAmount { get; set; }
+    }
+
+
+
+
+    public class AuditAssetClassificationSaveRequest
+    {
+        public int KVSSId { get; set; }
+
+        public string FinancialYear { get; set; }
+
+        public int? TabId { get; set; }
+
+        public bool IsDraft { get; set; }
+
+        public List<AuditAssetClassificationDetailRequest> Details { get; set; }
     }
 
     public class AuditAssetClassificationDetailRequest

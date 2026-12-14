@@ -165,10 +165,10 @@ GodownFormationActionMod.controller("GodownFormationActionCont", function ($scop
     };
 
     $scope.ViewTrail = function (proposalId) {
-        //$http.get(SiteUrl + "/Godown/GetProposalTrail?ProposalId=" + proposalId).success(function (result) {
-        //$scope.TrailList = result;
-        //$("#TrailModal").modal("show");
-        //});
+        $http.get(SiteUrl + "/Godown/GetProposalTrail?ProposalId=" + proposalId).success(function (result) {
+        $scope.TrailList = result;
+        $("#TrailModal").modal("show");
+        });
     };
 
     $scope.RegisteringSaveDocument = function (documentShortname, DocumentMasterId) {

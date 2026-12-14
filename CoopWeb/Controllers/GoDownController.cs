@@ -374,6 +374,29 @@ namespace Cooperative.Controllers
 
         }
 
+        [HttpGet]
+        public JsonResult GetProposalTrail(long ProposalId)
+        {
+            try
+            {
+                GodownModel model = new GodownModel();
+
+                var result = model.GetProposalTrail(ProposalId);
+
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception)
+            {
+                Response.StatusCode = 500;
+
+                return Json(new
+                {
+                    Success = false,
+                    Message = "Unable to fetch proposal trail."
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
 
         [HttpGet]
         [ActionName("GetGodownPropsalSchemeByListId")]

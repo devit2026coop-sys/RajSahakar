@@ -8,6 +8,7 @@ using sun.swing;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.Composition.Primitives;
+using System.Configuration;
 using System.Data;
 using System.Data.OleDb;
 using System.Data.SqlClient;
@@ -1661,9 +1662,72 @@ namespace Cooperative.Models
         }
         #endregion
 
+        public DataSet GetProposalTrail(long ProposalId)
+        {
+            DataSet ds = new DataSet();
+
+            try
+            {
+                objDBAccess.OpenConnection();
+
+                SqlCommand cmd = objDBAccess.CreateCommand(
+                    "USP_GetGodownProposalTrail",
+                    DBFactoryCommandType.PROCEDURE_COMMAND);
+
+                objDBAccess.AddParameterToCommand(
+                    "@ProposalId",
+                    DBFactoryParameterType.BigInt,
+                    ProposalId);
+
+                objDBAccess.AddParameterToCommand(
+                    "@UserId",
+                    DBFactoryParameterType.BigInt,
+                    _LoggedInUser.UserId);
+
+                objDBAccess.AddParameterToCommand(
+                    "@RoleId",
+                    DBFactoryParameterType.NVarchar,
+                    _LoggedInUser.RoleId);
+
+                objDBAccess.AddParameterToCommand(
+                    "@UserRoleDeptMappingId",
+                    DBFactoryParameterType.NVarchar,
+                    _LoggedInUser.UserRoleDeptMappingId);
+
+                ds = objDBAccess.GetDataSet();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity()
+                {
+                    PageName = "Cooperative.Models.GodownModel",
+                    FunctionName = "GetProposalTrail()"
+                }, ex);
+
+                throw;
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return ds;
+        }
+
     }
 
+    public class GodownTrailModel
+    {
+        public long ProposalId { get; set; }
 
+        public string Status { get; set; }
+
+        public string ActionBy { get; set; }
+
+        public string ActionDate { get; set; }
+
+        public string Remark { get; set; }
+    }
     public class SendFsEmailModel
     {
         public string ApplicationId { get; set; }

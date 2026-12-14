@@ -224,6 +224,12 @@ namespace Cooperative.Controllers
         }
 
         [HttpGet]
+        public ActionResult PLBDLoanApplicationAgeandAmountWiseList()
+        {
+            return View();
+        }
+
+        [HttpGet]
         public ActionResult PLBDLoanApplicationSectorWiseList()
         {
             return View();
@@ -6168,6 +6174,26 @@ namespace Cooperative.Controllers
 
         #endregion GetPLBDLoanApplicationPldbWiseList
 
+        #region GetPLBDLoanApplicationAgeandAmountWise
+
+        [HttpPost]
+        [ActionName("GetPLBDLoanApplicationAgeandAmountWise")]
+        public JsonResult GetPLBDLoanApplicationAgeandAmountWise(DataPagingModel Details)
+        {
+            try
+            {
+                MISModel objMisModel = new MISModel(new DBLogger());
+                var result = objMisModel.GetPLBDLoanApplicationAgeandAmountWise(ref Details);
+                return Json(new { status = true, data = result }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { status = false, message = ex.ToString() }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        #endregion GetPLBDLoanApplicationAgeandAmountWise
+
 
         #region GetPLBDLoanApplicationSectorWiseList
 
@@ -6386,13 +6412,13 @@ namespace Cooperative.Controllers
 
         [HttpPost]
         [ActionName("GetLoanApplicationPLDBCountDetail")]
-        public JsonResult GetLoanApplicationPLDBCountDetail(DataPagingModel Details, int pldbId, int branchId, int financialYearId, bool IsAvadhipaar)
+        public JsonResult GetLoanApplicationPLDBCountDetail(DataPagingModel Details, int pldbId, int branchId, int financialYearId, bool IsAvadhipaar, int Amount =0, int SectorId =0, int PurposeId =0)
         {
             try
             {
                 MISModel objMisModel = new MISModel(new DBLogger());
 
-                DataTable DT = objMisModel.GetLoanApplicationPLDBCountDetail(Details, pldbId, branchId, financialYearId, IsAvadhipaar);
+                DataTable DT = objMisModel.GetLoanApplicationPLDBCountDetail(Details, pldbId, branchId, financialYearId, IsAvadhipaar, Amount, SectorId, PurposeId);
 
                 return Json(new { DataList = COMMON_FUNCTION.DataTableToJSONWithJSONNet(DT), DataPaging = Details }, JsonRequestBehavior.AllowGet);
 
@@ -6782,13 +6808,13 @@ namespace Cooperative.Controllers
 
         [HttpPost]
         [ActionName("GetLoanApplicationStatusCountDetail")]
-        public JsonResult GetLoanApplicationStatusCountDetail(DataPagingModel Details, int pldbId, string statusType, int financialYearId, int branchId)
+        public JsonResult GetLoanApplicationStatusCountDetail(DataPagingModel Details, int pldbId, string statusType, int financialYearId, int branchId, int Amount = 0, int SectorId = 0, int PurposeId = 0,bool IsAvadhipaar =false)
         {
             try
             {
                 MISModel objMisModel = new MISModel(new DBLogger());
 
-                DataTable DT = objMisModel.GetLoanApplicationPLDBStatusCountDetail(Details, pldbId, statusType, financialYearId, branchId);
+                DataTable DT = objMisModel.GetLoanApplicationPLDBStatusCountDetail(Details, pldbId, statusType, financialYearId, branchId,Amount,SectorId,PurposeId, IsAvadhipaar);
 
                 return Json(new { DataList = COMMON_FUNCTION.DataTableToJSONWithJSONNet(DT), DataPaging = Details }, JsonRequestBehavior.AllowGet);
 
@@ -7157,9 +7183,9 @@ namespace Cooperative.Controllers
 
         [HttpPost]
         [ActionName("GetKPIReport")]
-        public string GetKPIReport(string KPIFor, int Month, string FY, int OfficeId, int DistrictId, int ResionId = 0, int DivisionId = 0 , string UnitResionId = "" , string ActId = "" , int DCCBId = 0)
+        public string GetKPIReport(string KPIFor, int Month, string FY, int OfficeId, int DistrictId, int ResionId = 0, int DivisionId = 0 , string UnitResionId = "" , string ActId = "")
         {
-            DataTable dt = new MISModel().GetKPIReport(KPIFor, Month, FY, OfficeId, DistrictId, ResionId, DivisionId, UnitResionId , ActId , DCCBId);
+            DataTable dt = new MISModel().GetKPIReport(KPIFor, Month, FY, OfficeId, DistrictId, ResionId, DivisionId, UnitResionId , ActId);
 
             return COMMON_FUNCTION.DataTableToJSONString(dt);
         }
@@ -7175,9 +7201,9 @@ namespace Cooperative.Controllers
 
         [HttpGet]
         [ActionName("GetKPIOverallRating")]
-        public string GetKPIOverallRating(string KPIFor, int Month, string FY, int OfficeId = 0, int DistrictId = 0, int DivisionId = 0, int ResionId = 0 , string UnitResionId = "" , string ActId = "" , int DCCBId = 0)
+        public string GetKPIOverallRating(string KPIFor, int Month, string FY, int OfficeId = 0, int DistrictId = 0, int DivisionId = 0, int ResionId = 0 , string UnitResionId = "" , string ActId = "")
         {
-            DataTable dt = new MISModel().GetKPIOverallRating(KPIFor, Month, FY, OfficeId, DistrictId, DivisionId, ResionId , UnitResionId , ActId, DCCBId);
+            DataTable dt = new MISModel().GetKPIOverallRating(KPIFor, Month, FY, OfficeId, DistrictId, DivisionId, ResionId , UnitResionId , ActId);
 
             return COMMON_FUNCTION.DataTableToJSONString(dt);
         }
