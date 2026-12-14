@@ -3774,7 +3774,7 @@ namespace Cooperative.Models
         {
             DataSet ds = new DataSet();
             try
-            {
+            {   
                 objDBAccess.OpenConnection();
                 SqlCommand cmd = objDBAccess.CreateCommand("USP_GetAuditBSHeaderMaster", DBFactoryCommandType.PROCEDURE_COMMAND);
                 objDBAccess.AddParameterToCommand("@TabId", DBFactoryParameterType.Int, tabId.HasValue ? (object)tabId.Value : DBNull.Value);
@@ -3800,6 +3800,11 @@ namespace Cooperative.Models
 
         public DataTable SaveAuditBalanceSheet(int kvssId, int tabId, string financialYear, long userId, DataTable details)
         {
+
+            if (tabId==18)
+            {
+                tabId = 1;
+            }
             DataTable dt = new DataTable();
             try
             {

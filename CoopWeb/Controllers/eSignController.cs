@@ -1488,7 +1488,7 @@ namespace Cooperative.Controllers
                     objGoDownModel.UpdateFSEsignProcess(Convert.ToInt32(responseModel.DocId));
                 }
 
-                result = objGoDownModel.UpdateAction(responseModel.DocId, responseModel.ReceiptNumber);
+                result = objGoDownModel.UpdateAction(responseModel.DocId, responseModel.ReceiptNumber, responseModel.PurposeOfLoanOther);
                 if (result > 0)
                     message = "Success";
                 else
