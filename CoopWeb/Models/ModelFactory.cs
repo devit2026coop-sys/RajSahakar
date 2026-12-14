@@ -728,6 +728,7 @@ namespace Cooperative.Models
         public string SSO_ID { get; set; }
         public int SocietyIdForAdministrativeDetails { get; set; }
         public bool IsSameCEOAddress { get; set; }
+        public int CurrentPacsId { get; set; } 
 
         public string AreaOfOperation { get; set; }
 
