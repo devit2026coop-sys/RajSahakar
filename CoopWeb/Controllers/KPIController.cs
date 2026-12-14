@@ -169,10 +169,10 @@ namespace Cooperative.Controllers
 
         [HttpGet]
         [ActionName("GetKPIDetails")]
-        public string GetSAKPIDetails(string FY = "", int officeId = 0, int? pldbId = 0, int month = 0, string kpiFor = "", int DistrictId = 0, int resionId = 0, string UnitResionId = "", int LoanBankId = 0)
+        public string GetSAKPIDetails(int officeId, int? pldbId, int month, string kpiFor, int DistrictId, int resionId = 0 , string UnitResionId = "")
         {
             bool isLocal = Request.Url.Host.Contains("localhost");
-            DataTable dt = new KPIModel().GetKPIAllDetails(FY, officeId, pldbId, month, kpiFor, DistrictId, isLocal, resionId, UnitResionId, LoanBankId);
+            DataTable dt = new KPIModel().GetKPIAllDetails(officeId, pldbId, month, kpiFor, DistrictId, isLocal, resionId, UnitResionId);
             return COMMON_FUNCTION.DataTableToJSONString(dt);
         }
 
