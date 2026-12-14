@@ -324,6 +324,7 @@ namespace Cooperative.Models
                 SqlCommand cmd = objDBAccess.CreateCommand("USP_GetGodownDetailsById", DBFactoryCommandType.PROCEDURE_COMMAND);
                 objDBAccess.AddParameterToCommand("@GodownId", DBFactoryParameterType.Int, godownId);
                 objDBAccess.AddParameterToCommand("@UserId", DBFactoryParameterType.Int, _LoggedInUser.UserId);
+                objDBAccess.AddParameterToCommand("@UserRoleDeptMappingId", DBFactoryParameterType.Int, _LoggedInUser.UserRoleDeptMappingId);
                 dt = objDBAccess.GetTable();
             }
             catch (Exception ex)
