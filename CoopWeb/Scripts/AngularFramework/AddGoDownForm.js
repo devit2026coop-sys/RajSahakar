@@ -803,7 +803,7 @@ Role.controller("Godown", function ($scope, $http, $window) {
             case "100":
             case "100 MT(Time Bound)":
                 $scope.godown.Amt = 1500000;
-                $scope.godown.TotalLandSize2 = 1500 
+                $scope.godown.TotalLandSize2 = 133.78 
                 break;
 
             case "250":
@@ -813,7 +813,7 @@ Role.controller("Godown", function ($scope, $http, $window) {
 
             case "500":
                 $scope.godown.Amt = 2500000;
-                $scope.godown.TotalLandSize2 = 133.78 
+                $scope.godown.TotalLandSize2 = 1500
                 break;
 
             default:
@@ -1067,6 +1067,7 @@ Role.controller("Godown", function ($scope, $http, $window) {
     };
 
     $scope.OnPageLoad = function () {
+        $scope.assemblyId = "0";
         $(".se-pre-con").fadeIn("slow");
         $(".se-pre-con").fadeOut("slow");
 
