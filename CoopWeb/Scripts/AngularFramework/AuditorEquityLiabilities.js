@@ -15,116 +15,68 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
     $scope.borrowingsRows = [];
     $scope.amt = { memberDepsoitAmt: "0" }
     $scope.TabList = [];
-    $scope.HeaderList = [];
+    $scope.HeaderList = []; 
 
-    //$scope.KVSSSocietyID = '128090';
-   
+    $scope.KVSSSocietyID = '0';
+    $scope.SelectedTabId = 1;
     $scope.SocietyList = [];
     $scope.FinancialYearList = [];
 
     // on page load
     $scope.OnPageLoad = function () {
-
+       // alert("hello");
         $scope._language = 'en-us';
         $(".se-pre-con").fadeIn("slow");
         if (_language == 'en-us') {
-            $http.get(SiteUrl + "/Translations/Translation_EN.json").success(function (data, status) {
-                $scope.translation = data;
-            }).error(function (data, status) {
-                alert("Error while translation");
-            });
+            $http.get(SiteUrl + "/Translations/Translation_EN.json").
+                success(function (data, status) {
+                    $scope.translation = data;
+                }).
+                error(function (data, status) {
+                    alert("Error while translation");
+                });
         }
         else {
-            $http.get(SiteUrl + "/Translations/Translation_HI.json").success(function (data, status) {
-                $scope.translation = data;
-            }).error(function (data, status) {
-                alert("Error while translation");
-            });
-
+            $http.get(SiteUrl + "/Translations/Translation_HI.json").
+                success(function (data, status) {
+                    $scope.translation = data;
+                }).
+                error(function (data, status) {
+                    alert("Error while translation");
+                }); 
+           
             $scope.ClearAuditorForm = function () {
                 $scope.AuditorMaster = null;
                 $(".se-pre-con").fadeOut("slow");
 
             };
+
+            
+
         }
 
 
-        // $scope.KVSSSocietyID = 0;
+        $scope.KVSSSocietyID = 0;
 
+         
 
-
-        //$scope.GetAuditAccountHeaderMaster(1);
-        //$scope.GetSocietyBySSO();
-        //$scope.GetSelectedSocietyName();
-        //$scope.SetFinancialYears();
-
-
-        $scope.SetFinancialYears();
+        $scope.GetAuditAccountHeaderMaster(1); 
         $scope.GetSocietyBySSO();
+        $scope.GetSelectedSocietyName();
+        $scope.SetFinancialYears(); 
 
         $scope.Department = [];
-        $http.get(SiteUrl + "/Master/GetMasterData/?MasterType=Department&MasterCode=-1").success(function (data, status) {
+        $http.get(SiteUrl + "/Master/GetMasterData/?MasterType=Department&MasterCode=-1").
 
-            $scope.Department = data;
-        }).error(function (data, status) {
-            $scope.Department = [];
-        });
+            success(function (data, status) {
+
+                $scope.Department = data;
+            }).
+            error(function (data, status) {
+                $scope.Department = [];
+            });
 
     };
-
-
-    $scope.ValidateDecimal = function (row) {
-        alert("hello");
-        if (!row) return;
-
-        var value = row.OpeningBalance;
-
-        if (value == null || value === '') return;
-
-        value = value.toString();
-
-        // Allow only numbers and decimal point
-        value = value.replace(/[^0-9.]/g, '');
-
-        // Allow only one decimal point
-        var parts = value.split('.');
-        if (parts.length > 2) {
-            value = parts[0] + '.' + parts.slice(1).join('');
-        }
-
-        parts = value.split('.');
-
-        // Maximum 2 decimal places
-        if (parts.length == 2) {
-            value = parts[0] + '.' + parts[1].substring(0, 2);
-        }
-
-        row.OpeningBalance = value;
-    };
-
-    //$scope.ValidateDecimal = function (row) {
-    //    if (!row) return;
-
-    //    var value = row.OpeningBalance;
-
-    //    if (value == null || value === '') return;
-
-    //    value = value.toString().replace(/[^0-9.]/g, '');
-
-    //    var parts = value.split('.');
-
-    //    if (parts.length > 2) {
-    //        value = parts[0] + '.' + parts[1];
-    //    }
-
-    //    parts = value.split('.');
-
-    //    if (parts.length === 2) {
-    //        value = parts[0] + '.' + parts[1].substring(0, 2);
-    //    }
-
-    //    row.OpeningBalance = value;
-    //};
 
 
 
@@ -137,9 +89,9 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
         }
 
         // Call GetAuditAccountHeaderMaster on dropdown change
-        $scope.GetAuditAccountHeaderMaster($scope.SelectedTabId || 1);
+        $scope.GetAuditAccountHeaderMaster($scope.SelectedTabId || 1 );
     };
-
+ 
     // Load tabs and parent/child headings from database
     $scope.GetAuditAccountHeaderMaster = function (tabId) {
 
@@ -155,23 +107,8 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
                 $scope.TabList = data.TabList || [];
                 $scope.HeaderList = data.HeaderList || [];
 
-
-                // Format database OpeningBalance values to 2 decimal places
-                angular.forEach($scope.HeaderList, function (item) {
-
-                    if (item.OpeningBalance !== null &&
-                        item.OpeningBalance !== undefined &&
-                        item.OpeningBalance !== '') {
-
-                        item.OpeningBalance = parseFloat(item.OpeningBalance).toFixed(2);
-                    }
-                    else {
-                        item.OpeningBalance = "0.00";
-                    }
-                });
-
                 // Set selected tab
-                if ($scope.TabList.length > 0) {
+                if ( $scope.TabList.length > 0) {
                     $scope.SelectedTabId = tabId;
                 }
 
@@ -230,34 +167,11 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
 
 
     // Change selected tab
-    $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
-        debugger;
-       
+    $scope.SelectAccountTab = function (tabId) {
         $scope.SelectedTabId = tabId;
-        if(tabId == 1 || tabId == 2)
-        {
-            $scope.GetAuditAccountHeaderMaster(tabId);
-        }
-        else
-        {   
-            
-            CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
-        }
-        
+        $scope.GetAuditAccountHeaderMaster(tabId);
     };
 
-    //$scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
-    //    alert(tabId);
-    //    $scope.SelectedTabId = tabId;
-    //    CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
-    //    console.log(CommonData.AuditorActiveTab);
-    //};
-
-    //$scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
-    //    alert(actionUrl);
-    //    CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
-
-    //};
 
     $scope.AdditionalRows = {};
 
@@ -383,12 +297,10 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
     };
 
 
-
     // Common save function
-    $scope.SaveOpeningBalanceRows = function (details, moveNext, customHeaderDetails) {
-        details = details || [];
-        customHeaderDetails = customHeaderDetails || [];
-        if (details.length === 0 && customHeaderDetails.length === 0) {
+    $scope.SaveOpeningBalanceRows = function (details, moveNext) {
+
+        if (!details || details.length === 0) {
             alert("No entries found to save.");
             return;
         }
@@ -397,31 +309,44 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
             KVSSId: $scope.KVSSSocietyID,
             TabId: $scope.SelectedTabId,
             FinancialYear: $scope.FinancialYear,
-            // Existing normal opening balances
-            Details: details,
-
-            // Newly added custom headings
-            CustomHeaderDetails: customHeaderDetails
+            Details: details
         };
 
         $(".se-pre-con").fadeIn("slow");
-        $http.post(SiteUrl + "Auditor/SaveAuditAccountOpeningBalance", request).success(function (response) {
+
+        $http.post(
+            SiteUrl + "Auditor/SaveAuditAccountOpeningBalance",
+            request
+        ).success(function (response) {
+
             $(".se-pre-con").fadeOut("slow");
+
             if (response.Status === 1) {
+
                 alert(response.Message);
+
                 if (moveNext) {
+                    // $scope.NextStep();
+
+                    // Find the next tab
                     var currentIndex = $scope.TabList.findIndex(function (tab) {
                         return tab.TabId == $scope.SelectedTabId;
                     });
-                    if (currentIndex !== -1 && currentIndex < $scope.TabList.length - 1) {
+
+                    if (currentIndex !== -1 &&
+                        currentIndex < $scope.TabList.length - 1) {
+
                         var nextTab = $scope.TabList[currentIndex + 1];
+
                         $scope.SelectAccountTab(nextTab.TabId);
-                    } else {
+                    }
+                    else {
                         window.location.href = "/KVSSAuditAccount/KVSSAuditAccount";
                     }
                 }
 
-            } else {
+            }
+            else {
                 alert(response.Message);
             }
 
@@ -437,177 +362,75 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
     // Save & Next button
     $scope.SaveAndNext = function () {
 
+
         if (!$scope.KVSSSocietyID || $scope.KVSSSocietyID == 0) {
             alert("Please select society.");
             return;
         }
-
-        // Existing normal opening balances
         var details = $scope.GetOpeningBalanceSaveDetails();
 
-        // Newly added custom headings
-        var customHeaderDetails = $scope.GetCustomHeaderSaveDetails();
+        $scope.SaveOpeningBalanceRows(details, true);
 
-        if (customHeaderDetails === null) {
-            return;
-        }
-
-        // Save both together
-        $scope.SaveOpeningBalanceRows(
-            details,
-            true,
-            customHeaderDetails
-        );
     };
 
 
 
 
-
-    $scope.GetCustomHeaderSaveDetails = function () {
-
-        var customHeaderDetails = [];
-        var isValid = true;
-
-        angular.forEach($scope.AdditionalRows, function (rows, parentHeaderId) {
-
-            angular.forEach(rows, function (row) {
-
-                var headerName = (row.HeaderName || "").trim();
-                var openingBalance = parseFloat(row.OpeningBalance) || 0;
-
-                // Skip completely empty rows
-                if (headerName === "" && openingBalance === 0) {
-                    return;
-                }
-
-                if (headerName === "") {
-                    alert("Please enter custom heading name.");
-                    isValid = false;
-                    return;
-                }
-
-                customHeaderDetails.push({
-                    HeaderId: row.HeaderId || 0,
-                    ParentHeaderId: parseInt(parentHeaderId, 10),
-                    SocietyTypeId: $scope.SocietyTypeId,
-                    HeaderNameEnglish: headerName,
-                    HeaderNameHindi: "",
-                    OpeningBalance: openingBalance
-                });
-
-            });
-
-        });
-
-        if (!isValid) {
-            return null;
-        }
-
-        return customHeaderDetails;
-    };
-
-
-
-
-    //$scope.GetParentHeaderTotal = function (parentHeaderId) {
-
-    //    var total = 0;
-
-    //    // 1. Include custom entries directly under parent
-    //    var parentRows = $scope.GetAdditionalRowsByHeader(parentHeaderId) || [];
-
-    //    angular.forEach(parentRows, function (row) {
-    //        total += parseFloat(row.OpeningBalance) || 0;
-    //    });
-
-    //    // 2. Get all children, grandchildren and further-level headings
-    //    var descendants = $scope.GetAllDescendants(parentHeaderId) || [];
-
-    //    angular.forEach(descendants, function (node) {
-
-    //        // Include this heading's opening balance
-    //        total += parseFloat(node.OpeningBalance) || 0;
-
-    //        // 3. Include custom entries under this heading
-    //        var customRows = $scope.GetAdditionalRowsByHeader(node.HeaderId) || [];
-
-    //        angular.forEach(customRows, function (row) {
-    //            total += parseFloat(row.OpeningBalance) || 0;
-    //        });
-
-    //    });
-
-    //    return total;
-    //};
-
-
-    //$scope.UpdateParentTotal = function (parentHeaderId) {
-    //    var total = 0;
-
-    //    var children = $scope.GetChildHeaders(parentHeaderId) || [];
-
-    //    angular.forEach(children, function (child) {
-    //        total += parseFloat(child.OpeningBalance) || 0;
-    //    });
-
-    //    var additionalRows = $scope.GetAdditionalRowsByHeader(parentHeaderId) || [];
-
-    //    angular.forEach(additionalRows, function (row) {
-    //        total += parseFloat(row.OpeningBalance) || 0;
-    //    });
-
-    //    var parent = $scope.HeaderList.find(function (item) {
-    //        return item.HeaderId == parentHeaderId;
-    //    });
-
-    //    if (parent) {
-    //        parent.TotalOpeningBalance = total;
-    //    }
-    //};
-
-    // Calculate total recursively for any header
-    $scope.GetHeaderTotal = function (headerId) {
+    $scope.GetParentHeaderTotal = function (parentHeaderId) {
 
         var total = 0;
 
-        var header = $scope.HeaderList.find(function (x) {
-            return x.HeaderId == headerId;
-        });
+        // 1. Include custom entries directly under parent
+        var parentRows = $scope.GetAdditionalRowsByHeader(parentHeaderId) || [];
 
-        if (header) {
-            total += parseFloat(header.OpeningBalance) || 0;
-        }
-
-        // Add custom rows under this heading
-        angular.forEach($scope.GetAdditionalRowsByHeader(headerId), function (row) {
+        angular.forEach(parentRows, function (row) {
             total += parseFloat(row.OpeningBalance) || 0;
         });
 
-        // Add all child heading totals
-        var children = $scope.GetChildHeaders(headerId) || [];
+        // 2. Get all children, grandchildren and further-level headings
+        var descendants = $scope.GetAllDescendants(parentHeaderId) || [];
 
-        angular.forEach(children, function (child) {
-            total += $scope.GetHeaderTotal(child.HeaderId);
+        angular.forEach(descendants, function (node) {
+
+            // Include this heading's opening balance
+            total += parseFloat(node.OpeningBalance) || 0;
+
+            // 3. Include custom entries under this heading
+            var customRows = $scope.GetAdditionalRowsByHeader(node.HeaderId) || [];
+
+            angular.forEach(customRows, function (row) {
+                total += parseFloat(row.OpeningBalance) || 0;
+            });
+
         });
 
         return total;
     };
 
-    $scope.GetParentHeaderTotal = function (parentHeaderId) {
-        return $scope.GetHeaderTotal(parentHeaderId);
-    };
 
-    $scope.UpdateParentTotal = function (headerId) {
-        var header = $scope.HeaderList.find(function (x) {
-            return x.HeaderId == headerId;
+    $scope.UpdateParentTotal = function (parentHeaderId) {
+        var total = 0;
+
+        var children = $scope.GetChildHeaders(parentHeaderId) || [];
+
+        angular.forEach(children, function (child) {
+            total += parseFloat(child.OpeningBalance) || 0;
         });
 
-        if (header) {
-            header.TotalOpeningBalance = $scope.GetHeaderTotal(headerId);
+        var additionalRows = $scope.GetAdditionalRowsByHeader(parentHeaderId) || [];
+
+        angular.forEach(additionalRows, function (row) {
+            total += parseFloat(row.OpeningBalance) || 0;
+        });
+
+        var parent = $scope.HeaderList.find(function (item) {
+            return item.HeaderId == parentHeaderId;
+        });
+
+        if (parent) {
+            parent.TotalOpeningBalance = total;
         }
     };
-
 
 
     $scope.SaveAdditionalRow = function (parentHeaderId, row) {
@@ -691,53 +514,27 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
         $(".se-pre-con").fadeIn("slow");
 
         $http.post(SiteUrl + "/Society/KVSSGSSbySSOD", {})
-            .then(function (response) {
+            .success(function (data, status) {
 
-                $scope.SocietyList = response.data || [];
+                $scope.TableData = data;
+                $scope.SocietyList = $scope.TableData;
 
-                // Convert SocietyID to number
-                angular.forEach($scope.SocietyList, function (item) {
-                    item.SocietyID = parseInt(item.SocietyID, 10);
-                });
+                // Select society from Session if available
+                if ($scope.SessionKVSSId != null &&
+                    $scope.SessionKVSSId != '' &&
+                    $scope.SessionKVSSId != 0) {
 
-                // Read the session value already assigned through Razor ng-init
-                var sessionSocietyId = parseInt($scope.KVSSSocietyID, 10);
-
-                if (!isNaN(sessionSocietyId) && sessionSocietyId > 0) {
-
-                    // Check whether the session society exists in the dropdown list
-                    var societyExists = $scope.SocietyList.some(function (item) {
-                        return item.SocietyID === sessionSocietyId;
-                    });
-
-                    if (societyExists) {
-                        $scope.KVSSSocietyID = sessionSocietyId;
-                    }
-                    else {
-                        console.log("Session Society ID not found in SocietyList:", sessionSocietyId);
-                    }
-                }
-                else {
-                    $scope.KVSSSocietyID = null;
-                }
-
-                console.log("Session KVSS ID:", $scope.KVSSSocietyID);
-                console.log("Society List:", $scope.SocietyList);
-
-                // Load headers after society list and selected ID are ready
-                if ($scope.KVSSSocietyID) {
-                    $scope.GetAuditAccountHeaderMaster($scope.SelectedTabId || 1);
+                    $scope.KVSSSocietyID = $scope.SessionKVSSId;
                 }
 
                 $(".se-pre-con").fadeOut("slow");
 
             })
-            .catch(function (error) {
+            .error(function (data, status) {
 
-                console.log("GetSocietyBySSO Error:", error);
-
-                $scope.SocietyList = [];
                 $(".se-pre-con").fadeOut("slow");
+                $scope.TableData = [];
+                $scope.SocietyList = [];
 
             });
     };
@@ -790,14 +587,18 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
         }
 
         // Reload account headers for selected Financial Year
-        $scope.GetAuditAccountHeaderMaster($scope.SelectedTabId || 1);
+        $scope.GetAuditAccountHeaderMaster(
+            $scope.SelectedTabId || 1
+        );
     };
 
 
 
     $scope.GoToPreviousTab = function () {
+
         $scope.SelectedTabId = 1;
-        $scope.GetAuditAccountHeaderMaster($scope.SelectedTabId || 1);
+
+        $scope.GetAuditAccountHeaderMaster(1);
     };
 
     // end new js
@@ -927,86 +728,10 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
     $scope.borrowingsRemoveRow = function (index) {
         $scope.borrowingsRows.splice(index, 1);
     };
-   // console.log($scope.SelectedTabId);
+
     $scope.OnPageLoad();
     $scope.GetAllAuditorList();
 
-});
-
-
-// Directive - outside controller
-MasterMod.directive('decimalInput', function () {
-
-    return {
-        restrict: 'A',
-        require: 'ngModel',
-
-        link: function (scope, element, attrs, ngModelCtrl) {
-
-            function validate(value) {
-
-                value = value || '';
-
-                // Allow only numbers and decimal point
-                value = value.replace(/[^0-9.]/g, '');
-
-                var parts = value.split('.');
-
-                // Allow only one decimal point
-                if (parts.length > 2) {
-                    value = parts[0] + '.' + parts.slice(1).join('');
-                }
-
-                parts = value.split('.');
-
-                // Maximum 2 decimal places
-                if (parts.length === 2) {
-                    value = parts[0] + '.' + parts[1].substring(0, 2);
-                }
-
-                return value;
-            }
-
-            // While typing
-            element.on('input', function () {
-
-                var value = validate(element.val());
-
-                element.val(value);
-
-                scope.$applyAsync(function () {
-                    ngModelCtrl.$setViewValue(value);
-                });
-            });
-
-            // When user leaves input
-            element.on('blur', function () {
-
-                var value = element.val();
-
-                if (value !== '') {
-
-                    var number = parseFloat(value);
-
-                    if (!isNaN(number)) {
-                        value = number.toFixed(2);
-
-                        element.val(value);
-
-                        scope.$applyAsync(function () {
-                            ngModelCtrl.$setViewValue(value);
-                            ngModelCtrl.$render();
-                        });
-                    }
-                }
-            });
-
-            scope.$on('$destroy', function () {
-                element.off('input');
-                element.off('blur');
-            });
-        }
-    };
 });
 
 

@@ -24,104 +24,18 @@ namespace Cooperative.Controllers
     public class KVSSAuditAccountController : BaseController
     {
         UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
-        AuditorModel _auditorService = new AuditorModel(new FileLogger());
         // GET: Auditor
         // ============================================
         // GET TRADING / PROFIT & LOSS ACCOUNT
         // ============================================
 
-        private readonly string _connectionString = ConfigurationManager.ConnectionStrings["wmsprod"].ConnectionString;
+        private readonly string _connectionString =
+            ConfigurationManager.ConnectionStrings[
+                "wmsprod"
+            ].ConnectionString;
 
         [HttpGet]
-        public ActionResult KVSSDepreciationSchedule(int TabId = 9)
-        {
-            int KVSSId = 0;
-            string finYear = "";
-            //
-            Session["FinancialYear"].ToString();
-            Session["KVSSId"].ToString();
-            //
-            if (Session["FinancialYear"] != null)
-            {
-                finYear = Convert.ToString(Session["FinancialYear"]);
-            }
-
-            if (Session["KVSSId"] != null)
-            {
-                int.TryParse(Convert.ToString(Session["KVSSId"]), out KVSSId);
-            }
-
-            if (KVSSId <= 0)
-            {
-                return new HttpStatusCodeResult(403, "Authorized society not selected.");
-            }
-
-            Session["KVSSAuthorizedSocietyId"] = KVSSId;
-
-            ViewBag.SocietyId = KVSSId;
-            ViewBag.FinancialYear = finYear;
-            ViewBag.AuditKVSSName = Session["AuditKVSSName"];
-
-            ViewBag.SelectedTabId = TabId;
-            TempData["AccountTabs"] = _auditorService.GetAuditorTabsList("AUDITOR", "KVSSDepreciationSchedule");
-            return View();
-        }
-
-        [HttpPost]
-        [ActionName("SaveDepreciationSchedule")]
-        public JsonResult SaveDepreciationSchedule(KVSSDepreciationSaveRequest model)
-        {
-            try
-            {
-                var loggedIn = (UserEntity)Session[SessionIdentity.Admin];
-                if (loggedIn == null)
-                    return Json(new { Success = false, Message = "Session expired." });
-
-                var cookie = Request.Cookies[System.Web.Helpers.AntiForgeryConfig.CookieName];
-                System.Web.Helpers.AntiForgery.Validate(cookie == null ? null : cookie.Value,
-                    Request.Headers["RequestVerificationToken"]);
-
-                int societyId;
-                string fy = Convert.ToString(Session["FinancialYear"]);
-                if (!int.TryParse(Convert.ToString(Session["KVSSAuthorizedSocietyId"]), out societyId)
-                    || societyId <= 0 || model == null || model.SocietyId != societyId
-                    || model.FinancialYear != fy || !System.Text.RegularExpressions.Regex.IsMatch(fy, @"^\d{4}-\d{2}$")
-                    || model.SaveMode != "Next" || !ModelState.IsValid || model.Rows == null || model.Rows.Count == 0)
-                    return Json(new { Success = false, Message = "Invalid society, financial year or request." });
-
-                if (model.Rows.Any(r => r == null || r.AssetId <= 0 || r.OpeningWDV < 0 || r.AdditionsFull < 0
-                    || r.AdditionsHalf < 0 || r.Sales < 0 || r.Sales > r.OpeningWDV + r.AdditionsFull + r.AdditionsHalf)
-                    || model.Rows.Select(r => r.AssetId).Distinct().Count() != model.Rows.Count)
-                    return Json(new { Success = false, Message = "Invalid asset amounts." });
-
-                KVSSAuditAccountModel obj = new KVSSAuditAccountModel(new FileLogger());
-                DataTable Dt = obj.SaveDepreciationSchedule(societyId, fy, model.Rows);
-                if (Dt == null || Dt.Rows.Count == 0)
-                    return Json(new { Success = false, Message = "Save procedure returned no result." });
-
-                return Json(new
-                {
-                    Success = true,
-                    EntryId = Convert.ToInt64(Dt.Rows[0]["EntryId"]),
-                    EntryStatus = Convert.ToString(Dt.Rows[0]["EntryStatus"]),
-                    Message = "Saved successfully."
-                });
-            }
-            catch (System.Web.Mvc.HttpAntiForgeryException)
-            {
-                return Json(new { Success = false, Message = "Security token expired. Refresh page." });
-            }
-            catch (Exception ex)
-            {
-                Trace.TraceError("SaveDepreciationSchedule: " + ex);
-                return Json(new { Success = false, Message = "Unable to save depreciation schedule." });
-            }
-        }
-
-
-
-        [HttpGet]
-        public ActionResult KVSSAuditAccount(int TabId = 3)
+        public ActionResult KVSSAuditAccount()
         {
             int? KVSSId = 0;
             string finYear = "";
@@ -152,16 +66,14 @@ namespace Cooperative.Controllers
             ViewBag.SocietyId = Convert.ToInt32(authorizedSocietyId);
             ViewBag.FinancialYear = finYear; // Replace with your reporting-FY selection.
             ViewBag.AuditKVSSName = Session["AuditKVSSName"];
-            TempData["TabNo"] = TabId;
-            ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "KVSSAuditAccount");
             return View();
         }
 
         [HttpGet]
         public JsonResult GetAccount(
-     int societyId,
-     string financialYear,
-     int accountId)
+            int societyId,
+            string financialYear,
+            int accountId)
         {
             try
             {
@@ -183,8 +95,7 @@ namespace Cooperative.Controllers
                 var authorized = Session["KVSSAuthorizedSocietyId"];
                 int allowedSocietyId;
                 if (authorized == null ||
-                    !int.TryParse(Convert.ToString(authorized), out allowedSocietyId) ||
-                    allowedSocietyId != societyId)
+                    !int.TryParse(Convert.ToString(authorized), out allowedSocietyId))
                 {
                     Response.StatusCode = 403;
                     return Json(new { Success = false, Message = "Society access denied." },
@@ -212,7 +123,7 @@ namespace Cooperative.Controllers
 
                     cmd.Parameters.Add(
                         "@SocietyId", SqlDbType.Int
-                    ).Value = societyId;
+                    ).Value = authorized;
 
                     cmd.Parameters.Add(
                         "@FinancialYear", SqlDbType.VarChar, 10
@@ -382,50 +293,6 @@ namespace Cooperative.Controllers
                 }, JsonRequestBehavior.AllowGet);
             }
         }
-
-        [HttpPost]
-        [ActionName("GetDepreciationSchedule")]
-        public JsonResult GetDepreciationSchedule(
-            int societyId, string financialYear)
-        {
-            DataTable Dt = null;
-
-            int authorizedSocietyId = 0;
-
-            if (Session["KVSSAuthorizedSocietyId"] != null)
-            {
-                int.TryParse(
-                    Convert.ToString(Session["KVSSAuthorizedSocietyId"]),
-                    out authorizedSocietyId
-                );
-            }
-
-            if (authorizedSocietyId <= 0 ||
-                authorizedSocietyId != societyId ||
-                string.IsNullOrWhiteSpace(financialYear))
-            {
-                return Json(new
-                {
-                    Success = false,
-                    Message = "Invalid society or financial year."
-                }, JsonRequestBehavior.AllowGet);
-            }
-
-            KVSSAuditAccountModel obj =
-                new KVSSAuditAccountModel(new FileLogger());
-
-            Dt = obj.GetDepreciationSchedule(
-                authorizedSocietyId,
-                financialYear
-            );
-
-            return Json(new
-            {
-                Success = true,
-                DataList = COMMON_FUNCTION.DataTableToJSONWithJSONNet(Dt)
-            }, JsonRequestBehavior.AllowGet);
-        }
-
 
         [HttpPost]
         public JsonResult SaveAccount(KVSSAccountSaveRequest model)

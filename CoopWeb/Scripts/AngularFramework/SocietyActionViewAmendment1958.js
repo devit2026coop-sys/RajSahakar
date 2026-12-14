@@ -111,7 +111,7 @@ CitizenModule.controller("SocietyActionViewCnt", function ($scope, $http) {
     // END : Call default functions on page
     // START Show Society Details
     $scope.ShowDetails = function (SID, IsFirst) {
-        //debugger;
+
         $scope.SocietyIdEnc = SID;
         $scope.divTabulation = false;
         $scope.divAddBtn = false;
@@ -125,7 +125,6 @@ CitizenModule.controller("SocietyActionViewCnt", function ($scope, $http) {
                 if (data.length > 0) {
 
                     var BasicDetails = data[0];
-                    //console.log('setup - 1', BasicDetails);
 
                     var AdministrativeDetails = [];
                     var OfficeDeatils = data;
@@ -196,7 +195,6 @@ CitizenModule.controller("SocietyActionViewCnt", function ($scope, $http) {
                     // if (BasicDetails.ResponseString != null && BasicDetails.ResponseString.length > 0 && BasicDetails.ResponseString != 'null' && BasicDetails.ResponseString != '') {
                     if (BasicDetails.ResponseString != undefined && BasicDetails.ResponseString != 'null' && BasicDetails.ResponseString != '') {
                         $scope.DivPayment = true;
-                        //console.table('BasicDetails.ResponseString', BasicDetails.ResponseString);
                         $scope.GetSocietyPaymentTransectin();
                         //alert('{"' + BasicDetails.ResponseString.replace(/\~/g, '":"').replace(/\^/g , '","')+'"}');
                         $scope.SocietyDetailsData.PaymentDetails = JSON.parse('{"' + BasicDetails.ResponseString.replace(/\~/g, '":"').replace(/\^/g, '","') + '"}');
@@ -216,7 +214,6 @@ CitizenModule.controller("SocietyActionViewCnt", function ($scope, $http) {
                     // alert($scope.SocietyDetailsData.PaymentDetails.TRANSACTIONSTATUSCODE + '---' + $scope.SocietyDetailsData.PaymentDetails.RECEIPTNO + '--' + $scope.SocietyDetailsData.PaymentDetails.TRANSACTIONID);
 
                     $scope.SocietyDetailsData.BasicDetails = BasicDetails;
-                    //console.table('$scope.SocietyDetailsData.BasicDetails', $scope.SocietyDetailsData.BasicDetails);
                     if ($scope.SocietyDetailsData.BasicDetails.BankPassBookFile != null && $scope.SocietyDetailsData.BasicDetails.BankPassBookFile != 'null' && $scope.SocietyDetailsData.BasicDetails.BankPassBookFile.length > 0 && $scope.SocietyDetailsData.BasicDetails.BankPassBookFile != '') {
                         $scope.showBankstatement = true;
                     }
@@ -679,7 +676,7 @@ CitizenModule.controller("SocietyActionViewCnt", function ($scope, $http) {
                 //old
                 data.forEach(function (item, index) {
                     //list.forEach(function (item, index) {
-                    //console.log('item', item);
+                    console.log('item', item);
                     if ($scope.TableData10All.filter(function (x) { return x.Name.replace(/ /g, '') == item.Name.replace(/ /g, '') }).length <= 0) {
                         $scope.TableData10All.push(item);
                     }
@@ -720,12 +717,10 @@ CitizenModule.controller("SocietyActionViewCnt", function ($scope, $http) {
 
     // START Show Workscope Details
     $scope.ShowDetailsWorkscope = function (SID, ValidationFlag) {
-        //debugger;
         $http.post(SiteUrl + "/Society/GetWorkscopeBySocietyId", { "SocietyId": SID, "EMitraTransactionId": $scope.EMitraTransactionId == undefined ? 0 : $scope.EMitraTransactionId }).
             success(function (data, status) {
                 $scope.WorkscopeDetailsData = [];
                 if (data.length > 0) {
-                    //console.table('showDetailWork', data);
                     $scope.lstSocietyWorkScope = data;
                     $scope.singlearray = data[0];
 
@@ -816,7 +811,6 @@ CitizenModule.controller("SocietyActionViewCnt", function ($scope, $http) {
     }
 
     $scope.GetSocietyAmendmentDocuments = function (SID, AmendmentId) {
-        //debugger;
         $http.post(SiteUrl + "/Society/GetSocietyAmendmentDocuments", { SocietyIdEnc: SID, AmendmentId: AmendmentId }).
             success(function (data, status) {
                 $scope.FileCollection = [];
@@ -865,10 +859,8 @@ CitizenModule.controller("SocietyActionViewCnt", function ($scope, $http) {
 
     $scope.SocietyPaymentTransectin = [];
     $scope.GetSocietyPaymentTransectin = function () {
-        //debugger;
         $http.post(SiteUrl + "/ApplicationFlow/GetSocietyPaymentTransectin", JSON.stringify({ Details: {}, SocietyIdENC: $scope.SocietyIDEnc })).
             success(function (data1, status) {
-                //console.table('GetSocietyPaymentTransectin', data1)
                 $scope.SocietyPaymentTransectin = [];
                 var dataa = JSON.parse(data1.DataList);
                 dataa.forEach(function (itm, index) {
@@ -893,7 +885,6 @@ CitizenModule.controller("SocietyActionViewCnt", function ($scope, $http) {
             success(function (data1, status) {
                 $scope.ApplicantDetails = [];
                 $scope.ApplicantDetails = JSON.parse(data1);
-                //console.table('ApplicantDetails', $scope.ApplicantDetails);
             }).
             error(function (data, status) {
 
@@ -1382,13 +1373,10 @@ CitizenModule.controller("SocietyActionViewCnt", function ($scope, $http) {
     }
 
     $scope.GetApplicationFlowSociety = function (SocietyIDEnc) {
-        //debugger;
         $scope.showLoader = true;
         $http.get("../ApplicationFlow/GetApplicationFlowSocietyAmendment1958/?SocietyIDEnc=" + SocietyIDEnc + "&AmendmentId=" + $scope.AmendmentId).
             success(function (data, status) {
-                //console.log('data-1', data);
                 $scope.ApplicationFlowSociety = data;
-                //console.log('$scope.ApplicationFlowSociety', $scope.ApplicationFlowSociety)
                 //$scope.BaseUserId = data.filter(x => x.StatusId == 3)[0].UserId;
                 $scope.BaseStatusId = data[0].StatusId;
                 //  alert(($scope.BaseUserId));
@@ -1525,9 +1513,7 @@ CitizenModule.controller("SocietyActionViewCnt", function ($scope, $http) {
 
     // eSign process 2.1 on 29-06-2026
     $scope.RedirectToESPportal = function () {
-        debugger;
         $scope.GenerateAmendmentCertificateLatter().then(function (data) {
-            debugger;
             $scope.dataPayload = data;
             $scope.esignData = {
                 SiteUrl: SiteUrl,
@@ -1550,10 +1536,9 @@ CitizenModule.controller("SocietyActionViewCnt", function ($scope, $http) {
                 alert("Not valid document");
                 return;
             }
-            console.log('esignData', $scope.esignData);
+
             EsignCommonData.validateEsign($http, $scope.esignData, function () {
                 EsignCommonData.startEsign($http, $scope.esignData, function (xml) {
-                    console.log('xml', xml);
                     EsignCommonData.redirectToESP(xml);
                 });
             });
@@ -1748,9 +1733,7 @@ CitizenModule.controller("SocietyActionViewCnt", function ($scope, $http) {
                     return;
                 }
                 EsignCommonData.validateEsign($http, $scope.esignData, function () {
-                    console.log($scope.esignData);
                     EsignCommonData.startEsign($http, $scope.esignData, function (xml) {
-                        console.log('xml', xml);
                         EsignCommonData.redirectToESP(xml);
                     });
                 });

@@ -69,6 +69,12 @@ namespace Cooperative.Controllers
             return View();
         }
 
+        [HttpGet]
+        public ActionResult DCCBFormForKPI()
+        {
+            return View();
+        }
+
         //old (running Live)
         //[HttpPost]
         //public int SaveKPIResult(List<KPIResultModel> model)
@@ -161,10 +167,10 @@ namespace Cooperative.Controllers
 
         [HttpGet]
         [ActionName("GetKPIDetails")]
-        public string GetSAKPIDetails(int officeId, int? pldbId, int month, string kpiFor, int DistrictId, int resionId = 0 , string UnitResionId = "")
+        public string GetSAKPIDetails(string FY = "" ,int officeId = 0, int? pldbId = 0, int month = 0, string kpiFor ="" , int DistrictId = 0, int resionId = 0, string UnitResionId = "" , int LoanBankId = 0)
         {
             bool isLocal = Request.Url.Host.Contains("localhost");
-            DataTable dt = new KPIModel().GetKPIAllDetails(officeId, pldbId, month, kpiFor, DistrictId, isLocal, resionId, UnitResionId);
+            DataTable dt = new KPIModel().GetKPIAllDetails(FY ,officeId, pldbId, month, kpiFor, DistrictId, isLocal, resionId, UnitResionId, LoanBankId);
             return COMMON_FUNCTION.DataTableToJSONString(dt);
         }
 
@@ -353,7 +359,45 @@ namespace Cooperative.Controllers
         }
 
         #endregion
+
+
+        [HttpGet]
+        [ActionName("GetPacsKPIList")]
+        public string GetPacsKPIList(int branchId)
+        {
+            DataTable dt = new KPIModel().GetPacsListByBranch(branchId);
+            return COMMON_FUNCTION.DataTableToJSONString(dt);
+        }
+
+        [HttpGet]
+        [ActionName("ApproveKPI")]
+        public string ApproveKPI(int pacsId, int branchId, int month)
+        {
+            DataTable dt = new KPIModel().ApprovePacsKPI(pacsId, branchId, month);
+
+            return COMMON_FUNCTION.DataTableToJSONString(dt);
+        }
+
+
+        [HttpGet]
+        [ActionName("RevertKPI")]
+        public string RevertKPI(int pacsId, int branchId, int month, string revertRemark)
+        {
+            DataTable dt = new KPIModel().RevertPacsKPI(pacsId, branchId, month, revertRemark);
+
+            return COMMON_FUNCTION.DataTableToJSONString(dt);
+        }
+
+        [HttpGet]
+        [ActionName("GetDCCBKPIDetails")]
+        public string GetDCCBKPIDetails()
+        {
+            DataTable dt = new KPIModel().GetDCCBKPIDetails();
+            return COMMON_FUNCTION.DataTableToJSONString(dt);
+        }
+
     }
+
 }
 
 

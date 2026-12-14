@@ -11,8 +11,9 @@ KVSSAuditAccountModule.controller("KVSSAuditAccountCont", ["$scope", "$http", fu
         if (typeof toastr !== "undefined") { error ? toastr.error(msg) : toastr.success(msg); }
         else { alert(msg); }
     };
-    $scope.SocietyId = Number(document.getElementById("hdnSocietyId").value) || 0;
-    $scope.ReportingFY = document.getElementById("hdnFinancialYear").value || "2026-27";
+
+    $scope.SocietyId = "1";// Number(document.getElementById("hdnSocietyId").value) || 0;
+    $scope.ReportingFY = "2026-27";// document.getElementById("hdnFinancialYear").value || "2026-27";
     $scope.PreviousFY = function (fy) {
         if (!validFY(fy)) return "";
         var y = Number(fy.substring(0, 4)) - 1;
@@ -32,7 +33,7 @@ KVSSAuditAccountModule.controller("KVSSAuditAccountCont", ["$scope", "$http", fu
     $scope.TotalDebit = 0;
     $scope.TotalCredit = 0;
     $scope.GrandTotal = 0;
-    $scope.SelectedTabId = 3;
+
     function childrenOf(id) {
         return $scope.AccountData.filter(function (x) { return Number(x.ParentParticularId) === Number(id); });
     }
@@ -303,7 +304,7 @@ KVSSAuditAccountModule.controller("KVSSAuditAccountCont", ["$scope", "$http", fu
             KVSSAuditAccountId: $scope.AccountId, SaveMode: mode, Details: details, Breakups: breakups
         };
     };
-    $scope.SaveAccount = function (mode) {
+    $scope.SaveAccount = function (mode) { 
         if ($scope.IsSaving || $scope.IsLoading || $scope.EntryStatus === "Final") return;
         $scope.CalculateAll();
         var error = validate(); if (error) { notify(error, true); return; }
@@ -349,18 +350,5 @@ KVSSAuditAccountModule.controller("KVSSAuditAccountCont", ["$scope", "$http", fu
         //window.history.back();
         window.location.href = '/Auditor/AuditorEquityLiabilities';
     };
-
-    $scope.EquityBack = function (tabId) {
-        window.location.href = '/Auditor/AuditorEquityLiabilities?TabNo=' + tabId;
-    };
-    $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
-        alert(tabId);
-        CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
-    };
-
-    $scope.AssetsBack = function (tabId) {
-        window.location.href = '/Auditor/AuditorEquityLiabilities?TabNo=' + tabId;
-    };
-
     $scope.GetAccount();
 }]);

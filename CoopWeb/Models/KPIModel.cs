@@ -189,6 +189,8 @@ namespace Cooperative.Models
                     objDBAccess.AddParameterToCommand("@ActId", DBFactoryParameterType.NVarchar, item.ActId);
                     objDBAccess.AddParameterToCommand("@MembershipDifference", DBFactoryParameterType.Float, item.MembershipDifference);
                     objDBAccess.AddParameterToCommand("@ShareCapitalDifference", DBFactoryParameterType.Float, item.ShareCapitalDifference);
+                    objDBAccess.AddParameterToCommand("@TotalLoaneeMember", DBFactoryParameterType.Int, item.TotalLoaneeMember);
+                    objDBAccess.AddParameterToCommand("@DCCCBId", DBFactoryParameterType.Int, _LoggedInUser.RoleId == 10228 ? item.DCCCBId : _LoggedInUser.RoleId == 10224 ? _LoggedInUser.GccId :0);
 
                     objDBAccess.ExecuteCommand();
                     Result++;
@@ -318,7 +320,7 @@ namespace Cooperative.Models
 
         }
 
-        public DataTable GetKPIAllDetails(int officeId, int? pldbId, int month, string kpiFor, int DistrictId, bool isDevelopment = false, int resionId = 0 , string UnitResionId = "")
+        public DataTable GetKPIAllDetails(string FY = "" ,int officeId = 0, int? pldbId = 0, int month = 0, string kpiFor="", int DistrictId = 0, bool isDevelopment = false, int resionId = 0, string UnitResionId = "", int LoanBankId = 0)
         {
             DataTable dt = new DataTable();
             UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
@@ -328,6 +330,7 @@ namespace Cooperative.Models
                 objDBAccess.OpenConnection();
 
                 SqlCommand cmd = objDBAccess.CreateCommand("USP_GetKPIResult", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@FY", DBFactoryParameterType.VARCHAR, FY);
                 objDBAccess.AddParameterToCommand("@OfficeId", DBFactoryParameterType.Int, officeId);
                 objDBAccess.AddParameterToCommand("@Month", DBFactoryParameterType.Int, month);
                 //local
@@ -339,6 +342,7 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@UnitResionId", DBFactoryParameterType.NVarchar, UnitResionId);
                 objDBAccess.AddParameterToCommand("@DivisionId", DBFactoryParameterType.NVarchar, _LoggedInUser.DivisionId);
                 objDBAccess.AddParameterToCommand("@UserId", DBFactoryParameterType.NVarchar, _LoggedInUser.UserId);
+                objDBAccess.AddParameterToCommand("@CCBId", DBFactoryParameterType.Int, _LoggedInUser.RoleId == 10228 ? LoanBankId : _LoggedInUser.RoleId == 10224 ? _LoggedInUser.GccId :0);
 
                 dt = objDBAccess.GetTable();
             }
@@ -725,5 +729,62 @@ namespace Cooperative.Models
                 objDBAccess.CloseConnection();
             }
         }
+
+
+        public DataTable RevertPacsKPI(int pacsId, int branchId, int month, string revertRemark)
+        {
+            DataTable dt = new DataTable();
+
+            try
+            {
+                objDBAccess.OpenConnection();
+
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_RevertPacsKPI", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@PacsId", DBFactoryParameterType.Int, pacsId);
+                objDBAccess.AddParameterToCommand("@BranchId", DBFactoryParameterType.Int, branchId);
+                objDBAccess.AddParameterToCommand("@Month", DBFactoryParameterType.Int, month);
+                objDBAccess.AddParameterToCommand("@RevertRemark", DBFactoryParameterType.NVarchar, revertRemark);
+
+                dt = objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity() { PageName = "Cooperative.Models.KPIModel", FunctionName = "RevertPacsKPI()" }, ex);
+                throw;
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return dt;
+        }
+
+
+        public DataTable GetDCCBKPIDetails()
+        {
+            DataTable dt = new DataTable();
+
+            try
+            {
+                objDBAccess.OpenConnection();
+
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_GetDCCBTable", DBFactoryCommandType.PROCEDURE_COMMAND);
+                dt = objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity() { PageName = "Cooperative.Models.KPIModel", FunctionName = "GetDCCBKPIDetails()" }, ex);
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return dt;
+        }
+
+
+
     }
 }
