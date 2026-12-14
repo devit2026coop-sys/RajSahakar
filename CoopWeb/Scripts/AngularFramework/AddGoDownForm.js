@@ -878,7 +878,21 @@ Role.controller("Godown", function ($scope, $http, $window) {
         return true;
     };
 
+    $scope.FilterMTCapacity = function (item) {
+
+        if ($scope.godown.SocietyType === "KVSS") {
+
+            var description = String(item.Lovdescription).trim();
+
+            return description === "250" || description === "500";
+        }
+
+        return true;
+    };
+
+
     $scope.OnSocietyChange = function () {
+        $scope.godown.MTCapacityId = "";
         $scope.district_MemberAdd = "";
         $scope.ddlblocki_MemberAdd = "";
         $scope.ddlGP_MemberAdd = "";
