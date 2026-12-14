@@ -337,7 +337,6 @@ KVSSAuditAccountModule.controller("KVSSAuditAccountCont", ["$scope", "$http", fu
     $scope.SaveAsDraft = function () { $scope.SaveAccount("Draft"); };
     $scope.SaveAndNext = function () { $scope.SaveAccount("Next"); };
     $scope.ChangeAccount = function (id) {
-        debugger;
         if ($scope.IsLoading || $scope.IsSaving || $scope.SelectedTabId === Number(id)) return;
         $scope.SelectedTabId = Number(id); $scope.GetAccount();
     };
