@@ -323,7 +323,7 @@ namespace Cooperative.Models
                 objDBAccess.OpenConnection();
                 SqlCommand cmd = objDBAccess.CreateCommand("USP_GetGodownDetailsById", DBFactoryCommandType.PROCEDURE_COMMAND);
                 objDBAccess.AddParameterToCommand("@GodownId", DBFactoryParameterType.Int, godownId);
-                objDBAccess.AddParameterToCommand("@UserId", DBFactoryParameterType.Int, _LoggedInUser.UserId);
+                objDBAccess.AddParameterToCommand("@UserId", DBFactoryParameterType.Int, _LoggedInUser.user);
                 dt = objDBAccess.GetTable();
             }
             catch (Exception ex)
@@ -367,7 +367,7 @@ namespace Cooperative.Models
                     strbld.Replace("##Village##", Convert.ToString(dr["VILLAGE_ENG"]));
                     strbld.Replace("##SanctionAmt##", Convert.ToString(dr["SanctionAmt"]));
                     strbld.Replace("##PresidentName##", Convert.ToString(dr["PresidentName"]));
-                    strbld.Replace("##SecretaryName##", Convert.ToString(dr["SecretaryName"]));
+                    strbld.Replace("##BranchNameEn##", Convert.ToString(dr["BranchNameEn"]));
                     strbld.Replace("##CCBName##", Convert.ToString(dr["CCBName"]));
                     strbld.Replace("##LandSize1##", "0");
                     strbld.Replace("##LandSize2##", "0");

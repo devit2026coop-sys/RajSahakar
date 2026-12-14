@@ -129,6 +129,25 @@ MasterMod.controller("SocietyLocationNCDCont", function ($scope, $rootScope, $ht
                     $(".se-pre-con").fadeOut("slow");
                     return;
                 }
+
+                //
+                var columnsToRemove = [
+                    "SocietyID",
+                    "SocietyCount",
+                    "ncd_district_code",
+                    "district_DISTRICT_LGCODE",
+                    "SocietiesDISTRICT_ID",
+                    "district_DISTRICT_ID",
+                    "IsApproved"
+                ];
+
+                allData = allData.map(function (item) {
+                    columnsToRemove.forEach(function (column) {
+                        delete item[column];
+                    });
+                    return item;
+                });
+                //
                 exportJsonToExcel(allData, "Society Location NCD Report List");
                 $(".se-pre-con").fadeOut("slow");
             })
@@ -141,8 +160,7 @@ MasterMod.controller("SocietyLocationNCDCont", function ($scope, $rootScope, $ht
     function exportJsonToExcel(data, fileName) {
 
         var excludedColumns = [
-            "SocietyId",
-            "ImageUrl"            
+            "SocietyId"           
         ];
         var exportData = data.map(function (item, index) {
 

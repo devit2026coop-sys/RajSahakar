@@ -388,7 +388,8 @@ GodownFormationActionMod.controller("GodownFormationActionCont", function ($scop
             AmendmendAmount: "",
             ReceiptNumber: status,
             Location: $scope.dataPayload[0].District,
-            Desination: $scope.Desination
+            Desination: $scope.Desination,
+            PurposeOfLoanOther: remark
         };
 
         if (!$scope.esignData.DocumentPath || !$scope.esignData.DocumentName) {
