@@ -274,7 +274,6 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
 
 
     $scope.Calculates = function (item) {
-        debugger;
 
         var target = parseFloat(item.Target) || 0;
         var achievement = parseFloat(item.Achievement) || 0;
@@ -309,9 +308,6 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
         calculatedMarks = Math.max(calculatedMarks, 0);
         item.MarksObtained = calculatedMarks.toFixed(2);
     };
-
-
-
 
     $scope.SetPreviousMonth = function () {
 

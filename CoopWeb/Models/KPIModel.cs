@@ -111,6 +111,7 @@ namespace Cooperative.Models
                     objDBAccess.AddParameterToCommand("@KPIIndicatorsId", DBFactoryParameterType.Int, item.KPIIndicatorsId);
                     objDBAccess.AddParameterToCommand("@Target", DBFactoryParameterType.Float, item.KPIIndicatorsTarget);
                     objDBAccess.AddParameterToCommand("@CCBId", DBFactoryParameterType.Int, item.CCBId);
+                    objDBAccess.AddParameterToCommand("@SocietyID", DBFactoryParameterType.Int, item.SocietyID);
                     objDBAccess.AddParameterToCommand("@KPI_MarksId", DBFactoryParameterType.Int, item.KPI_MarksId);
                     objDBAccess.AddParameterToCommand("@Achievement", DBFactoryParameterType.Float, item.KPIIndicatorsAchievement);
                     objDBAccess.AddParameterToCommand("@ProgressPercentage", DBFactoryParameterType.Float, item.ProgressPercentage);
@@ -120,7 +121,7 @@ namespace Cooperative.Models
                     objDBAccess.AddParameterToCommand("@CreatedBy", DBFactoryParameterType.Int, _LoggedInUser.UserId);
                     objDBAccess.AddParameterToCommand("@UserRoleMappingDepId", DBFactoryParameterType.Int, _LoggedInUser.UserRoleDeptMappingId);
                     objDBAccess.AddParameterToCommand("@OtherText", DBFactoryParameterType.NVarchar, item.OtherText);
-                    objDBAccess.AddParameterToCommand("@ProfitLossType", DBFactoryParameterType.NVarchar, item.ProfitLossType);                 
+                    objDBAccess.AddParameterToCommand("@ProfitLossType", DBFactoryParameterType.NVarchar, item.ProfitLossType);
                     //local
                     if (isDevelopment) { objDBAccess.AddParameterToCommand("@PLDBId", DBFactoryParameterType.Int, (_LoggedInUser.RoleId == 1 || _LoggedInUser.RoleId == 10235) ? item.PLDBId : _LoggedInUser.PLDBId); }
                     else
@@ -183,12 +184,32 @@ namespace Cooperative.Models
                             objDBAccess.AddParameterToCommand("@BODMeetingDate", DBFactoryParameterType.VARCHAR, BODMeetingdateformat);
                         }
 
+                        if (item.KPIIndicatorsId == 68)
+                        {
+                            string AGMConvenedDateformat = "";
+                            AGMConvenedDateformat = item.AGMConvenedDate.HasValue ? item.AGMConvenedDate.Value.ToString("yyyy-MM-dd") : null;
+                            objDBAccess.AddParameterToCommand("@AGMConvenedDate", DBFactoryParameterType.VARCHAR, AGMConvenedDateformat);
+                        }
+
+                        string godownCapacityJson = null;
+
+                        if (item.KPIFor == "PACS" && item.KPIIndicatorsId == 52)
+                        {
+                            godownCapacityJson = string.IsNullOrWhiteSpace(item.GodownCapacityJson) ? "[]" : item.GodownCapacityJson;
+                        }
+
+                        objDBAccess.AddParameterToCommand("@GodownCapacityJson", DBFactoryParameterType.NVarchar, godownCapacityJson);
+                        objDBAccess.AddParameterToCommand("@TotalGodownCapacity", DBFactoryParameterType.Float, item.KPIFor == "PACS" && item.KPIIndicatorsId == 52 ? item.TotalGodownCapacity : null);
+                        objDBAccess.AddParameterToCommand("@OtherActivitiesJson", DBFactoryParameterType.NVarchar, item.KPIIndicatorsId == 83 ? item.OtherActivitiesJson : null);
+                        objDBAccess.AddParameterToCommand("@StatusId", DBFactoryParameterType.Int, item.StatusId);
                     }
 
                     objDBAccess.AddParameterToCommand("@UnitResionId", DBFactoryParameterType.NVarchar, item.UnitResionId);
                     objDBAccess.AddParameterToCommand("@ActId", DBFactoryParameterType.NVarchar, item.ActId);
                     objDBAccess.AddParameterToCommand("@MembershipDifference", DBFactoryParameterType.Float, item.MembershipDifference);
                     objDBAccess.AddParameterToCommand("@ShareCapitalDifference", DBFactoryParameterType.Float, item.ShareCapitalDifference);
+                    objDBAccess.AddParameterToCommand("@TotalLoaneeMember", DBFactoryParameterType.Int, item.TotalLoaneeMember);
+                    objDBAccess.AddParameterToCommand("@DCCCBId", DBFactoryParameterType.Int, _LoggedInUser.RoleId == 10228 ? item.DCCCBId : _LoggedInUser.RoleId == 10224 ? _LoggedInUser.GccId :0);
 
                     objDBAccess.ExecuteCommand();
                     Result++;
@@ -303,6 +324,8 @@ namespace Cooperative.Models
                 objDBAccess.OpenConnection();
                 SqlCommand cmd = objDBAccess.CreateCommand("KPI_SocietyList", DBFactoryCommandType.PROCEDURE_COMMAND);
                 objDBAccess.AddParameterToCommand("@SSOID", DBFactoryParameterType.NVarchar, Obj.SSOID);
+                objDBAccess.AddParameterToCommand("@CurrentPacsId", DBFactoryParameterType.NVarchar, Obj.CurrentPacsId);
+                objDBAccess.AddParameterToCommand("@UserRoleDepMappingId", DBFactoryParameterType.NVarchar, _LoggedInUser.UserRoleDeptMappingId);
 
                 dt = objDBAccess.GetTable();
             }
@@ -318,7 +341,7 @@ namespace Cooperative.Models
 
         }
 
-        public DataTable GetKPIAllDetails(int officeId, int? pldbId, int month, string kpiFor, int DistrictId, bool isDevelopment = false, int resionId = 0 , string UnitResionId = "")
+        public DataTable GetKPIAllDetails(string FY = "" ,int officeId = 0, int? pldbId = 0, int month = 0, string kpiFor="", int DistrictId = 0, bool isDevelopment = false, int resionId = 0, string UnitResionId = "", int LoanBankId = 0)
         {
             DataTable dt = new DataTable();
             UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
@@ -328,6 +351,7 @@ namespace Cooperative.Models
                 objDBAccess.OpenConnection();
 
                 SqlCommand cmd = objDBAccess.CreateCommand("USP_GetKPIResult", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@FY", DBFactoryParameterType.VARCHAR, FY);
                 objDBAccess.AddParameterToCommand("@OfficeId", DBFactoryParameterType.Int, officeId);
                 objDBAccess.AddParameterToCommand("@Month", DBFactoryParameterType.Int, month);
                 //local
@@ -339,6 +363,7 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@UnitResionId", DBFactoryParameterType.NVarchar, UnitResionId);
                 objDBAccess.AddParameterToCommand("@DivisionId", DBFactoryParameterType.NVarchar, _LoggedInUser.DivisionId);
                 objDBAccess.AddParameterToCommand("@UserId", DBFactoryParameterType.NVarchar, _LoggedInUser.UserId);
+                objDBAccess.AddParameterToCommand("@CCBId", DBFactoryParameterType.Int, _LoggedInUser.RoleId == 10228 ? LoanBankId : _LoggedInUser.RoleId == 10224 ? _LoggedInUser.GccId :0);
 
                 dt = objDBAccess.GetTable();
             }
@@ -725,6 +750,55 @@ namespace Cooperative.Models
                 objDBAccess.CloseConnection();
             }
         }
+        public DataTable GetPacsListByBranch(int branchId = 0)
+        {
+            DataTable dt = new DataTable();
+
+            try
+            {
+                objDBAccess.OpenConnection();
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_GetBranchPACSList", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@BranchId", DBFactoryParameterType.Int, branchId);
+
+                dt = objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity() { PageName = "Cooperative.Models.KPIModel", FunctionName = "GetPacsKPIDetails()" }, ex);
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return dt;
+        }
+
+        public DataTable ApprovePacsKPI(int pacsId, int branchId, int month)
+        {
+            DataTable dt = new DataTable();
+
+            try
+            {
+                objDBAccess.OpenConnection();
+
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_ApprovePacsKPI", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@PacsId", DBFactoryParameterType.Int, pacsId);
+                objDBAccess.AddParameterToCommand("@BranchId", DBFactoryParameterType.Int, branchId);
+                objDBAccess.AddParameterToCommand("@Month", DBFactoryParameterType.Int, month);
+                dt = objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity() { PageName = "Cooperative.Models.KPIModel", FunctionName = "ApprovePacsKPI()" }, ex); throw;
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return dt;
+        }
 
 
         public DataTable RevertPacsKPI(int pacsId, int branchId, int month, string revertRemark)
@@ -771,57 +845,6 @@ namespace Cooperative.Models
             catch (Exception ex)
             {
                 objILogger.ErrorHandle(new ErrorLogEntity() { PageName = "Cooperative.Models.KPIModel", FunctionName = "GetDCCBKPIDetails()" }, ex);
-            }
-            finally
-            {
-                objDBAccess.CloseConnection();
-            }
-
-            return dt;
-        }
-
-
-        public DataTable GetPacsListByBranch(int branchId = 0)
-        {
-            DataTable dt = new DataTable();
-
-            try
-            {
-                objDBAccess.OpenConnection();
-                SqlCommand cmd = objDBAccess.CreateCommand("USP_GetBranchPACSList", DBFactoryCommandType.PROCEDURE_COMMAND);
-                objDBAccess.AddParameterToCommand("@BranchId", DBFactoryParameterType.Int, branchId);
-
-                dt = objDBAccess.GetTable();
-            }
-            catch (Exception ex)
-            {
-                objILogger.ErrorHandle(new ErrorLogEntity() { PageName = "Cooperative.Models.KPIModel", FunctionName = "GetPacsKPIDetails()" }, ex);
-            }
-            finally
-            {
-                objDBAccess.CloseConnection();
-            }
-
-            return dt;
-        }
-
-        public DataTable ApprovePacsKPI(int pacsId, int branchId, int month)
-        {
-            DataTable dt = new DataTable();
-
-            try
-            {
-                objDBAccess.OpenConnection();
-
-                SqlCommand cmd = objDBAccess.CreateCommand("USP_ApprovePacsKPI", DBFactoryCommandType.PROCEDURE_COMMAND);
-                objDBAccess.AddParameterToCommand("@PacsId", DBFactoryParameterType.Int, pacsId);
-                objDBAccess.AddParameterToCommand("@BranchId", DBFactoryParameterType.Int, branchId);
-                objDBAccess.AddParameterToCommand("@Month", DBFactoryParameterType.Int, month);
-                dt = objDBAccess.GetTable();
-            }
-            catch (Exception ex)
-            {
-                objILogger.ErrorHandle(new ErrorLogEntity() { PageName = "Cooperative.Models.KPIModel", FunctionName = "ApprovePacsKPI()" }, ex); throw;
             }
             finally
             {
