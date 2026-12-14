@@ -149,10 +149,10 @@ GodownFormationActionMod.controller("GodownFormationActionCont", function ($scop
         return true;
 
     }
-    $scope.UpdateAction = function (applicationId, Status) {
+    $scope.UpdateAction = function (applicationId, Status,remark) {
         var selectedApplicationId = applicationId;
         if (selectedApplicationId) {
-            $http.post(SiteUrl + "Godown/UpdateAction", { selectedApplications: selectedApplicationId, Status: Status })
+            $http.post(SiteUrl + "Godown/UpdateAction", { selectedApplications: selectedApplicationId, Status: Status,Remark : remark })
                 .success(function (data, status) {
                     alert(_language == 'en-us' ? 'Application status has been Updated.\n' : 'आवेदन की स्थिति अपडेट की गई है\n');
                     window.location.reload();
@@ -284,6 +284,7 @@ GodownFormationActionMod.controller("GodownFormationActionCont", function ($scop
 
     $scope.CheckSelection = function (item) {
         if (item != null) {
+            document.getElementById("divremark").style.display = "block";
             $scope.selectedParams = item;
             $scope.IsApproveNforward = true;
             $scope.btnText = $scope.selectedParams.NextStatus;
@@ -294,30 +295,30 @@ GodownFormationActionMod.controller("GodownFormationActionCont", function ($scop
 
 
     // eSign process 2.1 on 20-07-2026
-    $scope.RedirectToESPportal = function (status) {
+    $scope.RedirectToESPportal = function (status,remark) {
         debugger;
         $scope.ApplicationId = $("input[name='SelectedApplication']:checked").val() ?? 0;
-        if (status == 19) { $scope.GenerateASViewPath($scope.ApplicationId, status); }
+        if (status == 19) { $scope.GenerateASViewPath($scope.ApplicationId, status, remark); }
         else if (status == 20) {
-            $scope.ASGenerateEsign($scope.ApplicationId, status);
+            $scope.ASGenerateEsign($scope.ApplicationId, status, remark);
         }
         else if (status == 2 || status == 3 || status == 4) {
-            $scope.GenerateOTPForEsign($scope.ApplicationId, status);
+            $scope.GenerateOTPForEsign($scope.ApplicationId, status, remark);
         }
         else if (status == 21) {
             debugger;
-            $scope.GenerateFsViewPath($scope.ApplicationId, status, $scope.FsType)
+            $scope.GenerateFsViewPath($scope.ApplicationId, status, $scope.FsType, remark)
         }
         else if (status == 22) {
-            $scope.FSGenerateEsign($scope.ApplicationId, status, $scope.FsType)
+            $scope.FSGenerateEsign($scope.ApplicationId, status, $scope.FsType, remark)
         }
         else {
-            $scope.UpdateAction($scope.ApplicationId, status);
+            $scope.UpdateAction($scope.ApplicationId, status, remark);
         }
     }
 
 
-    $scope.GenerateOTPForEsign = function (applicationId, status) {
+    $scope.GenerateOTPForEsign = function (applicationId, status,remark) {
         $scope.Remark = "";
         $scope.Desination = "";
         $scope.docType = "";
@@ -366,7 +367,7 @@ GodownFormationActionMod.controller("GodownFormationActionCont", function ($scop
         });
     };
 
-    $scope.ASGenerateEsign = function (applicationId, nextStatus) {
+    $scope.ASGenerateEsign = function (applicationId, nextStatus,remark) {
         $scope.GenerateAS(applicationId, nextStatus).then(function (response) {
             $scope.dataPayload = response.data;
             if (!$scope.dataPayload.Success) {
@@ -415,7 +416,7 @@ GodownFormationActionMod.controller("GodownFormationActionCont", function ($scop
         });
     };
 
-    $scope.GenerateASViewPath = function (applicationId, nextStatus) {
+    $scope.GenerateASViewPath = function (applicationId, nextStatus,remark) {
         return $http.get(SiteUrl + "/Godown/GenerateASPDF?ApplicationId=" + applicationId + "&nextStatusId=" + nextStatus).success(function (data, status) {
             if (data.Success) {                       
                 ShowOkMessage("", "AS generated successfully.", function () {
@@ -436,7 +437,7 @@ GodownFormationActionMod.controller("GodownFormationActionCont", function ($scop
     };
 
     // Fs eSign process on 06-10-2026
-    $scope.GenerateFsViewPath = function (applicationId, nextStatus, type) {
+    $scope.GenerateFsViewPath = function (applicationId, nextStatus, type,remark) {
         return $http.get(SiteUrl + "/Godown/GenerateFSPdfByTemplate?ApplicationId=" + applicationId + "&nextStatusId=" + nextStatus + "&fsType=" + type).success(function (data, status) {
             if (data.Success) {
                 ShowOkMessage("", "FS generated successfully.", function () {
@@ -451,7 +452,7 @@ GodownFormationActionMod.controller("GodownFormationActionCont", function ($scop
             alert("Something went wrong.");
         });
     };
-    $scope.FSGenerateEsign = function (applicationId, nextStatus, fsType) {
+    $scope.FSGenerateEsign = function (applicationId, nextStatus, fsType,remark) {
         $scope.GenerateFS(applicationId, nextStatus, fsType).then(function (response) {
             $scope.dataPayload = response.data;
             if (!$scope.dataPayload.Success) {

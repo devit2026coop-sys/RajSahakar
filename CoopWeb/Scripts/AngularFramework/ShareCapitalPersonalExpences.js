@@ -19,7 +19,7 @@
                 $scope.historyError = "";
                 $scope.historyHasNextPage = false;
                 $scope.records = null;
-
+                $scope.SelectedTabId = 14;
                 $scope.loadHistory = function (page) {
                     var request = ++historyRequest;
                     var format = $scope.selectedFormat;
@@ -182,6 +182,10 @@
                         $scope.busy = false;
                         $scope.loadHistory(1);
                     });
+                };
+
+                $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
+                    CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
                 };
             }
         ]);

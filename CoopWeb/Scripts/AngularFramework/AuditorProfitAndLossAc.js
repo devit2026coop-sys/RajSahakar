@@ -12,7 +12,7 @@ MasterMod.controller("auditorProfitAndLossAcCtrl", function ($scope, $http) {
     $scope.ProfitAndLossList = [];
     $scope.DrList = [];
     $scope.CrList = [];
-
+    $scope.SelectedTabId = 16;
     // on page load
     $scope.OnPageLoad = function () {
         $scope._language = 'en-us';
@@ -79,7 +79,9 @@ MasterMod.controller("auditorProfitAndLossAcCtrl", function ($scope, $http) {
             return x.EntrySide == 'Cr';
         });
     };
-
+    $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
+        CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
+    };
     $scope.BackTo = function () {
         window.location.href = '/Auditor/AuditorTradeAccount';
     };
