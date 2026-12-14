@@ -552,7 +552,7 @@ namespace Cooperative.Models
     public class SocietyRegistrationEntity
     {
         public int SocietyID { get; set; }
-        public int CurrentPacsId { get; set; }
+        
         public string SocietyIDEnc { get; set; }
         public string RegistrationNo { get; set; }
         public string OldRegistrationNo { get; set; }
