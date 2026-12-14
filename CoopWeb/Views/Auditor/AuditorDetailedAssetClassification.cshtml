@@ -1,5 +1,6 @@
-﻿<script src="~/Scripts/AngularFramework/AuditorDetailedAssetClassification.js?v=@DateTime.Now.Ticks"></script>
-
+﻿
+<script src="~/Scripts/AngularFramework/AccountTabs.js?v=@DateTime.Now.Ticks"></script>
+<script src="~/Scripts/AngularFramework/AuditorDetailedAssetClassification.js?v=@DateTime.Now.Ticks"></script>
 
 <style>
     table.devtable {
@@ -28,27 +29,6 @@
             vertical-align: middle;
         }
 
-        table.devtable tbody .add,
-        table.devtable tbody .remove {
-            display: inline-flex;
-            border-radius: 50%;
-            color: #fff;
-            cursor: pointer;
-            width: 35px;
-            height: 35px;
-            justify-content: center;
-            align-items: center;
-            border: 0;
-        }
-
-        table.devtable tbody .add {
-            background-color: #198754;
-        }
-
-        table.devtable tbody .remove {
-            background-color: #dc3545;
-        }
-
     .section-row th {
         background: #e7f2f1;
         color: #075b55;
@@ -57,7 +37,8 @@
         padding: 11px 14px;
     }
 
-    .total-row th, .total-row td {
+    .total-row th,
+    .total-row td {
         background: #006159;
         color: #fff;
         font-weight: 800;
@@ -73,6 +54,7 @@
         min-width: 125px;
     }
 
+    /* Main tabs and buttons */
     .top-tbs-btn {
         display: flex;
         align-items: center;
@@ -80,48 +62,93 @@
         margin-bottom: 15px;
         flex-wrap: wrap;
         gap: 10px;
+        width: 100%;
     }
 
-    .custom-tbls-tabs {
-        margin-bottom: 0;
-        border-bottom: 1px solid #9f9f9f;
-        display: flex;
+    /* Account tabs wrapper */
+    .account-tabs-wrapper {
+        flex: 1 1 600px;
+        min-width: 0;
+        max-width: 100%;
+        overflow: visible !important;
     }
 
-        .custom-tbls-tabs > li {
-            margin-bottom: -2px;
+        /* Horizontal scrolling */
+        .account-tabs-wrapper .nav-tabs {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            overflow-x: scroll !important;
+            overflow-y: hidden !important;
+            white-space: nowrap;
+            width: 100%;
+            max-width: 100%;
+            scrollbar-width: auto;
+            scrollbar-color: #777 #e5e5e5;
+            padding-bottom: 5px;
+            -webkit-overflow-scrolling: touch;
         }
 
-            .custom-tbls-tabs > li > a {
-                color: #444;
-                font-weight: 600;
-                border: 1px solid transparent !important;
-                border-bottom: 2px solid transparent !important;
-                margin-right: 0;
-                background: transparent;
-                border-radius: 4px 4px 0 0;
-                padding: 8px 20px;
-                line-height: 24px;
-                cursor: pointer;
+            .account-tabs-wrapper .nav-tabs > li {
+                flex: 0 0 auto !important;
+                float: none !important;
+                white-space: nowrap;
+                margin-bottom: -2px;
             }
 
-            .custom-tbls-tabs > li.active > a,
-            .custom-tbls-tabs > li.active > a:hover {
-                color: #168f98;
-                background: #fff;
-                border: 1px solid #9f9f9f !important;
-                border-bottom: 2px solid #fff !important;
-                font-weight: 700;
+                .account-tabs-wrapper .nav-tabs > li > a {
+                    display: block;
+                    white-space: nowrap;
+                    color: #444;
+                    font-weight: 600;
+                    border: 1px solid transparent !important;
+                    border-bottom: 2px solid transparent !important;
+                    margin-right: 0;
+                    background: transparent;
+                    border-radius: 4px 4px 0 0;
+                    padding: 8px 20px;
+                    line-height: 24px;
+                    cursor: pointer;
+                }
+
+                    .account-tabs-wrapper .nav-tabs > li > a:hover {
+                        background: #e3e3e3;
+                        color: #168f98;
+                    }
+
+                .account-tabs-wrapper .nav-tabs > li.active > a,
+                .account-tabs-wrapper .nav-tabs > li.active > a:hover,
+                .account-tabs-wrapper .nav-tabs > li.active > a:focus {
+                    color: #168f98;
+                    background: #fff;
+                    border: 1px solid #9f9f9f !important;
+                    border-bottom: 2px solid #fff !important;
+                    font-weight: 700;
+                }
+
+            /* Chrome and Edge scrollbar */
+            .account-tabs-wrapper .nav-tabs::-webkit-scrollbar {
+                height: 12px !important;
+                display: block !important;
+                -webkit-appearance: none;
             }
+
+            .account-tabs-wrapper .nav-tabs::-webkit-scrollbar-track {
+                background: #e5e5e5;
+                border-radius: 6px;
+            }
+
+            .account-tabs-wrapper .nav-tabs::-webkit-scrollbar-thumb {
+                background: #777;
+                border-radius: 6px;
+                border: 2px solid #e5e5e5;
+            }
+
+                .account-tabs-wrapper .nav-tabs::-webkit-scrollbar-thumb:hover {
+                    background: #444;
+                }
 
     .tab-content.custom-tbls-tab-content {
         padding: 0;
-    }
-
-    .asset-section-title {
-        background: #e7f2f1;
-        color: #075b55;
-        font-weight: bold;
     }
 
     .asset-table-wrapper {
@@ -138,99 +165,95 @@
 </style>
 
 <div ng-app="assetClassificationMod"
-     ng-controller="assetClassificationCtrl" ng-init="KVSSSocietyID = '@(Session["KVSSId"] == null ? "" : Session["KVSSId"].ToString())';
-           SessionFinancialYear = '@(Session["FinancialYear"] == null ? "" : Session["FinancialYear"].ToString())'"
+     ng-controller="assetClassificationCtrl"
+     ng-init="
+        KVSSSocietyID = '@(Session["KVSSId"] == null ? "" : Session["KVSSId"].ToString())';
+        FinancialYear = '@(Session["FinancialYear"] == null ? "" : Session["FinancialYear"].ToString())'"
      ng-cloak>
 
-
-
     <div class="page">
-        <div class="col-md-12">
 
+        <div class="col-md-12">
 
             <h4 class="citizen-dash-head ng-binding"
                 style="font-weight:bold; position:relative;">
-                Assest classification
-                @*KRAY VIKRAY SAHAKARI SAMITI (KVSS) - क्रय-विक्रय सहकारी समिति*@
+
+                KRAY VIKRAY SAHAKARI SAMITI (KVSS) - क्रय-विक्रय सहकारी समिति
 
                 <strong ng-if="KVSSSocietyID != '0'"
                         style="color:#1899a0; position:absolute; left:50%; transform:translateX(-50%);">
-                    <b style="color:black;font-size:14px;"> Name of KVSS:</b>  @Session["AuditKVSSName"]
+
+                    <b style="color:black;font-size:14px;">
+                        Name of KVSS:
+                    </b>
+
+                    @Session["AuditKVSSName"]
+
                 </strong>
+
             </h4>
 
-
-
             <div class="devpage-breadcrumb">
+
                 <ul class="page-breadcrumb">
+
                     <li>
                         <i class="fa fa-home"></i>
-                        <a href="#"> {{translation.Home}}</a>
+                        <a href="#">{{translation.Home}}</a>
                         <i class="fa fa-angle-right"></i>
                     </li>
+
                     <li>
                         <span>{{translation.New}}</span>
                         <i class="fa fa-angle-right"></i>
                         <span>Detailed Asset Classification</span>
                     </li>
+
                 </ul>
+
             </div>
 
             <div class="citizen-dash-head">
 
+                <!-- SHARED ACCOUNT TABS AND ACTION BUTTONS -->
+                <div style="display:flex; gap:10px; justify-content:end; align-items:center; flex-wrap:wrap;">
+
+                    <div>
+                        <strong>Financial Year:</strong>
+
+                        <span style="font-weight:bold;color:#1899a0;">
+                            <label>@Session["FinancialYear"]</label>
+                        </span>
+                    </div>
+
+                    <button class="btn btn-primary dev-btn"
+                            ng-click="SaveAndNext()">
+                        Save & Next
+                    </button>
+
+                    <button class="btn btn-primary dev-btn"
+                            ng-click="BackTo()">
+                        Back
+                    </button>
+
+                </div>
                 <div class="top-tbs-btn">
 
-                    <ul class="nav nav-tabs custom-tbls-tabs">
-                        <li ng-class="{active: SelectedViewTab == 1}">
-                            <a ng-click="SelectViewTab(1)">
-                                Detailed Classification
-                            </a>
-                        </li>
+                    <div class="account-tabs-wrapper"
+                         ng-if="KVSSSocietyID && KVSSSocietyID != 0">
 
-                        <li ng-class="{active: SelectedViewTab == 2}">
-                            <a ng-click="SelectViewTab(2)">
-                                Classification Summary
-                            </a>
-                        </li>
-                    </ul>
+                        @Html.Partial("_AccountTabs", ViewBag.AccountTabs as IEnumerable<Cooperative.Models.AuditorTabModel>)
 
-                    <div style="display: flex; gap: 10px; justify-content: end; margin-bottom: 15px;">
-
-
-                        @*<div>
-                                <strong>Name of KVSS:</strong>
-                                <span style="font-weight:bold; color:#1899a0;">
-                                    <label>@Session["AuditKVSSName"]</label>
-                                </span>
-                            </div>*@
-
-                        <div>
-                            <strong>Financial Year:</strong>
-                            <span style="font-weight:bold; color:#1899a0;">
-                                <label>@Session["FinancialYear"]</label>
-                            </span>
-                        </div>
-
-                        <button class="btn btn-primary dev-btn"
-                                ng-click="SaveAndNext()">
-                            Save & Next
-                        </button>
-
-                        @*<button class="btn btn-primary dev-btn"
-                                    ng-click="SaveAsDraft()">
-                                Save as Draft
-                            </button>*@
-
-                        <button class="btn btn-primary dev-btn"
-                                ng-click="BackTo()">
-                            Back
-                        </button>
                     </div>
+
+
+
                 </div>
 
-                <!-- TAB 1: DETAILED CLASSIFICATION -->
+                <!-- TAB 10: DETAILED CLASSIFICATION -->
+
                 <div class="tab-content custom-tbls-tab-content"
-                     ng-show="SelectedViewTab == 1">
+                     ng-show="SelectedTabId == 10">
 
                     <h4>
                         Detailed Asset Classification & Provisioning
@@ -245,37 +268,14 @@
                             <thead>
                                 <tr>
                                     @*<th rowspan="2">S.No.<br />(क्र.सं.)</th>*@
-
-                                    <th rowspan="2">
-                                        Name of Borrower / Party / Asset Head
-                                    </th>
-
+                                    <th rowspan="2">Name of Borrower / Party / Asset Head</th>
                                     <th rowspan="2">Asset Type</th>
-
-                                    <th rowspan="2">
-                                        Nature of Facility<br />
-                                        (सुविधा की प्रकृति)
-                                    </th>
-
-                                    <th rowspan="2">
-                                        Date of Advance / Outstanding
-                                    </th>
-
-                                    <th colspan="2">
-                                        Total Outstanding (₹)
-                                    </th>
-
-                                    <th rowspan="2">
-                                        Total Overdue (₹)
-                                    </th>
-
-                                    <th rowspan="2">
-                                        Period of Outstanding (Days)
-                                    </th>
-
-                                    <th colspan="6">
-                                        Classification of Outstanding Amount
-                                    </th>
+                                    <th rowspan="2">Nature of Facility<br />(सुविधा की प्रकृति)</th>
+                                    <th rowspan="2">Date of Advance / Outstanding</th>
+                                    <th colspan="2">Total Outstanding (₹)</th>
+                                    <th rowspan="2">Total Overdue (₹)</th>
+                                    <th rowspan="2">Period of Outstanding (Days)</th>
+                                    <th colspan="6">Classification of Outstanding Amount</th>
                                 </tr>
 
                                 <tr>
@@ -290,27 +290,23 @@
                                 </tr>
                             </thead>
 
+                            <tbody ng-repeat="parent in GetParentHeadersByTab(10) track by parent.HeaderId">
 
-                            <tbody ng-repeat="parent in GetParentHeadersByTab(SelectedTabId) track by parent.HeaderId">
-
-                                <!-- Parent heading -->
                                 <tr class="section-row">
                                     @*<th>{{$index + 1}}</th>*@
-                                    <th colspan="14">
-                                        {{parent.HeaderNameEnglish}}
-                                    </th>
+                                    <th colspan="14">{{parent.HeaderNameEnglish}}</th>
                                 </tr>
 
-                                <!-- All child and grandchild headings -->
-                                <tr ng-repeat="row in GetAllDescendants(parent.HeaderId) track by row.HeaderId">
+                                <tr ng-repeat="row in GetAllDescendantsByParent(parent.HeaderId) track by row.HeaderId">
 
                                     @*<td>{{$parent.$index + 1}}.{{$index + 1}}</td>*@
 
-                                    <td class="header-name"
-                                        ng-style="{'padding-left': (15 * row.HierarchyLevel) + 'px'}">
-
-                                        {{row.HeaderNameEnglish}}
-
+                                    <td>
+                                        <span ng-style="{
+        'padding-left': ((row.HierarchyLevel || 1) * 15) + 'px'
+    }">
+                                            {{row.HeaderNameEnglish}}
+                                        </span>
                                     </td>
 
                                     <td class="asset-type">
@@ -335,6 +331,7 @@
                                         <input type="text"
                                                class="form-control numeric"
                                                decimal-input
+                                               inputmode="decimal"
                                                ng-model="row.AssetDetail.Principal"
                                                ng-change="CalculateRow(row)" />
                                     </td>
@@ -342,6 +339,7 @@
                                     <td>
                                         <input type="number"
                                                class="form-control numeric"
+                                               min="0"
                                                step="0.01"
                                                ng-model="row.AssetDetail.Interest"
                                                ng-change="CalculateRow(row)" />
@@ -350,6 +348,7 @@
                                     <td>
                                         <input type="number"
                                                class="form-control numeric"
+                                               min="0"
                                                step="0.01"
                                                ng-model="row.AssetDetail.TotalOverdue" />
                                     </td>
@@ -357,48 +356,44 @@
                                     <td>
                                         <input type="number"
                                                class="form-control numeric"
+                                               min="0"
+                                               step="1"
                                                ng-model="row.AssetDetail.PeriodOfOutstanding" />
                                     </td>
 
                                     <td>
-                                        <input type="number"
-                                               class="form-control numeric"
+                                        <input type="number" class="form-control numeric" min="0" step="0.01"
                                                ng-model="row.AssetDetail.StandardAmount" />
                                     </td>
 
                                     <td>
-                                        <input type="number"
-                                               class="form-control numeric"
+                                        <input type="number" class="form-control numeric" min="0" step="0.01"
                                                ng-model="row.AssetDetail.SubStandardAmount" />
                                     </td>
 
                                     <td>
-                                        <input type="number"
-                                               class="form-control numeric"
+                                        <input type="number" class="form-control numeric" min="0" step="0.01"
                                                ng-model="row.AssetDetail.DoubtfulIAmount" />
                                     </td>
 
                                     <td>
-                                        <input type="number"
-                                               class="form-control numeric"
+                                        <input type="number" class="form-control numeric" min="0" step="0.01"
                                                ng-model="row.AssetDetail.DoubtfulIIAmount" />
                                     </td>
 
                                     <td>
-                                        <input type="number"
-                                               class="form-control numeric"
+                                        <input type="number" class="form-control numeric" min="0" step="0.01"
                                                ng-model="row.AssetDetail.DoubtfulIIIAmount" />
                                     </td>
 
                                     <td>
-                                        <input type="number"
-                                               class="form-control numeric"
+                                        <input type="number" class="form-control numeric" min="0" step="0.01"
                                                ng-model="row.AssetDetail.LossAssetAmount" />
                                     </td>
 
                                 </tr>
 
-                                <tr ng-if="GetAllDescendants(parent.HeaderId).length == 0">
+                                <tr ng-if="GetLeafHeadersByParent(parent.HeaderId).length == 0">
                                     <td colspan="15" class="text-center">
                                         No detail headings found.
                                     </td>
@@ -406,36 +401,68 @@
 
                             </tbody>
 
-
                             <tfoot>
                                 <tr class="total-row">
+
                                     <th colspan="5" style="text-align:center;">
                                         TOTAL (कुल योग)
                                     </th>
 
-                                    <th class="text-right">{{GetGrandTotal('Principal') | number:2}}</th>
-                                    <th class="text-right">{{GetGrandTotal('Interest') | number:2}}</th>
-                                    <th class="text-right">{{GetGrandTotal('TotalOverdue') | number:2}}</th>
+                                    <th class="text-right">
+                                        {{GetGrandTotal('Principal') | number:2}}
+                                    </th>
+
+                                    <th class="text-right">
+                                        {{GetGrandTotal('Interest') | number:2}}
+                                    </th>
+
+                                    <th class="text-right">
+                                        {{GetGrandTotal('TotalOverdue') | number:2}}
+                                    </th>
+
                                     <th></th>
 
-                                    <th class="text-right">{{GetGrandTotal('StandardAmount') | number:2}}</th>
-                                    <th class="text-right">{{GetGrandTotal('SubStandardAmount') | number:2}}</th>
-                                    <th class="text-right">{{GetGrandTotal('DoubtfulIAmount') | number:2}}</th>
-                                    <th class="text-right">{{GetGrandTotal('DoubtfulIIAmount') | number:2}}</th>
-                                    <th class="text-right">{{GetGrandTotal('DoubtfulIIIAmount') | number:2}}</th>
-                                    <th class="text-right">{{GetGrandTotal('LossAssetAmount') | number:2}}</th>
+                                    <th class="text-right">
+                                        {{GetGrandTotal('StandardAmount') | number:2}}
+                                    </th>
+
+                                    <th class="text-right">
+                                        {{GetGrandTotal('SubStandardAmount') | number:2}}
+                                    </th>
+
+                                    <th class="text-right">
+                                        {{GetGrandTotal('DoubtfulIAmount') | number:2}}
+                                    </th>
+
+                                    <th class="text-right">
+                                        {{GetGrandTotal('DoubtfulIIAmount') | number:2}}
+                                    </th>
+
+                                    <th class="text-right">
+                                        {{GetGrandTotal('DoubtfulIIIAmount') | number:2}}
+                                    </th>
+
+                                    <th class="text-right">
+                                        {{GetGrandTotal('LossAssetAmount') | number:2}}
+                                    </th>
+
                                 </tr>
                             </tfoot>
 
                         </table>
+
                     </div>
+
                 </div>
 
-                <!-- TAB 2: CLASSIFICATION SUMMARY -->
-                <div class="tab-content custom-tbls-tab-content"
-                     ng-show="SelectedViewTab == 2">
+                <!-- TAB 11: CLASSIFICATION SUMMARY -->
 
-                    <h4>Abstract of Asset Classification & Provisioning</h4>
+                <div class="tab-content custom-tbls-tab-content"
+                     ng-show="SelectedTabId == 11">
+
+                    <h4>
+                        Abstract of Asset Classification & Provisioning
+                    </h4>
 
                     <div class="asset-table-wrapper">
 
@@ -455,9 +482,12 @@
                             </thead>
 
                             <tbody>
+
                                 <tr ng-repeat="item in SummaryList">
+
                                     @*<td>{{$index + 1}}</td>*@
                                     <td>{{item.Category}}</td>
+
                                     <td class="text-right">
                                         <input type="number"
                                                class="form-control numeric"
@@ -485,22 +515,51 @@
                                     <td class="text-right">
                                         {{item.RequiredProvision | number:2}}
                                     </td>
+
                                 </tr>
+
+                                <tr ng-if="SummaryList.length == 0">
+                                    <td colspan="8" class="text-center">
+                                        No classification summary data found.
+                                    </td>
+                                </tr>
+
                             </tbody>
 
                             <tfoot>
+
                                 <tr class="total-row">
+
                                     <th colspan="2">GRAND TOTAL</th>
-                                    <th class="text-right">{{GetSummaryTotal('AccountCount')}}</th>
-                                    <th class="text-right">{{GetSummaryTotal('Outstanding') | number:2}}</th>
+
+                                    <th class="text-right">
+                                        {{GetSummaryTotal('AccountCount')}}
+                                    </th>
+
+                                    <th class="text-right">
+                                        {{GetSummaryTotal('Outstanding') | number:2}}
+                                    </th>
+
                                     <th></th>
-                                    <th class="text-right">{{GetSummaryTotal('ProvisionRequired') | number:2}}</th>
-                                    <th class="text-right">{{GetSummaryTotal('OldProvision') | number:2}}</th>
-                                    <th class="text-right">{{GetSummaryTotal('RequiredProvision') | number:2}}</thclass="text-right">
+
+                                    <th class="text-right">
+                                        {{GetSummaryTotal('ProvisionRequired') | number:2}}
+                                    </th>
+
+                                    <th class="text-right">
+                                        {{GetSummaryTotal('OldProvision') | number:2}}
+                                    </th>
+
+                                    <th class="text-right">
+                                        {{GetSummaryTotal('RequiredProvision') | number:2}}
+                                    </th>
+
                                 </tr>
 
                                 <tr class="total-row">
+
                                     <th colspan="2">OD Interest Provision</th>
+
                                     <th></th>
 
                                     <th class="text-right">
@@ -515,40 +574,42 @@
                                         {{ODProvisionRequired | number:2}}
                                     </th>
 
-                                    <th class="text-right">
-                                        0.00
-                                    </th>
+                                    <th class="text-right">0.00</th>
 
                                     <th class="text-right">
                                         {{ODProvisionRequired | number:2}}
                                     </th>
+
                                 </tr>
+
                             </tfoot>
 
                         </table>
+
                     </div>
+
                 </div>
 
+                <!-- BOTTOM ACTION BUTTONS -->
+
                 <div class="asset-actions">
+
                     <button class="btn btn-primary dev-btn"
                             ng-click="SaveAndNext()">
                         Save & Next
                     </button>
 
-                    @*<button class="btn btn-primary dev-btn"
-                                ng-click="SaveAsDraft()">
-                            Save as Draft
-                        </button>*@
-
                     <button class="btn btn-primary dev-btn"
                             ng-click="BackTo()">
                         Back
                     </button>
+
                 </div>
 
             </div>
-        </div>
-    </div>
-</div>
 
-  </div>
+        </div>
+
+    </div>
+
+</div>

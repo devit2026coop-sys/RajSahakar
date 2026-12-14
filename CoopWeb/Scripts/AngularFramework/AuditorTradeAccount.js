@@ -12,7 +12,7 @@ MasterMod.controller("auditorTradeAccountCtrl", function ($scope, $http) {
     $scope.TradeAccountList = [];
     $scope.DrList = [];
     $scope.CrList = [];
-
+    $scope.SelectedTabId = 15;
     // on page load
     $scope.OnPageLoad = function () {
         $scope._language = 'en-us';
@@ -80,6 +80,10 @@ MasterMod.controller("auditorTradeAccountCtrl", function ($scope, $http) {
         });
     };
 
+
+    $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
+        CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
+    };
     $scope.BackTo = function () {
         window.location.href = '/Auditor/AuditorotherAnx';
     };

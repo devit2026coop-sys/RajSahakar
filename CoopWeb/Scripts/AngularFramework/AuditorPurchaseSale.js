@@ -6,6 +6,7 @@ MasterMod.controller("auditorPurchaseSaleCtrl", function ($scope, $http) {
     $scope.pageSize = 12;
     $scope.AuditSPData = [];
     $scope.supportPriceRows = [];
+    $scope.SelectedTabId = 5;
     //$scope.FinancialYearList = [];
     //$scope.SocietyList = [];
     //$scope.KVSSSocietyID = '0';
@@ -383,7 +384,7 @@ MasterMod.controller("auditorPurchaseSaleCtrl", function ($scope, $http) {
         window.location.href = '/Auditor/AuditorliabilityAndIncome';
     };
     $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
-        AccountTabsCommonData.SelectAccountTab(tabId, pageKey, actionUrl, $scope);
+        CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
     };
 
     $scope.OnPageLoad();

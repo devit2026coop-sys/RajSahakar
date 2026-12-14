@@ -314,6 +314,7 @@ namespace Cooperative.Models
 
         public DataTable GetGodownDetailsById(int godownId)
         {
+            UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
             DataTable dt = new DataTable();
 
             try
@@ -321,6 +322,7 @@ namespace Cooperative.Models
                 objDBAccess.OpenConnection();
                 SqlCommand cmd = objDBAccess.CreateCommand("USP_GetGodownDetailsById", DBFactoryCommandType.PROCEDURE_COMMAND);
                 objDBAccess.AddParameterToCommand("@GodownId", DBFactoryParameterType.Int, godownId);
+                objDBAccess.AddParameterToCommand("@UserId", DBFactoryParameterType.Int, _LoggedInUser.UserId);
                 dt = objDBAccess.GetTable();
             }
             catch (Exception ex)

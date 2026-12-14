@@ -11,7 +11,7 @@ MasterMod.controller("auditorBudgetCtrl", function ($scope, $http) {
     // MPR Auditor Budget Form
     $scope.BudgetList = [];
     $scope.MasterList = [];
-
+    $scope.SelectedTabId = 13;
     // on page load
     $scope.OnPageLoad = function () {
         $scope._language = 'en-us';
@@ -146,6 +146,9 @@ MasterMod.controller("auditorBudgetCtrl", function ($scope, $http) {
             });
     };
 
+    $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
+        CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
+    };
     $scope.BackTo = function () {
         window.location.href = '/Auditor/Auditorotherprovision';
     };

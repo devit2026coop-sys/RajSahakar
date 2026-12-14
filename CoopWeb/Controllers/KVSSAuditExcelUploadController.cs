@@ -33,7 +33,7 @@ namespace Cooperative.Controllers
                 return new HttpStatusCodeResult(401);
 
 
-            ViewBag.SelectedTabId = TabId;
+            TempData["TabNo"] = TabId;
             ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "ShareCapitalPersonalExpences");
             return View();
         }

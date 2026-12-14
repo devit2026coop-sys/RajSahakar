@@ -22,7 +22,7 @@ app.controller('auditorotherprovisionCtrl', function ($scope, $http) {
     };
 
     $scope.ProvisionList = [];
-
+    $scope.SelectedTabId = 12;
     // Initialize form
     $scope.Initialize = function (kvssId, financialYear) {
 
@@ -264,4 +264,7 @@ app.controller('auditorotherprovisionCtrl', function ($scope, $http) {
             SiteUrl + 'Auditor/AuditorDetailedAssetClassification';
     };
 
+    $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
+        CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
+    };
 });
