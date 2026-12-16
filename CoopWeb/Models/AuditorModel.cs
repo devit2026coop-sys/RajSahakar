@@ -2510,16 +2510,9 @@ namespace Cooperative.Models
 
 
 
-        public DataTable SaveAuditAccountOpeningBalance(int kvssId,
-    int tabId,
-    string financialYear,
-    long userId,
-    DataTable details, DataTable dtCustomHeaderDetails)
+        public DataTable SaveAuditAccountOpeningBalance(int kvssId, int tabId, string financialYear, long userId, DataTable details, DataTable dtCustomHeaderDetails)
         {
             DataTable dt = new DataTable();
-
-
-
             try
             {
                 objDBAccess.OpenConnection();
@@ -3371,7 +3364,7 @@ namespace Cooperative.Models
             return null;
         }
 
-        public DataSet GetAuditorBankSummaryData(int KVSSId = 0, string FinYearId = "", int HeaderId = 0)
+        public DataSet GetAuditorBankSummaryData(int KVSSId = 0, string FinYearId = "", string HeaderId = "")
         {
             try
             {
@@ -3380,7 +3373,7 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@Action", DBFactoryParameterType.NVarchar, "GetBankSummary");
                 objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.BigInt, KVSSId);
                 objDBAccess.AddParameterToCommand("@FinYearId", DBFactoryParameterType.NVarchar, FinYearId);
-                objDBAccess.AddParameterToCommand("@BankId", DBFactoryParameterType.Int, HeaderId);
+                objDBAccess.AddParameterToCommand("@BankId", DBFactoryParameterType.NVarchar, HeaderId);
                 return objDBAccess.GetDataSet();
             }
             catch (Exception ex)
@@ -3398,7 +3391,7 @@ namespace Cooperative.Models
             return null;
         }
 
-        public DataSet GetAuditorBankReconciliationTabWise(int KVSSId = 0, string FinYearId = "", int headerId = 0)
+        public DataSet GetAuditorBankReconciliationTabWise(int KVSSId = 0, string FinYearId = "", string headerId = "")
         {
             try
             {
@@ -3408,7 +3401,7 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.BigInt, KVSSId);
                 objDBAccess.AddParameterToCommand("@FinYearId", DBFactoryParameterType.NVarchar, FinYearId);
                 //objDBAccess.AddParameterToCommand("@TabNo", DBFactoryParameterType.NVarchar, TabNo);
-                objDBAccess.AddParameterToCommand("@BankId", DBFactoryParameterType.NVarchar, headerId);
+                objDBAccess.AddParameterToCommand("@HeaderIdEncrypt", DBFactoryParameterType.NVarchar, headerId);
                 return objDBAccess.GetDataSet();
             }
             catch (Exception ex)
@@ -3468,7 +3461,7 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@IsPermanent", DBFactoryParameterType.Bit, model.IsPermanent);
                 objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.BigInt, model.KVSSId);
                 objDBAccess.AddParameterToCommand("@FinYearId", DBFactoryParameterType.NVarchar, model.FinYearId);
-                objDBAccess.AddParameterToCommand("@BankId", DBFactoryParameterType.Int, model.BankId);
+                objDBAccess.AddParameterToCommand("@BankIdEncrypt", DBFactoryParameterType.NVarchar, model.BankId);
                 ds = objDBAccess.GetDataSet();
                 return ds;
             }
@@ -3488,216 +3481,6 @@ namespace Cooperative.Models
             }
         }
 
-        public DataSet SaveIssuedCheques(AuditorBankReconciliationModel model)
-        {
-            DataSet ds = new DataSet();
-            UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
-            try
-            {
-                objDBAccess.OpenConnection();
-                SqlCommand cmd = objDBAccess.CreateCommand("USP_SaveAuditorBankReconciliationMaster", DBFactoryCommandType.PROCEDURE_COMMAND);
-
-                objDBAccess.AddParameterToCommand("@Action", DBFactoryParameterType.NVarchar, "IssuedCheques");
-                objDBAccess.AddParameterToCommand("@JsonData", DBFactoryParameterType.NVarchar, model.JsonData);
-                objDBAccess.AddParameterToCommand("@CreatedBy", DBFactoryParameterType.Float, _LoggedInUser.UserId);
-                objDBAccess.AddParameterToCommand("@IsPermanent", DBFactoryParameterType.Bit, model.IsPermanent);
-                objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.BigInt, model.KVSSId);
-                objDBAccess.AddParameterToCommand("@FinYearId", DBFactoryParameterType.NVarchar, model.FinYearId);
-                objDBAccess.AddParameterToCommand("@TabNo", DBFactoryParameterType.Int, model.TabNo);
-                objDBAccess.AddParameterToCommand("@BankId", DBFactoryParameterType.Int, model.BankId);
-                ds = objDBAccess.GetDataSet();
-                return ds;
-            }
-            catch (Exception ex)
-            {
-                objILogger.ErrorHandle(new ErrorLogEntity()
-                {
-                    PageName = "Cooperative.Models.AuditorModel",
-                    FunctionName = "SaveIssuedCheques()"
-                }, ex);
-
-                return null;
-            }
-            finally
-            {
-                objDBAccess.CloseConnection();
-            }
-        }
-        public DataSet SaveUnclearedCheques(AuditorBankReconciliationModel model)
-        {
-            DataSet ds = new DataSet();
-            UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
-            try
-            {
-                objDBAccess.OpenConnection();
-                SqlCommand cmd = objDBAccess.CreateCommand("USP_SaveAuditorBankReconciliationMaster", DBFactoryCommandType.PROCEDURE_COMMAND);
-
-                objDBAccess.AddParameterToCommand("@Action", DBFactoryParameterType.NVarchar, "UnclearedCheques");
-                objDBAccess.AddParameterToCommand("@JsonData", DBFactoryParameterType.NVarchar, model.JsonData);
-                objDBAccess.AddParameterToCommand("@CreatedBy", DBFactoryParameterType.Float, _LoggedInUser.UserId);
-                objDBAccess.AddParameterToCommand("@IsPermanent", DBFactoryParameterType.Bit, model.IsPermanent);
-                objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.BigInt, model.KVSSId);
-                objDBAccess.AddParameterToCommand("@FinYearId", DBFactoryParameterType.NVarchar, model.FinYearId);
-                objDBAccess.AddParameterToCommand("@TabNo", DBFactoryParameterType.Int, model.TabNo);
-                objDBAccess.AddParameterToCommand("@BankId", DBFactoryParameterType.Int, model.BankId);
-                ds = objDBAccess.GetDataSet();
-                return ds;
-            }
-            catch (Exception ex)
-            {
-                objILogger.ErrorHandle(new ErrorLogEntity()
-                {
-                    PageName = "Cooperative.Models.AuditorModel",
-                    FunctionName = "SaveUnclearedCheques()"
-                }, ex);
-
-                return null;
-            }
-            finally
-            {
-                objDBAccess.CloseConnection();
-            }
-        }
-        public DataSet SaveBankInterest(AuditorBankReconciliationModel model)
-        {
-            DataSet ds = new DataSet();
-            UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
-            try
-            {
-                objDBAccess.OpenConnection();
-                SqlCommand cmd = objDBAccess.CreateCommand("USP_SaveAuditorBankReconciliationMaster", DBFactoryCommandType.PROCEDURE_COMMAND);
-
-                objDBAccess.AddParameterToCommand("@Action", DBFactoryParameterType.NVarchar, "BankInterest");
-                objDBAccess.AddParameterToCommand("@JsonData", DBFactoryParameterType.NVarchar, model.JsonData);
-                objDBAccess.AddParameterToCommand("@CreatedBy", DBFactoryParameterType.Float, _LoggedInUser.UserId);
-                objDBAccess.AddParameterToCommand("@IsPermanent", DBFactoryParameterType.Bit, model.IsPermanent);
-                objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.BigInt, model.KVSSId);
-                objDBAccess.AddParameterToCommand("@FinYearId", DBFactoryParameterType.NVarchar, model.FinYearId);
-                objDBAccess.AddParameterToCommand("@TabNo", DBFactoryParameterType.Int, model.TabNo);
-                objDBAccess.AddParameterToCommand("@BankId", DBFactoryParameterType.Int, model.BankId);
-                ds = objDBAccess.GetDataSet();
-                return ds;
-            }
-            catch (Exception ex)
-            {
-                objILogger.ErrorHandle(new ErrorLogEntity()
-                {
-                    PageName = "Cooperative.Models.AuditorModel",
-                    FunctionName = "SaveBankInterest()"
-                }, ex);
-
-                return null;
-            }
-            finally
-            {
-                objDBAccess.CloseConnection();
-            }
-        }
-        public DataSet SaveDirectDeposits(AuditorBankReconciliationModel model)
-        {
-            DataSet ds = new DataSet();
-            UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
-            try
-            {
-                objDBAccess.OpenConnection();
-                SqlCommand cmd = objDBAccess.CreateCommand("USP_SaveAuditorBankReconciliationMaster", DBFactoryCommandType.PROCEDURE_COMMAND);
-
-                objDBAccess.AddParameterToCommand("@Action", DBFactoryParameterType.NVarchar, "DirectDeposits");
-                objDBAccess.AddParameterToCommand("@JsonData", DBFactoryParameterType.NVarchar, model.JsonData);
-                objDBAccess.AddParameterToCommand("@CreatedBy", DBFactoryParameterType.Float, _LoggedInUser.UserId);
-                objDBAccess.AddParameterToCommand("@IsPermanent", DBFactoryParameterType.Bit, model.IsPermanent);
-                objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.BigInt, model.KVSSId);
-                objDBAccess.AddParameterToCommand("@FinYearId", DBFactoryParameterType.NVarchar, model.FinYearId);
-                objDBAccess.AddParameterToCommand("@TabNo", DBFactoryParameterType.Int, model.TabNo);
-                objDBAccess.AddParameterToCommand("@BankId", DBFactoryParameterType.Int, model.BankId);
-                ds = objDBAccess.GetDataSet();
-                return ds;
-            }
-            catch (Exception ex)
-            {
-                objILogger.ErrorHandle(new ErrorLogEntity()
-                {
-                    PageName = "Cooperative.Models.AuditorModel",
-                    FunctionName = "SaveDirectDeposits()"
-                }, ex);
-
-                return null;
-            }
-            finally
-            {
-                objDBAccess.CloseConnection();
-            }
-        }
-        public DataSet SaveBankCharges(AuditorBankReconciliationModel model)
-        {
-            DataSet ds = new DataSet();
-            UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
-            try
-            {
-                objDBAccess.OpenConnection();
-                SqlCommand cmd = objDBAccess.CreateCommand("USP_SaveAuditorBankReconciliationMaster", DBFactoryCommandType.PROCEDURE_COMMAND);
-
-                objDBAccess.AddParameterToCommand("@Action", DBFactoryParameterType.NVarchar, "BankCharges");
-                objDBAccess.AddParameterToCommand("@JsonData", DBFactoryParameterType.NVarchar, model.JsonData);
-                objDBAccess.AddParameterToCommand("@CreatedBy", DBFactoryParameterType.Float, _LoggedInUser.UserId);
-                objDBAccess.AddParameterToCommand("@IsPermanent", DBFactoryParameterType.Bit, model.IsPermanent);
-                objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.BigInt, model.KVSSId);
-                objDBAccess.AddParameterToCommand("@FinYearId", DBFactoryParameterType.NVarchar, model.FinYearId);
-                objDBAccess.AddParameterToCommand("@TabNo", DBFactoryParameterType.Int, model.TabNo);
-                objDBAccess.AddParameterToCommand("@BankId", DBFactoryParameterType.Int, model.BankId);
-                ds = objDBAccess.GetDataSet();
-                return ds;
-            }
-            catch (Exception ex)
-            {
-                objILogger.ErrorHandle(new ErrorLogEntity()
-                {
-                    PageName = "Cooperative.Models.AuditorModel",
-                    FunctionName = "SaveBankCharges()"
-                }, ex);
-
-                return null;
-            }
-            finally
-            {
-                objDBAccess.CloseConnection();
-            }
-        }
-        public DataSet SaveDishonouredCheques(AuditorBankReconciliationModel model)
-        {
-            DataSet ds = new DataSet();
-            UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
-            try
-            {
-                objDBAccess.OpenConnection();
-                SqlCommand cmd = objDBAccess.CreateCommand("USP_SaveAuditorBankReconciliationMaster", DBFactoryCommandType.PROCEDURE_COMMAND);
-
-                objDBAccess.AddParameterToCommand("@Action", DBFactoryParameterType.NVarchar, "DishonouredCheques");
-                objDBAccess.AddParameterToCommand("@JsonData", DBFactoryParameterType.NVarchar, model.JsonData);
-                objDBAccess.AddParameterToCommand("@CreatedBy", DBFactoryParameterType.Float, _LoggedInUser.UserId);
-                objDBAccess.AddParameterToCommand("@IsPermanent", DBFactoryParameterType.Bit, model.IsPermanent);
-                objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.BigInt, model.KVSSId);
-                objDBAccess.AddParameterToCommand("@FinYearId", DBFactoryParameterType.NVarchar, model.FinYearId);
-                objDBAccess.AddParameterToCommand("@TabNo", DBFactoryParameterType.Int, model.TabNo);
-                objDBAccess.AddParameterToCommand("@BankId", DBFactoryParameterType.Int, model.BankId);
-                ds = objDBAccess.GetDataSet();
-                return ds;
-            }
-            catch (Exception ex)
-            {
-                objILogger.ErrorHandle(new ErrorLogEntity()
-                {
-                    PageName = "Cooperative.Models.AuditorModel",
-                    FunctionName = "SaveDishonouredCheques()"
-                }, ex);
-
-                return null;
-            }
-            finally
-            {
-                objDBAccess.CloseConnection();
-            }
-        }
         public DataSet SaveBankAccountDetails(AuditorBankReconciliationModel model)
         {
             DataSet ds = new DataSet();
@@ -3731,50 +3514,13 @@ namespace Cooperative.Models
                 objDBAccess.CloseConnection();
             }
         }
-
-        public DataSet SaveBankReconciliationSummary(AuditorBankReconciliationModel model)
-        {
-            DataSet ds = new DataSet();
-            UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
-            try
-            {
-                objDBAccess.OpenConnection();
-                SqlCommand cmd = objDBAccess.CreateCommand("USP_SaveAuditorBankReconciliationMaster", DBFactoryCommandType.PROCEDURE_COMMAND);
-
-                objDBAccess.AddParameterToCommand("@Action", DBFactoryParameterType.NVarchar, "BankReconciliationSummary");
-                objDBAccess.AddParameterToCommand("@JsonData", DBFactoryParameterType.NVarchar, model.JsonData);
-                objDBAccess.AddParameterToCommand("@CreatedBy", DBFactoryParameterType.Float, _LoggedInUser.UserId);
-                objDBAccess.AddParameterToCommand("@IsPermanent", DBFactoryParameterType.Bit, model.IsPermanent);
-                objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.BigInt, model.KVSSId);
-                objDBAccess.AddParameterToCommand("@FinYearId", DBFactoryParameterType.NVarchar, model.FinYearId);
-                objDBAccess.AddParameterToCommand("@TabNo", DBFactoryParameterType.Int, model.TabNo);
-                objDBAccess.AddParameterToCommand("@BankId", DBFactoryParameterType.Int, model.BankId);
-                ds = objDBAccess.GetDataSet();
-                return ds;
-            }
-            catch (Exception ex)
-            {
-                objILogger.ErrorHandle(new ErrorLogEntity()
-                {
-                    PageName = "Cooperative.Models.AuditorModel",
-                    FunctionName = "SaveBankReconciliationSummary()"
-                }, ex);
-
-                return null;
-            }
-            finally
-            {
-                objDBAccess.CloseConnection();
-            }
-        }
-
         #endregion
 
         public DataSet GetAuditorBSHeaderMaster(int? tabId, int? kvssId, string financialYear)
         {
             DataSet ds = new DataSet();
             try
-            {   
+            {
                 objDBAccess.OpenConnection();
                 SqlCommand cmd = objDBAccess.CreateCommand("USP_GetAuditBSHeaderMaster", DBFactoryCommandType.PROCEDURE_COMMAND);
                 objDBAccess.AddParameterToCommand("@TabId", DBFactoryParameterType.Int, tabId.HasValue ? (object)tabId.Value : DBNull.Value);
@@ -3801,7 +3547,7 @@ namespace Cooperative.Models
         public DataTable SaveAuditBalanceSheet(int kvssId, int tabId, string financialYear, long userId, DataTable details)
         {
 
-            if (tabId==18)
+            if (tabId == 18)
             {
                 tabId = 1;
             }
@@ -3838,7 +3584,6 @@ namespace Cooperative.Models
 
             return dt;
         }
-
         public DataTable GetAuditorTabs(string tabgroupKey, string pageKey, string tabKey)
         {
             DataTable dt = new DataTable();
@@ -3869,7 +3614,6 @@ namespace Cooperative.Models
 
             return dt;
         }
-
         public List<AuditorTabModel> GetAuditorTabsList(string tabGroupKey, string currentPageKey, string TabName = "")
         {
             List<AuditorTabModel> tabs = new List<AuditorTabModel>();
@@ -3909,8 +3653,6 @@ namespace Cooperative.Models
 
             return tabs;
         }
-
-
         public DataSet GetBudgetDetails(int KVSSId, string financialYear)
         {
             DataSet ds = new DataSet();
@@ -3936,7 +3678,6 @@ namespace Cooperative.Models
             }
             return ds;
         }
-
         public int SaveBudgetDetails(AuditorBudgetRequest request)
         {
             int Result = 0;
@@ -3995,8 +3736,6 @@ namespace Cooperative.Models
             }
             return Result;
         }
-
-
         public DataTable GetTradeAccountDetails(int KVSSId, string financialYear)
         {
             DataTable dt = new DataTable();
@@ -4091,7 +3830,7 @@ namespace Cooperative.Models
         public long KVSSId { get; set; }
         public string FinYearId { get; set; }
         public int TabNo { get; set; }
-        public int BankId { get; set; }
+        public string BankId { get; set; }
     }
 
 
