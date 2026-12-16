@@ -7183,9 +7183,9 @@ namespace Cooperative.Controllers
 
         [HttpPost]
         [ActionName("GetKPIReport")]
-        public string GetKPIReport(string KPIFor, int Month, string FY, int OfficeId, int DistrictId, int ResionId = 0, int DivisionId = 0 , string UnitResionId = "" , string ActId = "")
+        public string GetKPIReport(string KPIFor, int Month, string FY, int OfficeId, int DistrictId, int ResionId = 0, int DivisionId = 0 , string UnitResionId = "" , string ActId = "" , int DCCBId = 0)
         {
-            DataTable dt = new MISModel().GetKPIReport(KPIFor, Month, FY, OfficeId, DistrictId, ResionId, DivisionId, UnitResionId , ActId);
+            DataTable dt = new MISModel().GetKPIReport(KPIFor, Month, FY, OfficeId, DistrictId, ResionId, DivisionId, UnitResionId , ActId, DCCBId);
 
             return COMMON_FUNCTION.DataTableToJSONString(dt);
         }
@@ -7201,9 +7201,9 @@ namespace Cooperative.Controllers
 
         [HttpGet]
         [ActionName("GetKPIOverallRating")]
-        public string GetKPIOverallRating(string KPIFor, int Month, string FY, int OfficeId = 0, int DistrictId = 0, int DivisionId = 0, int ResionId = 0 , string UnitResionId = "" , string ActId = "")
+        public string GetKPIOverallRating(string KPIFor, int Month, string FY, int OfficeId = 0, int DistrictId = 0, int DivisionId = 0, int ResionId = 0 , string UnitResionId = "" , string ActId = "" , int DCCBId = 0)
         {
-            DataTable dt = new MISModel().GetKPIOverallRating(KPIFor, Month, FY, OfficeId, DistrictId, DivisionId, ResionId , UnitResionId , ActId);
+            DataTable dt = new MISModel().GetKPIOverallRating(KPIFor, Month, FY, OfficeId, DistrictId, DivisionId, ResionId , UnitResionId , ActId , DCCBId);
 
             return COMMON_FUNCTION.DataTableToJSONString(dt);
         }

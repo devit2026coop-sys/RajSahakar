@@ -209,7 +209,9 @@ namespace Cooperative.Models
                     objDBAccess.AddParameterToCommand("@MembershipDifference", DBFactoryParameterType.Float, item.MembershipDifference);
                     objDBAccess.AddParameterToCommand("@ShareCapitalDifference", DBFactoryParameterType.Float, item.ShareCapitalDifference);
                     objDBAccess.AddParameterToCommand("@TotalLoaneeMember", DBFactoryParameterType.Int, item.TotalLoaneeMember);
-                    objDBAccess.AddParameterToCommand("@DCCCBId", DBFactoryParameterType.Int, _LoggedInUser.RoleId == 10228 ? item.DCCCBId : _LoggedInUser.RoleId == 10224 ? _LoggedInUser.GccId :0);
+                    objDBAccess.AddParameterToCommand("@DCCCBId", DBFactoryParameterType.Int, _LoggedInUser.RoleId == 10228 ? item.DCCCBId : _LoggedInUser.RoleId == 10224 ? _LoggedInUser.GccId : 0);
+                    objDBAccess.AddParameterToCommand("@IsApplicable", DBFactoryParameterType.Bit, item.IsApplicable);
+
 
                     objDBAccess.ExecuteCommand();
                     Result++;
@@ -341,7 +343,7 @@ namespace Cooperative.Models
 
         }
 
-        public DataTable GetKPIAllDetails(string FY = "" ,int officeId = 0, int? pldbId = 0, int month = 0, string kpiFor="", int DistrictId = 0, bool isDevelopment = false, int resionId = 0, string UnitResionId = "", int LoanBankId = 0)
+        public DataTable GetKPIAllDetails(string FY = "", int officeId = 0, int? pldbId = 0, int month = 0, string kpiFor = "", int DistrictId = 0, bool isDevelopment = false, int resionId = 0, string UnitResionId = "", int LoanBankId = 0)
         {
             DataTable dt = new DataTable();
             UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
@@ -363,7 +365,7 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@UnitResionId", DBFactoryParameterType.NVarchar, UnitResionId);
                 objDBAccess.AddParameterToCommand("@DivisionId", DBFactoryParameterType.NVarchar, _LoggedInUser.DivisionId);
                 objDBAccess.AddParameterToCommand("@UserId", DBFactoryParameterType.NVarchar, _LoggedInUser.UserId);
-                objDBAccess.AddParameterToCommand("@CCBId", DBFactoryParameterType.Int, _LoggedInUser.RoleId == 10228 ? LoanBankId : _LoggedInUser.RoleId == 10224 ? _LoggedInUser.GccId :0);
+                objDBAccess.AddParameterToCommand("@CCBId", DBFactoryParameterType.Int, _LoggedInUser.RoleId == 10228 ? LoanBankId : _LoggedInUser.RoleId == 10224 ? _LoggedInUser.GccId : 0);
 
                 dt = objDBAccess.GetTable();
             }

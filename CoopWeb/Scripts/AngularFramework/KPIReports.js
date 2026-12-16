@@ -143,13 +143,12 @@ MasterMod.controller("SocietKPIReportECont", function ($scope, $rootScope, $http
             return;
         }
 
-        if ($scope.KPIFor == 'RAO' || $scope.KPIFor == 'SA' || $scope.KPIFor == 'UpbhoktaBhandars' || $scope.KPIFor == 'PACS' || $scope.KPIFor == "PLDB" || $scope.KPIFor == "UnitOffice") {
+        if ($scope.KPIFor == 'RAO' || $scope.KPIFor == 'SA' || $scope.KPIFor == 'UpbhoktaBhandars' || $scope.KPIFor == 'PACS' || $scope.KPIFor == "PLDB" || $scope.KPIFor == "UnitOffice" || $scope.KPIFor == "DCCB") {
             $scope.GetKPIOffices($scope.KPIFor, $scope.Month, $scope.FinYear);
         }
     };
 
     $scope.GetKPIOffices = function (kpiFor, Month, FinYear) {
-        debugger;
         $http.get('/MIS/GetKPIOffices', {
             params: { KPIFor: kpiFor, Month: Month, FinancialYearId: FinYear }
         }).then(function (response) {
@@ -197,15 +196,32 @@ MasterMod.controller("SocietKPIReportECont", function ($scope, $rootScope, $http
         $scope.GetKPIReport();
     };
 
-    $scope.GetKPIReport = function (officeId, financialYearId, month, kpiFor, DistrictId, UnitResionId, ActId) {
-        var formData = { OfficeId: officeId, FY: financialYearId, Month: month, KPIFor: kpiFor, DistrictId: DistrictId, UnitResionId: UnitResionId, ActId: ActId };
+    $scope.IsPACSIndicator = function (item, indicatorId) {
+        return item.KPIIndicatorsId == indicatorId;
+    };
+
+    $scope.GetKPIReport = function (officeId, financialYearId, month, kpiFor, DistrictId, divisionId, UnitResionId, ActId, DCCBId) {
+        var formData = { OfficeId: officeId, FY: financialYearId, Month: month, KPIFor: kpiFor, DistrictId: DistrictId, DivisionId: divisionId, UnitResionId: UnitResionId, ActId: ActId, DCCBId: DCCBId };
         $http({ method: "POST", url: '/MIS/GetKPIReport', data: JSON.stringify(formData) }).then(function (response) {
             $scope.ReportData = response.data;
+            console.log('$scope.ReportData', $scope.ReportData);
+
+            if (kpiFor == 'DCCB' && $scope.ReportData.length > 0) {
+                var first = $scope.ReportData[0];
+                console.log('DCCB first ', first);
+                //DCCB Heading
+                var financialYearStart = parseInt(first.FY, 10);
+                $scope.ReportCalendarYear = parseInt($scope.Month, 10) >= 4 ? financialYearStart : financialYearStart + 1;
+                $scope.DCCBDistrictName = first.DISTRICT_ENG;
+                $scope.DCCBOfficerNameEn = first.OfficerNameEn;
+                $scope.PrepareDCCBReport($scope.ReportData);
+            }
+            else {
+                $scope.DCCBReportGroups = [];
+            }
 
             if ($scope.ReportData.length > 0) {
-
                 var first = $scope.ReportData[0];
-
                 $scope.OfficeName = first.OfficeNameEn;
                 $scope.MonthName = first.MonthName;
                 $scope.FY = first.FY;
@@ -238,6 +254,10 @@ MasterMod.controller("SocietKPIReportECont", function ($scope, $rootScope, $http
                                 MonthYear: first.MonthName + ", " + (parseInt($scope.Month) >= 4 ? $scope.FY.split('-')[0] : $scope.FY.split('-')[1])
                             };
                         }
+                        break;
+
+                    case "PACS":
+                        $scope.ReportHeading = "KPI For " + $scope.OfficeName + " PACS " + $scope.MonthName + " (" + $scope.FY + ") तक प्रगति रिपोर्ट";
                         break;
 
                     default:
@@ -342,17 +362,11 @@ MasterMod.controller("SocietKPIReportECont", function ($scope, $rootScope, $http
         $scope.ShowDetails = false;
 
         $timeout(function () {
-
-            // Scroll the browser window to top
             window.scrollTo(0, 0);
+            var scrollingElement = document.scrollingElement || document.documentElement;
 
-            // Scroll the document
-            var scrollingElement = document.scrollingElement ||
-                document.documentElement;
+            scrollingElement.scrollTop = 0
 
-            scrollingElement.scrollTop = 0;
-
-            // Find scrollable parent containers
             var element = document.getElementById("KPIReportExport");
 
             while (element && element !== document.body) {
@@ -364,92 +378,10 @@ MasterMod.controller("SocietKPIReportECont", function ($scope, $rootScope, $http
                 element = element.parentElement;
             }
 
-            // Reset body scroll
             document.body.scrollTop = 0;
 
         }, 300);
 
-    };
-
-    $scope.GetAllSubUnitList = function () {
-        $scope.ShowGrid = false;
-        $http.get(SiteUrl + "/Login/UserSelfReqList").
-            success(function (data, status) {
-                if (data == "-1") {
-                    window.location.href = "https://sso.rajasthan.gov.in";
-                }
-                $scope.UserReqData = data;
-                if (data.length > 0) {
-                    $scope.ShowGrid = true;
-                }
-            }).
-            error(function (data1, status) {
-
-            });
-    };
-
-    $scope.DepartmentList = function () {
-        $http.get(SiteUrl + "/Master/GetMasterData/?MasterType=DEPARTMENT&MasterCode=-1").
-            success(function (data, status) {
-                $(".se-pre-con").fadeIn("slow");
-                $scope.Department = data;
-                if (data.length > 0) {
-                    var DeoptCode = data.filter(function (x) { return x.DEPTNAMEENGLISH == 'COOPERATIVE' })[0].ID;
-                    if (DeoptCode != undefined && DeoptCode != '' && DeoptCode != null) {
-                        $scope.UserRegistration.DEPTCODE = DeoptCode;
-                        $scope.GetAllSubOrganisationList();
-                        $(".se-pre-con").fadeOut("slow");
-                    }
-                    else {
-                        $scope.UserRegistration.DEPTCODE = '0';
-                        $(".se-pre-con").fadeOut("slow");
-                    }
-                }
-            }).
-            error(function (data, status) {
-                $(".se-pre-con").fadeOut("slow");
-                alert("Error while fetching department list");
-                $scope.Department = [];
-            });
-    };
-
-    $scope.GetAllSubOrganisationList = function () {
-        $scope.Level = [];
-        $http.get(SiteUrl + "/Master/OrganisationsList/?DepartmentId=" + $scope.UserRegistration.DEPTCODE).
-            success(function (data, status) {
-                $scope.OrganisationData = data;
-                if (data.length > 0) {
-                    if (data.filter(function (x) { return x.OrganisationNameEn == 'COOPERATIVE' }).length > 0) {
-                        var OrgCode = data.filter(function (x) { return x.OrganisationNameEn == 'COOPERATIVE' })[0].OrganisationId;
-                        if (OrgCode != undefined && OrgCode != '' && OrgCode != null) {
-                            $scope.UserRegistration.OrganisationId = OrgCode;
-                            $scope.LevelList();
-                        }
-                        else {
-                            $scope.UserRegistration.OrganisationId = '0';
-                        }
-                    }
-                }
-            }).
-            error(function (data1, status) {
-
-            });
-    };
-
-    $scope.OfficeList = function () {
-        $scope.OfficeListData = [];
-        $http.get(SiteUrl + "/Master/OfficesList/?WhereClause=and o.isactive =1 and   o.OrganizationLevelsMappingID=" + $scope.UserRegistration.OrganizationLevelsMappingID).
-            success(function (data, status) {
-                $(".se-pre-con").fadeIn("slow");
-                $scope.OfficeListData = data;
-                $(".se-pre-con").fadeOut("slow");
-            }).
-            error(function (data, status) {
-                $(".se-pre-con").fadeOut("slow");
-                alert("Error while fetching designation list");
-                $scope.OfficeListData = [];
-                $scope.showLoader = false;
-            });
     };
 
     $scope.getKPIAreaRowSpan = function (kpiAreaId, index) {
@@ -488,9 +420,9 @@ MasterMod.controller("SocietKPIReportECont", function ($scope, $rootScope, $http
         return number;
     };
 
-    $scope.GetKPIOverallRating = function (officeId, districtid, divisionId, resionId, unitresionid, actid) {
+    $scope.GetKPIOverallRating = function (officeId, districtid, divisionId, resionId, unitresionid, actid, dccbid) {
         $http.get(SiteUrl + "/MIS/GetKPIOverallRating", {
-            params: { KPIFor: $scope.KPIFor, OfficeId: officeId, FY: $scope.FinYear || "", Month: $scope.Month || 0, DistrictId: districtid || 0, DivisionId: divisionId || 0, ResionId: resionId || 0, UnitResionId: unitresionid || "", ActId: actid || "" }
+            params: { KPIFor: $scope.KPIFor, OfficeId: officeId, FY: $scope.FinYear || "", Month: $scope.Month || 0, DistrictId: districtid || 0, DivisionId: divisionId || 0, ResionId: resionId || 0, UnitResionId: unitresionid || "", ActId: actid || "", DCCBId: dccbid || 0 }
         }).then(function (response) {
             $scope.OverallRating = response.data[0];
         }, function (error) {
@@ -504,7 +436,6 @@ MasterMod.controller("SocietKPIReportECont", function ($scope, $rootScope, $http
         }).then(function (response) {
             $scope.PerformanceCriteria = response.data;
         }, function (error) {
-            console.log("Performance Criteria Error:", error);
             $scope.PerformanceCriteria = [];
         });
     };
@@ -537,11 +468,10 @@ MasterMod.controller("SocietKPIReportECont", function ($scope, $rootScope, $http
 
 
     $scope.ViewReport = function (item) {
-        debugger;
         $scope.ShowSummary = false;
         $scope.ShowDetails = true;
-        $scope.GetKPIReport(item.OfficeId, $scope.FinYear, $scope.Month, $scope.KPIFor, item.districtId, item.UnitResionId, item.ActId);
-        $scope.GetKPIOverallRating(item.OfficeId, item.districtId, item.DivisionId, item.ResionId, item.UnitResionId, item.ActId);
+        $scope.GetKPIReport(item.OfficeId, $scope.FinYear, $scope.Month, $scope.KPIFor, item.districtId, item.DivisionId, item.UnitResionId, item.ActId, item.CCBId);
+        $scope.GetKPIOverallRating(item.OfficeId, item.districtId, item.DivisionId, item.ResionId, item.UnitResionId, item.ActId, item.CCBId);
         $scope.GetKPI_PerformanceCriteria($scope.KPIFor);
     };
 
@@ -569,7 +499,7 @@ MasterMod.controller("SocietKPIReportECont", function ($scope, $rootScope, $http
             alert("Please select PLDB.");
             return;
         }
-        // PLDB Name
+
         $scope.SelectedPLDBName = item.PLDBName;
 
         $http.get(SiteUrl + "/KPI/GetPLDBKPIResult", {
@@ -672,6 +602,71 @@ MasterMod.controller("SocietKPIReportECont", function ($scope, $rootScope, $http
             error(function (data, status) {
                 $scope.Divisions = [];
             });
+    };
+
+    $scope.DCCBReportGroups = [];
+
+    $scope.PrepareDCCBReport = function (data) {
+        $scope.DCCBReportGroups = [];
+
+        $scope.DCCBTotalWeightedMarks = 0;
+        $scope.DCCBTotalMarksObtained = 0;
+
+        if (!data || !data.length) {
+            return;
+        }
+
+        angular.forEach(data, function (item) {
+
+            var heading = $scope.DCCBReportGroups.find(function (x) {
+                return x.DCCBHeading === item.DCCBHeading;
+            });
+
+            if (!heading) {
+                heading = { DCCBHeading: item.DCCBHeading, Areas: [], TotalWeightedMarks: 0, TotalMarksObtained: 0 };
+                $scope.DCCBReportGroups.push(heading);
+            }
+
+            var area = heading.Areas.find(function (x) {
+                return String(x.KPIAreaId) === String(item.KPIAreaId);
+            });
+
+            if (!area) {
+                area = {
+                    KPIAreaId: item.KPIAreaId,
+                    KPIArea: item.KPIArea,
+                    Indicators: [],
+                    TotalWeightedMarks: 0,
+                    TotalMarksObtained: 0
+                };
+
+                heading.Areas.push(area);
+            }
+
+            area.Indicators.push(item);
+            console.log('area.Indicators', area.Indicators);
+            var weightedMarks = parseFloat(item.WeightedMarks) || 0;
+            var marksObtained = parseFloat(item.MarksObtained) || 0;
+            area.TotalWeightedMarks += weightedMarks;
+            area.TotalMarksObtained += marksObtained;
+            heading.TotalWeightedMarks += weightedMarks;
+            heading.TotalMarksObtained += marksObtained;
+            $scope.DCCBTotalWeightedMarks += weightedMarks;
+            $scope.DCCBTotalMarksObtained += marksObtained;
+        });
+    };
+
+    $scope.getDCCBHeadingNumber = function (index) {
+        return String.fromCharCode(65 + index);
+    };
+
+    $scope.getDCCBAreaNumber = function (headingIndex, areaIndex) {
+        return areaIndex + 1;
+    };
+
+    $scope.isBlankIndicator = function (id) {
+        var blankIds = [1226, 1227, 1240, 1251, 1255, 1256, 1257, 1264, 1265, 1273];
+        return blankIds.indexOf(parseInt(id)) !== -1;
     };
 
     $scope.OnPageLoad();

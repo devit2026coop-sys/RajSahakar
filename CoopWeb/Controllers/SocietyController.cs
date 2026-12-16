@@ -13973,6 +13973,8 @@ public class KPIResultModel
     public string GodownCapacityJson { get; set; }
     public decimal? TotalGodownCapacity { get; set; }
     public string OtherActivitiesJson { get; set; }
+
+    public bool IsApplicable { get; set; }
 }
 
 public class KPIMasterModel
