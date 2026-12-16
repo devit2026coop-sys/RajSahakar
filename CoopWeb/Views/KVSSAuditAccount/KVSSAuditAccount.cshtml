@@ -68,6 +68,8 @@
     .kvss-actions {
         display: flex;
         gap: 7px;
+        align-items: center;
+        justify-content: end;
     }
 
     .kvss-action {
@@ -322,7 +324,7 @@
 
     /* Reference screenshot: page title, breadcrumb, white card and tab/action toolbar */
     .kvss-page {
-        padding: 10px 14px 16px;
+        padding: 10px 15px 16px;
         background: #ebedef;
     }
 
@@ -367,7 +369,6 @@
     }
 
     .kvss-card-toolbar {
-        display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
@@ -629,47 +630,46 @@
         text-align: right !important;
         flex: none !important;
     }
+
 </style>
 
 <input type="hidden" id="hdnSocietyId" value="@ViewBag.SocietyId" />
 <input type="hidden" id="hdnFinancialYear" value="@ViewBag.FinancialYear" />
-
 <div style="display:none">@Html.AntiForgeryToken()</div>
 
 <div class="kvss-page" ng-app="KVSSAuditAccountModule" ng-controller="KVSSAuditAccountCont" ng-cloak>
     <!-- Page title and breadcrumb: matching the requested reference layout -->
-    <div class="kvss-page-title">क्रय विक्रय सहकारी समिति लि. (KVSS), राजस्थान</div>
-    <div class="kvss-breadcrumb">
-        <span class="kvss-home-icon" aria-hidden="true">⌂</span>
-        <span>Home</span><span class="kvss-chevron">›</span>
-        <span>New</span><span class="kvss-chevron">›</span>
-        <span class="kvss-current-page" ng-bind="AccountId === 1 ? 'Trading Account' : 'Profit & Loss Account'"></span>
+    <div>
+        <h4 class="citizen-dash-head ng-binding" style="font-weight:bold; position:relative;">
+            क्रय विक्रय सहकारी समिति लि. (KVSS), राजस्थान
+            <!-- ngIf: KVSSSocietyID != '0' --><strong ng-if="KVSSSocietyID != '0'" style="color:#1899a0; position:absolute; left:50%; transform:translateX(-50%);" class="ng-binding ng-scope">
+                <b style="color:black;font-size:14px;"> Name of KVSS:</b> @Session["AuditKVSSName"]
+            </strong><!-- end ngIf: KVSSSocietyID != '0' -->
+        </h4>
+    </div>
+    <div class="kvss-breadcrumb" style="display:block;">
+        <div class="row">
+            <div class="col-lg-5 col-md-6">
+                <div class="kvss-breadcrumb" style="padding: 0; margin: 6px 0 0 0;">
+                    <span class="kvss-home-icon" aria-hidden="true"><i class="fa fa-home"> </i></span>
+                    <span>Home</span><span class="kvss-chevron"><i class="fa fa-angle-right"> </i></span>
+                    <span>New</span><span class="kvss-chevron"><i class="fa fa-angle-right"> </i></span>
+                    <span class="kvss-current-page" ng-bind="SelectedTabId === 3 ? 'Trading Account' : 'Profit & Loss Account'"></span>
+                </div>
+            </div>
+            <div class="col-lg-7 col-md-6">
+                <div class="kvss-actions">
+                    <button type="button" class="kvss-action" ng-click="SaveAndNext()" ng-disabled="IsSaving || IsLoading || EntryStatus === 'Final'">Save &amp; Next</button>
+                    <button type="button" class="kvss-action" ng-show="SelectedTabId == 4" ng-click="SelectAccountTab(3)">Back</button>
+                    <button type="button" class="kvss-action" ng-show="SelectedTabId == 3" ng-click="GoBack()">Back</button>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <div class="kvss-content-card">
-        <div class="kvss-card-toolbar">
-            <div class="kvss-tabs">
-                @Html.Partial("_AccountTabs", ViewBag.AccountTabs as IEnumerable<Cooperative.Models.AuditorTabModel>)
-                @*<button type="button" class="kvss-tab" ng-class="{'active':AccountId === 1}" ng-click="ChangeAccount(1)">Trading Account</button>
-                    <button type="button" class="kvss-tab" ng-class="{'active':AccountId === 2}" ng-click="ChangeAccount(2)">Profit &amp; Loss Account</button>*@
-            </div>
-            <div class="kvss-actions">
-                <div>
-                    <strong>Name of KVSS:</strong>
-                    <span style="font-weight:bold; color:#1899a0;">
-                        <label>@Session["AuditKVSSName"]</label>
-                    </span>
-                </div>
-                <div>
-                    <strong>Financial Year:</strong>
-                    <span style="font-weight:bold; color:#1899a0;">
-                        <label>@Session["FinancialYear"]</label>
-                    </span>
-                </div>
-                <button type="button" class="kvss-action" ng-click="SaveAndNext()" ng-disabled="IsSaving || IsLoading || EntryStatus === 'Final'">Save &amp; Next</button>
-                <button type="button" class="kvss-action" ng-show="AccountId == 2" ng-click="ChangeAccount(1)">Back</button>
-                <button type="button" class="kvss-action" ng-show="AccountId == 1" ng-click="GoBack()">Back</button>
-            </div>
+    <div class="citizen-dash-head">
+        <div class="audit-tabs-host">
+            @Html.Partial("_AccountTabs", ViewBag.AccountTabs as IEnumerable<Cooperative.Models.AuditorTabModel>)
         </div>
         @*<div class="kvss-year-meta">
                 <label for="kvssReportingFY">Financial Year (Reporting):</label>
@@ -683,7 +683,7 @@
             <table class="kvss-table" id="tblKVSSAccount">
                 <colgroup><col style="width:34%" /><col style="width:14%" /><col style="width:4%" /><col style="width:34%" /><col style="width:14%" /></colgroup>
                 <thead>
-                    <tr><th colspan="5" class="kvss-title"><span ng-if="AccountId === 1">व्यापार खाता (Trading Account)</span><span ng-if="AccountId === 2">लाभ एवं हानि खाता (Profit &amp; Loss Account)</span></th></tr>
+                    <tr><th colspan="5" class="kvss-title"><span ng-if="SelectedTabId === 3">व्यापार खाता (Trading Account)</span><span ng-if="SelectedTabId === 4">लाभ एवं हानि खाता (Profit &amp; Loss Account)</span></th></tr>
                     <tr><th>विवरण (Particulars) [Dr.]</th><th>गत वर्ष राशि (₹)</th><th class="kvss-add-header"></th><th>विवरण (Particulars) [Cr.]</th><th>गत वर्ष राशि (₹)</th></tr>
                 </thead>
                 <tbody>
@@ -754,7 +754,7 @@
             @*<button type="button" class="kvss-action" ng-click="SaveAsDraft()" ng-disabled="IsSaving || IsLoading || EntryStatus === 'Final'">Save as Draft</button>*@
             <button type="button" class="kvss-action" ng-click="GoBack()">Back</button>
         </div>
-    </div><!-- /kvss-content-card -->
+    </div><!-- /citizen-dash-head -->
 </div>
 <script src="~/Scripts/AngularFramework/AccountTabs.js?v=@DateTime.Now.Ticks"></script>
 <script src="~/Scripts/AngularFramework/KVSSAuditAccount.js?v=@DateTime.Now.Ticks"></script>

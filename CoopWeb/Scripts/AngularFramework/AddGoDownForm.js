@@ -41,6 +41,7 @@ Role.controller("Godown", function ($scope, $http, $window) {
 
     $scope.RemoveRow = function (index) {
         $scope.TblGodownTimeBoundDetails.splice(index, 1);
+        $scope.godown.NoOfGodown = $scope.TblGodownTimeBoundDetails.length;
     };
 
     $scope.GenerateGodownRows = function () {
@@ -53,7 +54,7 @@ Role.controller("Godown", function ($scope, $http, $window) {
             $scope.TblGodownTimeBoundDetails.push({
                 SocietyID: '',
                 MTCapacityId: '',
-                FinancialYearId: '',
+                FinancialYearID: '',
                 SchemeId: ''
             });
         }
@@ -68,7 +69,78 @@ Role.controller("Godown", function ($scope, $http, $window) {
         Pincode: ""
     }
     //New
+    $scope.ValidateGodownFields = function () {
+        var g = $scope.godown || {};
+        var errors = [];
+        function clean(value) {
+            return value == null ? '' : String(value).trim();
+        }
+        function requiredId(value, label) {
+            if (!/^\d+$/.test(clean(value)) || Number(value) <= 0) {
+                errors.push('Please select ' + label + '.');
+            }
+        }
+        function positive(value) {
+            return isFinite(Number(value)) && Number(value) > 0;
+        }
+
+        if (g.SocietyType !== 'GSS' && g.SocietyType !== 'KVSS') {
+            errors.push('Please select Society Type.');
+        }
+        requiredId(g.MTCapacityId, 'Godown Metric Ton');
+        requiredId(g.SocietyID, 'Society');
+        // Check the same location values used in FormData.
+        requiredId($('#district_MemberAdd').val(), 'District');
+        requiredId($('#ddlblocki_MemberAdd').val(), 'Block');
+        requiredId($scope.assemblyId, 'Assembly');
+        requiredId($('#ddlGP_MemberAdd').val(), 'Gram Panchayat');
+        requiredId($('#ddlVillage_MemberAdd').val(), 'Village');
+        if (!clean(g.ApplicantName)) errors.push('Please enter Chairman Name.');
+        requiredId(g.CCB, 'CCB');
+        requiredId(g.CCBBranchId, 'CCB Branch');
+        if (!clean(g.IFSCCode)) errors.push('Please enter IFSC Code.');
+        else if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(clean(g.IFSCCode))) {
+            errors.push('Please enter a valid 11-character IFSC code.');
+        }
+        if (!clean(g.AccountNumber)) errors.push('Please enter Account Number.');
+        else if (!/^\d{1,20}$/.test(clean(g.AccountNumber))) {
+            errors.push('Please enter Account Number using digits only (maximum 20).');
+        }
+        requiredId(g.SocietyAvailabilityId, 'Source of Land');
+        if (g.SocietyAvailabilityId == '20080' && !clean(g.SocietyAvailabilityRemark)) {
+            errors.push('Please specify the source of land.');
+        }
+        if (!positive(g.Amt)) errors.push('Sanction Amount must be greater than zero.');
+        if (!positive(g.TotalLandSize2)) errors.push('Land Size must be greater than zero.');
+
+        if (g.MTCapacityId == '20064') {
+            var rows = $scope.TblGodownTimeBoundDetails || [];
+            var count = clean(g.NoOfGodown);
+            if (!/^\d+$/.test(count) || !positive(count)) {
+                errors.push('Please enter a positive whole number for No. of Godown.');
+            } else if (Number(count) !== rows.length) {
+                errors.push('No. of Godown must match the number of detail rows.');
+            } else {
+                for (var i = 0; i < rows.length; i++) {
+                    var row = rows[i] || {};
+                    var suffix = ' in godown row ' + (i + 1);
+                    requiredId(row.SocietyID, 'Society' + suffix);
+                    requiredId(row.MTCapacityId, 'MT Capacity' + suffix);
+                    requiredId(row.SchemeId, 'Scheme' + suffix);
+                    requiredId(row.FinancialYearID, 'Financial Year' + suffix);
+                }
+            }
+        }
+        if (errors.length) {
+            alert(errors.join('\n'));
+            return false;
+        }
+        return true;
+    };
+
     $scope.InsertGodownForm = function () {
+        if (!$scope.ValidateGodownFields()) return;
+
         if (!$scope.DeclarationText ||
             $scope.godown.IsDeclarationAccepted !== true) {
 
@@ -106,8 +178,8 @@ Role.controller("Godown", function ($scope, $http, $window) {
         //formData.append("LandSize2", $scope.godown.LandSize2);
         //formData.append("TotalLandSize1", $scope.godown.TotalLandSize1);
         formData.append("TotalLandSize2", $scope.godown.TotalLandSize2);
-        formData.append("IFSCCode", $scope.godown.IFSCCode);
-        formData.append("AccountNumber", $scope.godown.AccountNumber);
+        formData.append("IFSCCode", String($scope.godown.IFSCCode).trim());
+        formData.append("AccountNumber", String($scope.godown.AccountNumber).trim());
         formData.append("NoOfGodown", $scope.godown.NoOfGodown);
         formData.append("AssemblyId", $scope.assemblyId);
         formData.append("GodownDocuments", angular.toJson($scope.GodownDocuments));
@@ -188,7 +260,7 @@ Role.controller("Godown", function ($scope, $http, $window) {
             success(function (data, status) {
                 $scope.GodownApplicationData = JSON.parse(data.DataList)[0];
                 $scope.godown = $scope.GodownApplicationData;
-                $scope.TblGodownTimeBoundDetails = JSON.parse(data.GodownTimeBoundList);
+                $scope.TblGodownTimeBoundDetails = JSON.parse(data.GodownTimeBoundList) || [];
                 angular.forEach($scope.TblGodownTimeBoundDetails, function (item) {
                     item.SocietyID = item.SocietyID ? item.SocietyID.toString() : '';
                     item.MTCapacityId = item.MTCapacityId ? item.MTCapacityId.toString() : '';
@@ -197,6 +269,8 @@ Role.controller("Godown", function ($scope, $http, $window) {
                 });
 
                 $scope.district_MemberAdd = $scope.godown.DISTRICT_ID + '';
+                $scope.getAssemblyByDistrict($scope.district_MemberAdd);
+                $scope.assemblyId = String($scope.godown.AssemblyId || $scope.godown.ASSEMBLY_ID || 0);
                 $scope.getblock();
                 $scope.ddlblocki_MemberAdd = $scope.godown.BLOCK_ID + '';
                 $scope.getGrampanchyat();
@@ -785,10 +859,10 @@ Role.controller("Godown", function ($scope, $http, $window) {
             $scope.SocietyList = [];
         });
     };
-  
+
 
     $scope.OnMTChange = function () {
-       
+
         var selectedItem = $scope.MTCapacityList.find(function (item) {
             return item.LovValuesId == $scope.godown.MTCapacityId;
         });
@@ -803,17 +877,17 @@ Role.controller("Godown", function ($scope, $http, $window) {
             case "100":
             case "100 MT(Time Bound)":
                 $scope.godown.Amt = 1500000;
-                $scope.godown.TotalLandSize2 = 1500 
+                $scope.godown.TotalLandSize2 = 133.78
                 break;
 
             case "250":
                 $scope.godown.Amt = 16000000;
-                $scope.godown.TotalLandSize2 = 812.50 
+                $scope.godown.TotalLandSize2 = 812.50
                 break;
 
             case "500":
                 $scope.godown.Amt = 2500000;
-                $scope.godown.TotalLandSize2 = 133.78 
+                $scope.godown.TotalLandSize2 = 1500
                 break;
 
             default:
@@ -877,6 +951,19 @@ Role.controller("Godown", function ($scope, $http, $window) {
 
         return true;
     };
+
+    $scope.FilterMTCapacity = function (item) {
+
+        if ($scope.godown.SocietyType === "KVSS") {
+
+            var description = String(item.Lovdescription).trim();
+
+            return description === "250" || description === "500";
+        }
+
+        return true;
+    };
+
 
     $scope.OnSocietyChange = function () {
         $scope.district_MemberAdd = "";
@@ -1067,6 +1154,7 @@ Role.controller("Godown", function ($scope, $http, $window) {
     };
 
     $scope.OnPageLoad = function () {
+        $scope.assemblyId = "0";
         $(".se-pre-con").fadeIn("slow");
         $(".se-pre-con").fadeOut("slow");
 
@@ -1153,7 +1241,7 @@ Role.controller("Godown", function ($scope, $http, $window) {
 
 
     $scope.GodownUploadDocument = function (files, docId) {
-        
+
         if (!files || files.length == 0) return;
 
         let file = files[0];

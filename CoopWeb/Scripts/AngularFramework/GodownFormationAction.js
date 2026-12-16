@@ -171,6 +171,41 @@ GodownFormationActionMod.controller("GodownFormationActionCont", function ($scop
         });
     };
 
+    $scope.RemarkError = false;
+    $scope.RemarkNote = "";
+
+    $scope.ValidateAndProceed = function (action) {
+
+        var remark = ($scope.RemarkNote || "").trim();
+
+        // Mandatory remark validation
+        if (remark === "") {
+
+            $scope.RemarkError = true;
+
+            $("#txtRemarkNote").focus();
+
+            return false;
+        }
+
+        $scope.RemarkError = false;
+        $scope.RemarkNote = remark;
+
+        if (action === "Approve") {
+
+            $scope.RedirectToESPportal(
+                $scope.NextStatusId,
+                $scope.RemarkNote
+            );
+
+        } else if (action === "Revert") {
+
+            $scope.ConfirmRevertApplication('28');
+
+        }
+    };
+
+
     $scope.RegisteringSaveDocument = function (documentShortname, DocumentMasterId) {
         PleaseWaitStart();
         if (document.getElementById(documentShortname + "RegisterFileInput").files.length != 0) {
@@ -353,7 +388,8 @@ GodownFormationActionMod.controller("GodownFormationActionCont", function ($scop
             AmendmendAmount: "",
             ReceiptNumber: status,
             Location: $scope.dataPayload[0].District,
-            Desination: $scope.Desination
+            Desination: $scope.Desination,
+            PurposeOfLoanOther: remark
         };
 
         if (!$scope.esignData.DocumentPath || !$scope.esignData.DocumentName) {

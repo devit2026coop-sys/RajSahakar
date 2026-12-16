@@ -1034,6 +1034,8 @@ namespace Cooperative.Controllers
             return View();
         }
 
+
+
         public ActionResult AuditorSaleLiabilities()
         {
             return View();
@@ -1079,7 +1081,8 @@ namespace Cooperative.Controllers
             return View();
         }
 
-
+        [HttpGet]
+        [ActionName("AuditorBankReconciliotionDetail")]
         public ActionResult AuditorBankReconciliotionDetail(int TabId = 8)
         {
             if (Convert.ToInt32(Session["KVSSId"] ?? 0) == 0 && string.IsNullOrEmpty(Convert.ToString(Session["FinancialYear"])))
@@ -1087,7 +1090,7 @@ namespace Cooperative.Controllers
                 TempData["Message"] = "Please select KVSS and Financial Year first.";
             }
             ViewBag.SelectedTabId = TabId;
-            ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "AuditorBankReconciliotionDetail");
+            ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "AuditorBankReconciliotionDetail", "Bank Reconciliotion");
             return View();
         }
 
@@ -1104,7 +1107,7 @@ namespace Cooperative.Controllers
         public ActionResult Auditorotherprovision(int TabId = 12)
         {
             ViewBag.SelectedTabId = TabId;
-            ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "Auditorotherprovision");
+            ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "Auditorotherprovision", "Other Provision");
             return View();
         }
         public ActionResult AuditorBudget(int TabId = 13)
@@ -1126,6 +1129,7 @@ namespace Cooperative.Controllers
         public ActionResult AuditorProfitAndLossAc(int TabId = 16)
         {
             ViewBag.SelectedTabId = TabId;
+
             ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "AuditorProfitAndLossAc");
             return View();
         }
@@ -1136,7 +1140,7 @@ namespace Cooperative.Controllers
             return View();
         }
         public ActionResult AuditorBalanceSheet(int TabId = 18)
-        {            
+        {
             ViewBag.SelectedTabId = TabId;
             ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "AuditorBalanceSheet");
             return View();
@@ -1187,9 +1191,7 @@ namespace Cooperative.Controllers
 
                 foreach (var item in request.Records)
                 {
-                    table.Rows.Add(
-                        item.CommitteeTypeId,
-                        item.TotalCommitteesCurrentYear,
+                    table.Rows.Add(item.CommitteeTypeId, item.TotalCommitteesCurrentYear,
                         item.ProposalDepartment,
                         item.ProposalCA,
                         item.AllocationDepartment,
@@ -1369,7 +1371,7 @@ namespace Cooperative.Controllers
                     });
                 }
 
-                // testing 
+                // testing
 
 
                 if (request == null)
@@ -1408,7 +1410,7 @@ namespace Cooperative.Controllers
                     });
                 }
 
-                // end testing 
+                // end testing
 
 
                 // 2. Initialize lists if null
@@ -1430,7 +1432,6 @@ namespace Cooperative.Controllers
                 }
 
 
-                
 
 
 
@@ -1490,7 +1491,6 @@ namespace Cooperative.Controllers
                 // Replace UserId below with your actual logged-in user ID property
                 // if it has a different name in UserEntity.
                 long userId = _LoggedInUser.UserId;
-
 
 
 
@@ -1742,10 +1742,7 @@ namespace Cooperative.Controllers
 
 
 
-        public JsonResult GetAuditAssetClassificationDetails(
-            int? kvssId,
-            string financialYear,
-            int? tabId)
+        public JsonResult GetAuditAssetClassificationDetails(int? kvssId, string financialYear, int? tabId)
         {
             try
             {
@@ -1840,12 +1837,8 @@ namespace Cooperative.Controllers
                 }, JsonRequestBehavior.AllowGet);
             }
         }
-
-
-
         [HttpPost]
-        public JsonResult SaveAuditAssetClassificationDetails(
-            AuditAssetClassificationSaveRequest request)
+        public JsonResult SaveAuditAssetClassificationDetails(AuditAssetClassificationSaveRequest request)
         {
             try
             {
@@ -1957,10 +1950,7 @@ namespace Cooperative.Controllers
             }
         }
 
-        public JsonResult GetAuditAssetClassificationSummary(
-    int? kvssId,
-    string financialYear,
-    int? tabId)
+        public JsonResult GetAuditAssetClassificationSummary(int? kvssId, string financialYear, int? tabId)
         {
             try
             {
@@ -2063,11 +2053,8 @@ namespace Cooperative.Controllers
             }
         }
 
-
-
         [HttpPost]
-        public JsonResult SaveAuditAssetClassificationSummary(
-    AuditAssetClassificationSummarySaveRequest request)
+        public JsonResult SaveAuditAssetClassificationSummary(AuditAssetClassificationSummarySaveRequest request)
         {
             try
             {
@@ -2137,9 +2124,7 @@ namespace Cooperative.Controllers
 
         // Other provision
 
-        public JsonResult GetAuditOtherProvision(
-            int? kvssId,
-            string financialYear)
+        public JsonResult GetAuditOtherProvision(int? kvssId, string financialYear)
         {
             try
             {
@@ -2258,7 +2243,6 @@ namespace Cooperative.Controllers
                 }, JsonRequestBehavior.AllowGet);
             }
         }
-
 
         [HttpPost]
         public JsonResult SaveAuditOtherProvision(AuditorOtherProvisionSaveRequest request)
@@ -2490,7 +2474,7 @@ namespace Cooperative.Controllers
 
 
         [HttpGet]
-        public JsonResult GetAuditorBankSummaryDetails(int headerId = 0)
+        public JsonResult GetAuditorBankSummaryDetails(string headerId = "")
         {
             var response = new APIResponce();
 
@@ -2574,7 +2558,7 @@ namespace Cooperative.Controllers
 
 
         [HttpGet]
-        public JsonResult GetAuditorBankReconciliationTabWise(int headerId = 0)
+        public JsonResult GetAuditorBankReconciliationTabWise(string headerId = "")
         {
             var response = new APIResponce();
 
@@ -2951,7 +2935,7 @@ namespace Cooperative.Controllers
                     });
                 }
 
-                // testing 
+                // testing
 
 
                 if (request == null)
@@ -2990,8 +2974,7 @@ namespace Cooperative.Controllers
                     });
                 }
 
-                // end testing 
-
+                // end testing
 
 
                 // Get logged-in user from session
@@ -3030,7 +3013,6 @@ namespace Cooperative.Controllers
                 // Replace UserId below with your actual logged-in user ID property
                 // if it has a different name in UserEntity.
                 long userId = _LoggedInUser.UserId;
-
 
 
 

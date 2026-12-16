@@ -39,6 +39,18 @@ namespace Cooperative.Controllers
         }
 
         [HttpGet]
+        public ActionResult KVSSAuditorAppointment(int TabId = 20)
+        {
+            if (!(Session[SessionIdentity.Admin] is UserEntity))
+                return new HttpStatusCodeResult(401);
+
+
+            ViewBag.SelectedTabId = TabId;
+            ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "KVSSAuditorAppointment");
+            return View();
+        }
+
+        [HttpGet]
         public ActionResult DownloadExcelTemplate(string formatId)
         {
             if (!(Session[SessionIdentity.Admin] is UserEntity))

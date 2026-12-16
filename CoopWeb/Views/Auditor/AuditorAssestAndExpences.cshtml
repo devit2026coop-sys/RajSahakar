@@ -150,42 +150,52 @@
         </div>
         <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
             <div class="devpage-breadcrumb">
-                <ul class="page-breadcrumb">
-                    <li class="dev-page-br">
-                        <i class="fa fa-home"> </i>
-                        <a href="#"> {{translation.Home}}</a>
-                        <i class="fa fa-angle-right"> </i>
-                    </li>
-                    <li style="float: left">
-                        <span style="margin: 0 5px;"> {{translation.New}} </span>
-                        <i class="fa fa-angle-right"> </i>
-                        <span style="margin: 0 5px;">Assest And Expences</span>
-                    </li>
-                </ul>
-            </div>
-            <div class="devpage-breadcrumb">
-                <div class="row" style="display:flex; align-items:flex-end; margin-bottom:15px;">
-                    <div class="col-md-7">
-                    </div>
-                    <!-- KVSS Name -->
+
+                <div class="row" style="display:flex; align-items:center; flex-wrap:nowrap; margin-bottom:15px;">
+
+                    <!-- Breadcrumb -->
                     <div class="col-md-5">
-                        <label>Name of KVSS</label>
-                        <span class="form-control" style="background:#eee;"> {{KVSSName}}</span>
+                        <ul class="page-breadcrumb" style="margin:0; white-space:nowrap;">
+                            <li class="dev-page-br">
+                                <i class="fa fa-home"></i>
+                                <a href="#">{{translation.Home}}</a>
+                                <i class="fa fa-angle-right"></i>
+                            </li>
+                            <li style="float:left;">
+                                <span style="margin:0 5px;">{{translation.New}}</span>
+                                <i class="fa fa-angle-right"></i>
+                                <span style="margin:0 5px;">Assest And Expences</span>
+                            </li>
+                        </ul>
                     </div>
+
+                    <!-- KVSS Name -->
+                    <div class="col-md-4">
+                        <label>Name of KVSS:</label>
+                        <strong class="text-success">{{KVSSName}}</strong>
+                    </div>
+
                     <!-- Financial Year -->
                     <div class="col-md-2">
-                        <label>Fin Year</label>
-                        <span class="form-control" style="background:#eee;"> {{FinYearName}} </span>
+                        <label>Fin Year:</label>
+                        <strong>{{FinYearName}}</strong>
                     </div>
+
                     <!-- Buttons -->
-                    <div class="col-md-4">
+                    <div class="col-md-2">
                         <div style="display:flex; gap:10px; justify-content:flex-end;">
-                            <button class="btn btn-primary dev-btn" ng-click="NextStep()">
+                            <button type="button" class="btn btn-primary dev-btn"
+                                    ng-click="NextStep()">
                                 Save & Next
                             </button>
-                            <button class="btn btn-primary dev-btn" ng-click="BackTo()"> Back </button>
+
+                            <button type="button" class="btn btn-primary dev-btn"
+                                    ng-click="BackTo()">
+                                Back
+                            </button>
                         </div>
                     </div>
+
                 </div>
             </div>
         </div>
@@ -234,9 +244,38 @@
                         </tr>
                     </thead>
                     <tbody ng-repeat="item in AuditorAssestExpencesData track by $index">
-                        <tr ng-if="item.ChildOrder == 1" class="section-row">
+                        <tr ng-if="item.HierarchyLevel == 1 && item.ChildOrder == 1" class="section-row">
                             <th>
-                                {{item.ParentId}}. {{item.ParentName_Hin}}
+                                {{item.ParentName_Hin}}
+                                ({{item.ParentName_Eng}})
+                            </th>
+                            <th style="text-align:right;">{{(item.MasterOpeningBalance || 0)}}</th>
+                          
+                            <th>
+                                <input class="form-control numeric" type="text" placeholder="0.00" ng-model="item.MasterDebit" decimal-only />
+                            </th>
+                                                       <th >
+                                <input class="form-control numeric" type="text" placeholder="0.00" ng-model="item.MasterCredit" decimal-only />
+                            </th>
+                                                       <th style="text-align:right;">{{(item.MasterClosingBalance || 0)}}</th>
+                        </tr>
+
+                        <tr>
+                            <td class="sub-item">
+                                {{item.ChildName_Hin}}
+                                ({{item.ChildName_Eng}})
+                            </td>
+                            <td style="text-align:right;">{{(item.OpeningBalance)}}</td>
+                            <td> <input class="form-control numeric" type="text" placeholder="0.00" ng-model="item.Debit" ng-change="CalculteDebitAmt(item);" decimal-only /></td>
+                            <td> <input class="form-control numeric" type="text" placeholder="0.00" ng-model="item.Credit" ng-change="CalculteCreditAmt(item);" decimal-only /> </td>
+                            <td style="text-align:right;">{{(item.ClosingBalance || 0)}}</td>
+                        </tr>
+                    </tbody>
+                    <!--<tbody ng-repeat="item in AuditorAssestExpencesData track by $index">
+                    <tr ng-if="item.ChildOrder == 1" class="section-row">-->
+                    @*{{item.ParentId}}.*@
+                    <!--<th>
+                                {{item.ParentName_Hin}}
                                 ({{item.ParentName_Eng}})
                             </th>
                             <th style="text-align:right;" ng-if="item.ParentName_Eng != 'Cash in Hand'">{{(item.MasterOpeningBalance || 0)}}</th>
@@ -266,7 +305,7 @@
                             <td> <input class="form-control numeric" type="text" placeholder="0.00" ng-model="item.Credit" ng-change="CalculteCreditAmt(item);" decimal-only /> </td>
                             <td style="text-align:right;">{{(item.ClosingBalance || 0)}}</td>
                         </tr>
-                    </tbody>
+                    </tbody>-->
                     <tfoot>
                         <tr class="total-row">
                             <th>महा योग (Grand Total - P2)</th>

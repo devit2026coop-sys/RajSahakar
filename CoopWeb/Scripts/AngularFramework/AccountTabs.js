@@ -1,20 +1,24 @@
-﻿var AccountTabsCommonData = (function () {
-    function SelectAccountTab(tabId, pageKey, actionUrl, scope) {
-        debugger;
-        var currentPath = window.location.pathname.toLowerCase().replace(/\/$/, "");
-        var targetPath = actionUrl.toLowerCase().replace(/\/$/, "");
-        if (currentPath === targetPath && pageKey === "AuditorEquityLiabilities") {
-            scope.SelectedTabId = tabId;
+﻿let CommonData = (function () {
+    function AuditorActiveTab(tabId, pageKey, actionUrl, scope) {
+
+        let currentPath = window.location.pathname.toLowerCase().replace(/\/$/, "");
+        let targetPath = actionUrl.toLowerCase().replace(/\/$/, "");
+        if (currentPath === targetPath) {
+            scope.SelectedTabId = parseInt(tabId);
+            if (!scope.$$phase) {
+                scope.$apply();
+            }
             if (typeof scope.GetAuditAccountHeaderMaster === "function") {
                 scope.GetAuditAccountHeaderMaster(tabId);
             }
         }
         else {
-            window.location.href = actionUrl + "?TabId=" + tabId;
+            window.location.href = actionUrl; //+ "?TabId=" + tabId;
         }
     }
     return {
-        SelectAccountTab: SelectAccountTab
+        AuditorActiveTab: AuditorActiveTab
     };
+
 })();
 

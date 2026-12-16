@@ -11,7 +11,7 @@ MasterMod.controller("auditorBudgetCtrl", function ($scope, $http) {
     // MPR Auditor Budget Form
     $scope.BudgetList = [];
     $scope.MasterList = [];
-
+    //$scope.SelectedTabId = 13;
     // on page load
     $scope.OnPageLoad = function () {
         $scope._language = 'en-us';
@@ -145,7 +145,9 @@ MasterMod.controller("auditorBudgetCtrl", function ($scope, $http) {
                 alert("Error while saving.");
             });
     };
-
+    $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
+        CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
+    };
     $scope.BackTo = function () {
         window.location.href = '/Auditor/Auditorotherprovision';
     };
@@ -156,4 +158,29 @@ MasterMod.controller("auditorBudgetCtrl", function ($scope, $http) {
 
     $scope.OnPageLoad();
 
+});
+MasterMod.directive('decimalOnly', function () {
+    return {
+        require: 'ngModel',
+        link: function (scope, element, attrs, ngModel) {
+            element.on('input', function () {
+                var value = this.value;
+                value = value.replace(/[^0-9.]/g, '');
+                var parts = value.split('.');
+                if (parts.length > 2) {
+                    value = parts[0] + '.' + parts.slice(1).join('');
+                }
+
+                if (parts.length > 1) {
+                    value = parts[0] + '.' + parts[1].substring(0, 2);
+                }
+
+                if (value !== this.value) {
+                    this.value = value;
+                    ngModel.$setViewValue(value);
+                    ngModel.$render();
+                }
+            });
+        }
+    };
 });
