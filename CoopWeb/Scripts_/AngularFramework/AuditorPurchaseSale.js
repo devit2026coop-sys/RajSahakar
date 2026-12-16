@@ -6,7 +6,7 @@ MasterMod.controller("auditorPurchaseSaleCtrl", function ($scope, $http) {
     $scope.pageSize = 12;
     $scope.AuditSPData = [];
     $scope.supportPriceRows = [];
-    $scope.SelectedTabId = 5;
+    //$scope.SelectedTabId = 5;
     //$scope.FinancialYearList = [];
     //$scope.SocietyList = [];
     //$scope.KVSSSocietyID = '0';

@@ -15,7 +15,7 @@ MasterMod.controller("auditorBalanceSheetCtrl", function ($scope, $http) {
     //$scope.FinancialYear = '2025-26';
     $scope.KVSSSocietyID = 0;
     $scope.FinancialYear = "";
-    $scope.SelectedTabId = 18;
+    //$scope.SelectedTabId = 18;
 
     // Change selected tab
     $scope.SelectAccountTab = function (tabId) {

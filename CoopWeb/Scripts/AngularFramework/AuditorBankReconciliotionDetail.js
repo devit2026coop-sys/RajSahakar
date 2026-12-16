@@ -9,7 +9,7 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
     $scope.FinYearName = "";
     $scope.KVSSId = 0;
     $scope.RedirectPage = "";
-    $scope.SelectedTabId = 8;
+    //$scope.SelectedTabId = 8;
 
     // on page load
     $scope.OnPageLoad = function () {

@@ -12,7 +12,7 @@ MasterMod.controller("auditorTradeAccountCtrl", function ($scope, $http) {
     $scope.TradeAccountList = [];
     $scope.DrList = [];
     $scope.CrList = [];
-    $scope.SelectedTabId = 15;
+    //$scope.SelectedTabId = 15;
     // on page load
     $scope.OnPageLoad = function () {
         $scope._language = 'en-us';
