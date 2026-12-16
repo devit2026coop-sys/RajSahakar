@@ -210,6 +210,8 @@ namespace Cooperative.Models
                     objDBAccess.AddParameterToCommand("@ShareCapitalDifference", DBFactoryParameterType.Float, item.ShareCapitalDifference);
                     objDBAccess.AddParameterToCommand("@TotalLoaneeMember", DBFactoryParameterType.Int, item.TotalLoaneeMember);
                     objDBAccess.AddParameterToCommand("@DCCCBId", DBFactoryParameterType.Int, _LoggedInUser.RoleId == 10228 ? item.DCCCBId : _LoggedInUser.RoleId == 10224 ? _LoggedInUser.GccId : 0);
+                    objDBAccess.AddParameterToCommand("@IsApplicable", DBFactoryParameterType.Bit, item.IsApplicable);
+
 
                     objDBAccess.ExecuteCommand();
                     Result++;

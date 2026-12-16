@@ -78,18 +78,17 @@
                             gap: 10px;
                             justify-content: space-between;
                             flex-direction: column;
-                            
                         }
                     </style>
                     <div class="col-md-3 flexEqualCenter" ng-if="IsApexBank">
                         <label style="white-space: nowrap; margin-right: 371px;">Loan Bank</label>
-                        <select class="form-control" ng-model="GopalCreditCardModel.LoanBankID" ng-options="bank.CCBId as bank.CCBNameEn for bank in BankMasterList" ng-change="OnLoanBankChange()">
+                        <select class="form-control" ng-model="DCCBkpiModel.LoanBankID" ng-options="bank.CCBId as bank.CCBNameEn for bank in BankMasterList" ng-change="OnLoanBankChange()">
                             <option value="">-- Select Loan Bank --</option>
                         </select>
                     </div>
                 </div>
 
-                <div class="table-responsive mt-3" ng-if="IsCCBMD || (IsApexBank && GopalCreditCardModel.LoanBankID)">
+                <div class="table-responsive mt-3" ng-if="IsCCBMD || (IsApexBank && DCCBkpiModel.LoanBankID)">
                     <table class="table table-bordered table-hover table-striped">
 
                         <thead>
@@ -128,11 +127,26 @@
                                         <input type="number" class="form-control" placeholder="Achievement" style="width:120px;height:28px;font-size:12px;" ng-model="area.Indicators[0].Achievement" ng-disabled="RoleId == 10228" ng-change="Calculates(area.Indicators[0])" />
                                     </div>
 
-                                    <!-- Other KPIs -->
-                                    <div ng-if="area.Indicators[0].KPIIndicatorsId == 1251 || area.Indicators[0].KPIIndicatorsId == 1264" style="display:flex; gap:10px;">
-                                        <select class="form-control" ng-model="area.Indicators[0].SelectedOption" ng-disabled="RoleId == 10224" ng-options="option.KPI_KEYId as option.InputType for option in area.Indicators[0].Options" ng-change="Calculate(area.Indicators[0])">
+                                    <div ng-if="IsDropdownKPI(area.Indicators[0].KPIIndicatorsId)"
+                                         style="display:flex; gap:10px;">
+
+                                        <!-- New Dropdown -->
+                                        <select class="form-control" ng-model="area.Indicators[0].IsApplicable" ng-disabled="RoleId == 10224">
+                                            <option value="true">Yes</option>
+                                            <option value="false">No</option>
+                                        </select>
+
+                                        <!-- Existing Marks Dropdown -->
+                                        <select class="form-control"
+                                                ng-model="area.Indicators[0].SelectedOption"
+                                                ng-disabled="RoleId == 10228"
+                                                ng-options="option.KPI_KEYId as option.InputType
+                        for option in area.Indicators[0].Options"
+                                                ng-change="Calculate(area.Indicators[0])">
+
                                             <option value="">-Select-</option>
                                         </select>
+
                                     </div>
                                 </td>
 
@@ -164,12 +178,19 @@
                                         <input type="number" class="form-control" placeholder="Achievement" style="width:120px;height:28px;font-size:12px;" ng-model="indicator.Achievement" ng-disabled="RoleId == 10228" ng-change="Calculates(indicator)" />
                                     </div>
 
-                                    <div ng-if="indicator.KPIIndicatorsId == 1226 || indicator.KPIIndicatorsId == 1227 || indicator.KPIIndicatorsId == 1240 || indicator.KPIIndicatorsId == 1251 || indicator.KPIIndicatorsId == 1255 ||indicator.KPIIndicatorsId == 1256 || indicator.KPIIndicatorsId == 1257 || indicator.KPIIndicatorsId == 1264  || indicator.KPIIndicatorsId == 1265 || indicator.KPIIndicatorsId == 1273" style="display:flex; gap:10px;">                           
-                                        <select class="form-control" ng-model="indicator.SelectedOption" ng-options="option.KPI_KEYId as option.InputType for option in indicator.Options" ng-disabled="RoleId == 10224" ng-change="Calculate(indicator)">
-                                            <option value="">-Select-</option>
+                                    <div ng-if="IsDropdownKPI(indicator.KPIIndicatorsId)"
+                                         style="display:flex; gap:10px;">
+
+                                        <!-- New Dropdown -->
+                                        <select class="form-control" style="width:90px;" ng-model="indicator.IsApplicable" ng-disabled="RoleId == 10224">
+                                            <option value="true">Yes</option>
+                                            <option value="false">No</option>
                                         </select>
 
-                                        @*<input type="number" class="form-control" placeholder="Achievement" style="width:120px;height:28px;font-size:12px;" ng-model="indicator.Achievement" ng-disabled="RoleId == 10228" ng-change="Calculates(indicator)" />*@
+                                        <!-- Existing Marks Dropdown -->
+                                        <select class="form-control" ng-model="indicator.SelectedOption" ng-options="option.KPI_KEYId as option.InputType for option in indicator.Options" ng-disabled="RoleId == 10228" ng-change="Calculate(indicator)">
+                                            <option value="">-Select-</option>
+                                        </select>
                                     </div>
                                 </td>
 
@@ -197,7 +218,7 @@
 
                     </table>
                 </div>
-                <div class="text-center" ng-if="!IsKPIExpired && (IsCCBMD || (IsApexBank && GopalCreditCardModel.LoanBankID))">
+                <div class="text-center" ng-if="!IsKPIExpired && (IsCCBMD || (IsApexBank && DCCBkpiModel.LoanBankID))">
                     <button type="button" ng-if="RoleId == 10228 || RoleId == 10224" class="btn btn-primary dev-btn" ng-click="IsUpdate ? UpdateKPIResult() : SaveKPIResult()">
                         {{ IsUpdate ? 'Update' : 'Save' }}
                     </button>
