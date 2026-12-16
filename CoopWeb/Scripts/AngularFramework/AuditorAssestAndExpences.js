@@ -15,7 +15,7 @@ MasterMod.controller("auditorAssestAndExpencesCtrl", function ($scope, $http) {
     $scope.FinYearName = "";
     $scope.KVSSId = 0;
     $scope.RedirectPage = "";
-    $scope.SelectedTabId = 7;
+    //$scope.SelectedTabId = 7;
 
     $scope.OnPageLoad = function () {
         $scope._language = 'en-us';

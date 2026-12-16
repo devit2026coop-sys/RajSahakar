@@ -22,7 +22,7 @@ app.controller('auditorotherprovisionCtrl', function ($scope, $http) {
     };
 
     $scope.ProvisionList = [];
-    $scope.SelectedTabId = 12;
+    //$scope.SelectedTabId = 12;
     // Initialize form
     $scope.Initialize = function (kvssId, financialYear) {
 

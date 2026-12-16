@@ -21,7 +21,7 @@ app.controller('assetClassificationCtrl', [
 
         // 10 = Detailed Classification
         // 11 = Classification Summary
-        $scope.SelectedTabId = 10;
+        //$scope.SelectedTabId = 10;
 
         $scope.HeaderList = [];
         $scope.TabList = [];

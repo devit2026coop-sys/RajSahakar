@@ -11,7 +11,7 @@ MasterMod.controller("auditorAppropriationCtrl", function ($scope, $http) {
     $scope.AppropriationList = [];
     $scope.DrList = [];
     $scope.CrList = [];
-    $scope.SelectedTabId = 17;
+    //$scope.SelectedTabId = 17;
     // on page load
     $scope.OnPageLoad = function () {
         $scope._language = 'en-us';
