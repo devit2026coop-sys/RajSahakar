@@ -11,7 +11,7 @@ MasterMod.controller("auditorBudgetCtrl", function ($scope, $http) {
     // MPR Auditor Budget Form
     $scope.BudgetList = [];
     $scope.MasterList = [];
-    $scope.SelectedTabId = 13;
+    //$scope.SelectedTabId = 13;
     // on page load
     $scope.OnPageLoad = function () {
         $scope._language = 'en-us';

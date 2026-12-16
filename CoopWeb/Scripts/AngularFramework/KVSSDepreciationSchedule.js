@@ -16,7 +16,7 @@ MasterMod.controller("KVSSDepreciationScheduleCtrl",
         $scope.busy = false;
 
         $scope.societyId = 0;
-        $scope.SelectedTabId = 9;
+        //$scope.SelectedTabId = 9;
         $scope.financialYear = "";
 
 

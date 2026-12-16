@@ -32,7 +32,7 @@ KVSSAuditAccountModule.controller("KVSSAuditAccountCont", ["$scope", "$http", fu
     $scope.TotalDebit = 0;
     $scope.TotalCredit = 0;
     $scope.GrandTotal = 0;
-    $scope.SelectedTabId = 3;
+    $scope.SelectedTabId = 1;
     function childrenOf(id) {
         return $scope.AccountData.filter(function (x) { return Number(x.ParentParticularId) === Number(id); });
     }

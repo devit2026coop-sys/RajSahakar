@@ -15,7 +15,7 @@ MasterMod.controller("auditorliabilityAndIncomeCtrl", function ($scope, $http) {
     $scope.FinYearName = "";
     $scope.KVSSId = 0;
     $scope.RedirectPage = "";
-    $scope.SelectedTabId = 6;
+   // $scope.SelectedTabId = 6;
     // on page load
     $scope.OnPageLoad = function () {
         $scope._language = 'en-us';
@@ -139,6 +139,8 @@ MasterMod.controller("auditorliabilityAndIncomeCtrl", function ($scope, $http) {
                 $scope.CalculteOpeningAmt();
                 $scope.CalculteClosingAmt();
             }
+
+            console.log($scope.AuditorliabilityData);
             $(".se-pre-con").fadeOut("slow");
         }).error(function () {
             $(".se-pre-con").fadeOut("slow");
