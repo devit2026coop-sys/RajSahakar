@@ -644,6 +644,7 @@ MasterMod.controller("SocietKPIReportECont", function ($scope, $rootScope, $http
             }
 
             area.Indicators.push(item);
+            console.log('area.Indicators', area.Indicators);
             var weightedMarks = parseFloat(item.WeightedMarks) || 0;
             var marksObtained = parseFloat(item.MarksObtained) || 0;
             area.TotalWeightedMarks += weightedMarks;
