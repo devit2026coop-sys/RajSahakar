@@ -25,7 +25,7 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
     $scope.FinYearName = "";
     $scope.KVSSId = 0;
     $scope.RedirectPage = "";
-    $scope.MasterId = 0;
+    $scope.MasterId = "";
 
 
     // on page load
@@ -55,7 +55,8 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
 
         let urlParams = new URLSearchParams(window.location.search);
         $scope.MasterId = urlParams.get('HeaderId');
-        if ($scope.MasterId != null && $scope.MasterId > 0) {
+        console.log($scope.MasterId);
+        if ($scope.MasterId != null && $scope.MasterId != "") {
             $scope.GetAuditorKVSSData();
             $scope.GetAuditorBankReconciliationTabWiseData(); //$scope.ActiveTab
         } else {

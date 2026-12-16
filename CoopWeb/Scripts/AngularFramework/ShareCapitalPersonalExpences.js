@@ -19,7 +19,7 @@
                 $scope.historyError = "";
                 $scope.historyHasNextPage = false;
                 $scope.records = null;
-                $scope.SelectedTabId = 14;
+                //$scope.SelectedTabId = 14;
                 $scope.loadHistory = function (page) {
                     var request = ++historyRequest;
                     var format = $scope.selectedFormat;
