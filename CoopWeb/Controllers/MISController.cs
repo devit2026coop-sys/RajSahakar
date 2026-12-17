@@ -7181,6 +7181,12 @@ namespace Cooperative.Controllers
             return View();
         }
 
+        [HttpGet]
+        public ActionResult DCCBKPIDeltaReport()
+        {
+            return View();
+        }
+
         [HttpPost]
         [ActionName("GetKPIReport")]
         public string GetKPIReport(string KPIFor, int Month, string FY, int OfficeId, int DistrictId, int ResionId = 0, int DivisionId = 0 , string UnitResionId = "" , string ActId = "" , int DCCBId = 0)
@@ -7532,6 +7538,15 @@ namespace Cooperative.Controllers
         public string GetAuditMPRBackYearFormIVReport(string FinancialYearId, int Month = 0)
         {
             DataTable dt = new MISModel().GetAuditMPRBackYearFormIVReport(FinancialYearId, Month);
+
+            return COMMON_FUNCTION.DataTableToJSONString(dt);
+        }
+
+        [HttpGet]
+        [ActionName("GetDCCBDeltaProgressReport")]
+        public string GetDCCBDeltaProgressReport(int FinancialYearId, int Month = 0)
+        {
+            DataTable dt = new MISModel().GetDCCBDeltaProgressReport(FinancialYearId, Month);
 
             return COMMON_FUNCTION.DataTableToJSONString(dt);
         }
