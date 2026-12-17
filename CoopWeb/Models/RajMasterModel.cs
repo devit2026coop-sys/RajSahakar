@@ -62,6 +62,9 @@ namespace AgriIfarms.Models
                 {
                     IsModifyDate = "1";
                 }
+
+
+                IsModifyDate = "1";
                 if (MasterDataID == 1)
                 {
                     BankData BankData = JsonConvert.DeserializeObject<BankData>(EmpResponse);
