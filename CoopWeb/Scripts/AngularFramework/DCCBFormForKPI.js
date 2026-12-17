@@ -5,8 +5,8 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
     $scope.IsExpiryAlertShown = false;
     $scope.ShowKPIForm = false;
 
-    $scope.GopalCreditCardModel = $scope.GopalCreditCardModel || {};
-    $scope.GopalCreditCardModel.LoanBankID = "";
+    $scope.DCCBkpiModel = $scope.DCCBkpiModel || {};
+    $scope.DCCBkpiModel.LoanBankID = "";
     $scope.OnPageLoad = function () {
         $scope._language = _language;
         if (_language == 'en-us') {
@@ -74,7 +74,7 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
                 // Bank login
                 if (levelid == "7" && districtid) {
                     $scope.IsBankFreezed = true;
-                    $scope.GopalCreditCardModel.LoanBankID = CCBId.toString();
+                    $scope.DCCBkpiModel.LoanBankID = CCBId.toString();
                 }
                 else {
                     $scope.IsBankFreezed = false;
@@ -146,6 +146,9 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
                             Achievement: item.KPIIndicatorsAchievement,
                             Progress: item.ProgressPercentage || "",
                             MarksObtained: item.MarksObtained || "",
+                            // New dropdown: Default Yes
+                            IsApplicable: "true",
+                            // Existing marks dropdown                         
                             Options: []
                         };
 
@@ -177,11 +180,8 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
         debugger;
 
         $http.get(SiteUrl + "/KPI/GetKPIDetails", {
-            params: { FY: $scope.FY, officeId: 0, month: $scope.PreviousMonthId, kpiFor: "DCCB", DistrictId: 0, LoanBankId: $scope.GopalCreditCardModel.LoanBankID }
+            params: { FY: $scope.FY, officeId: 0, month: $scope.PreviousMonthId, kpiFor: "DCCB", DistrictId: 0, LoanBankId: $scope.DCCBkpiModel.LoanBankID }
         }).success(function (data) {
-
-            console.log("GetKPIDetails API Response:", data);
-
             // Ensure API response is an array
             var resultData = [];
 
@@ -195,7 +195,7 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
                 resultData = data.data;
             }
 
-            console.log("Final Result Data:", resultData);
+            console.log('resultData', resultData);
 
             if ($scope.RoleId == 10228) {
                 // Always show Save for RoleId 10228
@@ -218,7 +218,6 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
                 angular.forEach(area.Indicators, function (indicator) {
                     var dbItem = null;
 
-                    // Default: Show --Select--
                     indicator.SelectedOption = "";
 
                     angular.forEach(resultData, function (x) {
@@ -227,19 +226,40 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
                         }
                     });
 
+
                     if (dbItem) {
                         indicator.Target = parseFloat(dbItem.KPIIndicatorsTarget);
                         indicator.Achievement = parseFloat(dbItem.KPIIndicatorsAchivement);
                         indicator.Progress = dbItem.ProgressPercentage;
                         indicator.MarksObtained = dbItem.MarksObtained;
-                        // Set previously saved dropdown value
-                        if (dbItem.Packs_KPI_MarksId != null &&
-                            dbItem.Packs_KPI_MarksId !== "") {
+                        // Set previously saved dropdown value 
+                        if (dbItem.Packs_KPI_MarksId != null && dbItem.Packs_KPI_MarksId !== "") {
+                            indicator.SelectedOption = Number(dbItem.Packs_KPI_MarksId);
+                        }
 
-                            indicator.SelectedOption =
-                                Number(dbItem.Packs_KPI_MarksId);
+                        if (dbItem.IsApplicable !== null &&
+                            dbItem.IsApplicable !== undefined &&
+                            dbItem.IsApplicable !== "") {
+
+                            var applicableValue = String(dbItem.IsApplicable).toLowerCase();
+
+                            indicator.IsApplicable =
+                                (applicableValue === "true" ||
+                                    applicableValue === "1" ||
+                                    applicableValue === "yes") ? "true" : "false";
+
+                        }
+                        else {
+                            indicator.IsApplicable = "true";
                         }
                     }
+
+                    if (!dbItem) {
+                        indicator.IsApplicable = "true";
+                    }
+
+                    // ADD THIS LINE HERE
+                    $scope.SetDefaultTarget(indicator);
                 });
             });
 
@@ -252,10 +272,11 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
     };
 
     $scope.Calculate = function (indicator) {
+
+        debugger;
         var selected = null;
 
         angular.forEach(indicator.Options, function (item) {
-
             if (item.KPI_KEYId == indicator.SelectedOption) {
                 selected = item;
             }
@@ -269,16 +290,17 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
         }
     };
 
+    $scope.YesNoKPIIds = [1226, 1227, 1240, 1251, 1255, 1256, 1257, 1264, 1265, 1273];
 
-
-
+    $scope.IsDropdownKPI = function (id) {
+        return $scope.YesNoKPIIds.indexOf(Number(id)) !== -1;
+    };
 
     $scope.Calculates = function (item) {
 
         var target = parseFloat(item.Target) || 0;
         var achievement = parseFloat(item.Achievement) || 0;
         var weightedMarks = parseFloat(item.WeightedMarks) || 0;
-
         var allowedIds = [1226, 1227, 1240, 1251, 1255, 1256, 1257, 1264, 1265, 1273];
 
         var isAllowed = allowedIds.includes(Number(item.KPIIndicatorsId));
@@ -288,7 +310,7 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
             item.MarksObtained = "0.00";
             return;
         }
-       
+
         if (target === 0 && !isAllowed) {
             item.Progress = "0.00";
             item.MarksObtained = "0.00";
@@ -369,14 +391,15 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
                     Month: $scope.PreviousMonthId,
                     KPIFor: "DCCB",
                     OfficeId: 0,
-                    DCCCBId: $scope.GopalCreditCardModel.LoanBankID || 0,
+                    DCCCBId: $scope.DCCBkpiModel.LoanBankID || 0,
                     KPIIndicatorsId: item.KPIIndicatorsId,
                     KPI_MarksId: item.SelectedOption || 0,
                     KPIIndicatorsTarget: item.Target,
                     KPIIndicatorsAchievement: item.Achievement,
                     ProgressPercentage: item.Progress || 0,
                     WeightedMarks: item.WeightedMarks || 0,
-                    MarksObtained: item.MarksObtained || 0
+                    MarksObtained: item.MarksObtained || 0,
+                    IsApplicable: item.IsApplicable
                 });
             });
         });
@@ -435,7 +458,8 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
                     KPIIndicatorsAchievement: item.Achievement || 0,
                     ProgressPercentage: item.Progress || 0,
                     WeightedMarks: item.WeightedMarks || 0,
-                    MarksObtained: item.MarksObtained || 0
+                    MarksObtained: item.MarksObtained || 0,
+                    IsApplicable: item.IsApplicable
                 });
             });
 
@@ -558,7 +582,7 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
 
     $scope.OnLoanBankChange = function () {
 
-        if (!$scope.GopalCreditCardModel.LoanBankID) {
+        if (!$scope.DCCBkpiModel.LoanBankID) {
             $scope.ShowKPIForm = false;
             $scope.KPIAreas = [];
             return;
@@ -569,6 +593,52 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
         // Selected MD ke according KPI data fetch hoga
         $scope.GetSAKPISAODetails();
     };
+
+
+    $scope.SetDefaultTarget = function (item) {
+
+        // Default target for KPI 1258
+        if (Number(item.KPIIndicatorsId) === 1258) {
+
+            if (item.Target === null ||
+                item.Target === undefined ||
+                item.Target === "" ||
+                isNaN(parseFloat(item.Target)) ||
+                Number(item.Target) === 0) {
+
+                item.Target = 18;
+            }
+        }
+
+        // IMPORTANT: Dropdown KPIs should not use normal calculation
+        if ($scope.IsDropdownKPI(item.KPIIndicatorsId)) {
+
+            // Preserve existing GET MarksObtained.
+            // Recalculate only when a saved option exists.
+            if (item.SelectedOption !== null &&
+                item.SelectedOption !== undefined &&
+                item.SelectedOption !== "") {
+
+                var selected = null;
+
+                angular.forEach(item.Options, function (option) {
+                    if (Number(option.KPI_KEYId) === Number(item.SelectedOption)) {
+                        selected = option;
+                    }
+                });
+
+                if (selected) {
+                    item.MarksObtained = selected.Marks;
+                }
+            }
+
+            return;
+        }
+
+        // Normal Target/Achievement KPIs
+        $scope.Calculates(item);
+    };
+
 
     $scope.OnPageLoad();
 
