@@ -15,7 +15,7 @@ MasterMod.controller("auditorliabilityAndIncomeCtrl", function ($scope, $http) {
     $scope.FinYearName = "";
     $scope.KVSSId = 0;
     $scope.RedirectPage = "";
-   // $scope.SelectedTabId = 6;
+    // $scope.SelectedTabId = 6;
     // on page load
     $scope.OnPageLoad = function () {
         $scope._language = 'en-us';
@@ -147,8 +147,11 @@ MasterMod.controller("auditorliabilityAndIncomeCtrl", function ($scope, $http) {
         });
 
     };
-    $scope.SaveAuditorliabilityAndIncome = function (IsPermanent) {
+    $scope.SaveAuditorliabilityAndIncomeOldWorking = function (IsPermanent) {
         $scope.saveData = [];
+
+        console.log('array data', $scope.AuditorliabilityData);
+        return;
         $scope.AuditorliabilityData.forEach(function (item) {
             if (item.ChildOrder == 1) {
                 $scope.saveData.push({
@@ -180,6 +183,84 @@ MasterMod.controller("auditorliabilityAndIncomeCtrl", function ($scope, $http) {
 
         $(".se-pre-con").fadeIn("slow");
         $http.post('/Auditor/SaveAuditorliabilityAndIncome', $scope.saveData).then(function (response) {
+            $(".se-pre-con").fadeOut("slow");
+            console.log(response);
+            if (response.status == 200 && response.statusText == "OK") {
+                let res = JSON.parse(response.data.Result.Data.resData);
+                if (res != null && res.length > 0) {
+                    if (res[0].Status == "1") {
+                        ShowOkMessage("Success", res[0].Message, function () {
+                            window.location.href = '/Auditor/AuditorAssestAndExpences';
+                        });
+                    } else {
+                        ShowOkMessage("Warning", "Record not saved", function () {
+                        });
+                    }
+                }
+            }
+        }, function () {
+            $(".se-pre-con").fadeOut("slow");
+            alert(_language == 'en-us' ? 'Some Error is Occured \n' : 'कुछ त्रुटि हुई है \n');
+            location.reload();
+        });
+    };
+
+    $scope.SaveAuditorliabilityAndIncome = function (IsPermanent) {
+        debugger;
+        $scope.saveData = [];
+        console.log('Original Data:', $scope.AuditorliabilityData);
+
+        $scope.saveData = ($scope.AuditorliabilityData || []).map(function (item) {
+            return {
+                ParentHeaderID: item.ParentHeaderID,
+                ChildHeaderID: item.ChildHeaderID,
+                OpeningBalance: item.OpeningBalance || 0,
+                Debit: item.Debit || 0,
+                Credit: item.Credit || 0,
+                ClosingBalance: item.ClosingBalance || 0,
+                TabId: item.TabId || 0
+            };
+        });
+
+        console.log('Save Data:', $scope.saveData);
+        var requestData = {
+            JsonData: angular.toJson($scope.saveData || []),
+            IsPermanent: IsPermanent,
+            KVSSId: $scope.KVSSId,
+            FinYearId: $scope.FinYearName
+        };
+        //return;
+        //$scope.AuditorliabilityData.forEach(function (item) {
+        //    if (item.ChildOrder == 1) {
+        //        $scope.saveData.push({
+        //            AuditorliabilityAndIncomeId: item.ParentRecordId || 0,
+        //            MasterId: item.ParentId,
+        //            OpeningBalance: parseFloat(item.MasterOpeningBalance) || 0,
+        //            Debit: (item.ParentName_Eng == "Share Capital" || item.ParentName_Eng == "Trade Account - Sales & Direct Income") ? 0 : parseFloat(item.MasterDebit) || 0,
+        //            Credit: (item.ParentName_Eng == "Share Capital" || item.ParentName_Eng == "Trade Account - Sales & Direct Income") ? 0 : parseFloat(item.MasterCredit) || 0,
+        //            ClosingBalance: parseFloat(item.MasterClosingBalance) || 0,
+        //            IsPermanent: IsPermanent,
+        //            KVSSId: $scope.KVSSId,
+        //            FinYearId: $scope.FinYearName
+        //        });
+        //    }
+
+        //    $scope.saveData.push({
+        //        AuditorliabilityAndIncomeId: item.ChildRecordId || 0,
+        //        MasterId: item.MasterMappingId,
+        //        OpeningBalance: parseFloat(item.OpeningBalance) || 0,
+        //        Debit: parseFloat(item.Debit) || 0,
+        //        Credit: parseFloat(item.Credit) || 0,
+        //        ClosingBalance: parseFloat(item.ClosingBalance) || 0,
+        //        IsPermanent: IsPermanent,
+        //        KVSSId: $scope.KVSSId,
+        //        FinYearId: $scope.FinYearName
+        //    });
+
+        //});
+
+        $(".se-pre-con").fadeIn("slow");
+        $http.post('/Auditor/SaveAuditorliabilityAndIncome', requestData).then(function (response) {
             $(".se-pre-con").fadeOut("slow");
             console.log(response);
             if (response.status == 200 && response.statusText == "OK") {
