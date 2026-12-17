@@ -742,7 +742,7 @@ namespace AgriIfarms.Models
             public int BLOCK_ID { get; set; }
             public string REMARKS { get; set; }
             public string IS_TSP { get; set; }
-            public int GP_LGCODE { get; set; }
+            public int? GP_LGCODE { get; set; }
             public string GP_STATUS { get; set; }
             public int IS_TRANSFER_LSG { get; set; }
         }
