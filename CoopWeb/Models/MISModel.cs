@@ -6796,7 +6796,7 @@ namespace Cooperative.Models
 
         #region GetPLBDLoanApplicationPldbWiseList
         public List<Dictionary<string, object>> GetPLBDLoanApplicationPldbWiseList(ref DataPagingModel Details)
-        
+
         {
 
             DataTable dt = new DataTable();
@@ -6945,7 +6945,7 @@ namespace Cooperative.Models
                 {
                     whereCase += " and a.BranchId = " + Details.SearchParameter.Where(x => x.Key == "BRANCH_ID").Select(x => x.Value).FirstOrDefault();
                 }
-               
+
                 if (Details.SearchParameter.Where(x => x.Key == "IsAmount").Any())
                 {
                     IsAmountWise = Convert.ToInt32((Details.SearchParameter.Where(x => x.Key == "IsAmount").Select(x => x.Value).FirstOrDefault()));
@@ -7384,7 +7384,7 @@ namespace Cooperative.Models
 
 
         #region GetLoanApplicationPLDBCountDetail
-        public DataTable GetLoanApplicationPLDBCountDetail(DataPagingModel Details, int pldbId = 0, int branchId = 0, int FinancialYearId = 0,bool IsAvadhipaar = false, int Amount =0, int SectorId =0, int PurposeId =0)
+        public DataTable GetLoanApplicationPLDBCountDetail(DataPagingModel Details, int pldbId = 0, int branchId = 0, int FinancialYearId = 0, bool IsAvadhipaar = false, int Amount = 0, int SectorId = 0, int PurposeId = 0)
         {
             DataTable ds = new DataTable();
             UserEntity user = (UserEntity)HttpContext.Current.Session[SessionIdentity.Admin];
@@ -8156,7 +8156,7 @@ namespace Cooperative.Models
         }
 
         #region GetLoanApplicationPLDBStatusCountDetail
-        public DataTable GetLoanApplicationPLDBStatusCountDetail(DataPagingModel Details, int pldbId = 0, string statusType = "", int financialYearId = 0, int branchId = 0, int Amount = 0, int SectorId = 0, int PurposeId = 0,bool IsAvadhipaar = false)
+        public DataTable GetLoanApplicationPLDBStatusCountDetail(DataPagingModel Details, int pldbId = 0, string statusType = "", int financialYearId = 0, int branchId = 0, int Amount = 0, int SectorId = 0, int PurposeId = 0, bool IsAvadhipaar = false)
         {
             DataTable ds = new DataTable();
             UserEntity user = (UserEntity)HttpContext.Current.Session[SessionIdentity.Admin];
@@ -9063,7 +9063,7 @@ namespace Cooperative.Models
             return Result;
         }
 
-        public DataTable GetKPIReport(string KPIFor, int Month, string FY, int OfficeId, int DistrictId, int ResionId = 0, int DivisionId = 0, string UnitResionId = "" , string ActId = "")
+        public DataTable GetKPIReport(string KPIFor, int Month, string FY, int OfficeId, int DistrictId, int ResionId = 0, int DivisionId = 0, string UnitResionId = "", string ActId = "", int DCCBId = 0)
         {
             DataTable dt = new DataTable();
             UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
@@ -9080,6 +9080,7 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@DivisionId", DBFactoryParameterType.Int, DivisionId);
                 objDBAccess.AddParameterToCommand("@UnitResionId", DBFactoryParameterType.NVarchar, UnitResionId);
                 objDBAccess.AddParameterToCommand("@ActId", DBFactoryParameterType.NVarchar, ActId);
+                objDBAccess.AddParameterToCommand("@DCCBId", DBFactoryParameterType.Int, DCCBId);
 
                 dt = objDBAccess.GetTable();
             }
@@ -9126,7 +9127,7 @@ namespace Cooperative.Models
             return dt;
         }
 
-        public DataTable GetKPIOverallRating(string KPIFor, int Month, string FY, int OfficeId, int DistrictId = 0, int DivisionId = 0, int ResionId = 0 , string UnitResionId = "" , string ActId = "")
+        public DataTable GetKPIOverallRating(string KPIFor, int Month, string FY, int OfficeId, int DistrictId = 0, int DivisionId = 0, int ResionId = 0, string UnitResionId = "", string ActId = "", int DCCBId = 0)
         {
             DataTable dt = new DataTable();
 
@@ -9144,6 +9145,7 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@ResionId", DBFactoryParameterType.Int, ResionId);
                 objDBAccess.AddParameterToCommand("@UnitResionId", DBFactoryParameterType.NVarchar, UnitResionId);
                 objDBAccess.AddParameterToCommand("@ActId", DBFactoryParameterType.NVarchar, ActId);
+                objDBAccess.AddParameterToCommand("@DCCBId", DBFactoryParameterType.NVarchar, DCCBId);
 
                 dt = objDBAccess.GetTable();
 
@@ -9377,10 +9379,10 @@ namespace Cooperative.Models
             objDBAccess.AddParameterToCommand("@WhereCase", DBFactoryParameterType.NVarchar, whereCase);
             objDBAccess.AddParameterToCommand("@ReportId", DBFactoryParameterType.Int, reportId);
         }
-        
 
 
-        
+
+
 
 
         public DataSet GetSocietyGeoTaggingReport()
@@ -9686,7 +9688,7 @@ namespace Cooperative.Models
             return dt;
         }
 
-        public DataTable GetAuditMPRVIAReport(int commiteeType = 0, string FinancialYearId="", int Month = 0)
+        public DataTable GetAuditMPRVIAReport(int commiteeType = 0, string FinancialYearId = "", int Month = 0)
         {
             DataTable dt = new DataTable();
 
@@ -9704,7 +9706,7 @@ namespace Cooperative.Models
                 //{
                 //    CommiteeType = Details.SearchParameter.Where(x => x.Key == "CommiteeType").Select(x => x.Value).FirstOrDefault();
                 //}
-                objDBAccess.OpenConnection(); 
+                objDBAccess.OpenConnection();
                 SqlCommand cmd = objDBAccess.CreateCommand("USP_GetAuditMPRVIAReport", DBFactoryCommandType.PROCEDURE_COMMAND);
                 objDBAccess.AddParameterToCommand("@LevelId", DBFactoryParameterType.Int, _LoggedInUser.LevelId);
                 objDBAccess.AddParameterToCommand("@Month", DBFactoryParameterType.Int, Month);
@@ -9733,7 +9735,7 @@ namespace Cooperative.Models
             UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
 
             try
-            { 
+            {
                 objDBAccess.OpenConnection();
 
                 SqlCommand cmd = objDBAccess.CreateCommand("USP_GetAuditMPRVIIReport", DBFactoryCommandType.PROCEDURE_COMMAND);
@@ -9899,6 +9901,35 @@ namespace Cooperative.Models
             catch (Exception ex)
             {
                 objILogger.ErrorHandle(new ErrorLogEntity() { PageName = "Cooperative.Models.MISModel", FunctionName = "GetAuditMPRBackYearFormIVReport()" }, ex);
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return dt;
+        }
+
+
+        public DataTable GetDCCBDeltaProgressReport(int FinancialYearId, int Month = 0)
+        {
+            DataTable dt = new DataTable();
+
+            UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
+
+            try
+            {
+                objDBAccess.OpenConnection();
+
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_GetDCCBDeltaProgressReport", DBFactoryCommandType.PROCEDURE_COMMAND);                
+                objDBAccess.AddParameterToCommand("@FinancialYear", DBFactoryParameterType.Int, FinancialYearId);
+                objDBAccess.AddParameterToCommand("@Month", DBFactoryParameterType.Int, Month);
+
+                dt = objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity() { PageName = "Cooperative.Models.MISModel", FunctionName = "GetDCCBDeltaProgressReport()" }, ex);
             }
             finally
             {
