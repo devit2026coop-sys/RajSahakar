@@ -448,6 +448,29 @@ namespace Cooperative.Models
             return dt;
         }
 
+        public DataTable GetKVSSListAssignedAuditor(string SSO_ID, string FYearId)
+        {
+            dt.Clear();
+            try
+            {
+                objDBAccess.OpenConnection();
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_GetKVSSListAssignedAuditor", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@SSO_ID", DBFactoryParameterType.NVarchar, SSO_ID);
+                objDBAccess.AddParameterToCommand("@FYearId", DBFactoryParameterType.Int, FYearId);
+                dt = objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity() { PageName = "Cooperative.Models.Auditor", FunctionName = "GetKVSSListAssignedAuditor(string SSO_ID)" }, ex);
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+                dt.Dispose();
+            }
+            return dt;
+        }
+
 
         public DataTable GetSocietyListAssignedToAuditorReport()
         {

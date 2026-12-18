@@ -1,0 +1,47 @@
+﻿<div class="registration">
+  <div class="reg-block" ng-repeat="group in reg.groups">
+    <div class="reg-heading"><strong>{{group.no}}</strong><span>{{group.title}}</span></div>
+    <div ng-if="group.no==='1.2'" class="licences">
+      <strong>तालिका : प्राप्त लाइसेन्स / पंजीयन की स्थिति</strong>
+      <small>नहीं चुनने पर उस पंक्ति का विवरण खाली हो जाएगा।</small>
+      <div class="reg-scroll">
+        <table>
+          <thead><tr>
+            <th style="width:5%">क्र.सं.</th><th style="width:23%">लाइसेन्स का प्रकार</th>
+            <th style="width:10%">हाँ / नहीं</th><th>लाइसेन्स / पंजीयन नम्बर</th>
+            <th style="width:16%">जारी दिनांक</th><th>वैधता अवधि</th><th>नवीनीकरण स्थिति</th>
+          </tr></thead>
+          <tbody><tr ng-repeat="l in reg.rows">
+            <td>{{$index+1}}</td>
+            <td><span ng-if="l.LicenceId">{{l.LicenceNameHindi}}</span>
+              <div class="other-name" ng-if="!l.LicenceId">
+                <input ng-model="l.OtherLicenceName" maxlength="500" placeholder="अन्य लाइसेन्स का नाम" aria-label="अन्य लाइसेन्स का नाम" />
+                <button type="button" ng-click="reg.remove(l)" aria-label="लाइसेन्स हटाएँ">×</button>
+              </div>
+            </td>
+            <td><select ng-model="l.IsAvailable" ng-change="reg.availability(l)" aria-label="उपलब्धता {{$index+1}}">
+              <option value="">चुनें</option><option value="true">हाँ</option><option value="false">नहीं</option>
+            </select></td>
+            <td><input ng-disabled="l.IsAvailable!=='true'" ng-model="l.LicenceNumber" maxlength="200" placeholder="नम्बर दर्ज करें" aria-label="नम्बर {{$index+1}}" /></td>
+            <td><input ng-disabled="l.IsAvailable!=='true'" type="date" ng-model="l.Issue" aria-label="जारी दिनांक {{$index+1}}" /></td>
+            <td><input ng-disabled="l.IsAvailable!=='true'" ng-model="l.ValidityPeriod" maxlength="200" placeholder="वैधता अवधि" aria-label="वैधता अवधि {{$index+1}}" /></td>
+            <td><input ng-disabled="l.IsAvailable!=='true'" ng-model="l.RenewalStatus" maxlength="500" placeholder="नवीनीकरण स्थिति" aria-label="नवीनीकरण स्थिति {{$index+1}}" /></td>
+          </tr></tbody>
+        </table>
+      </div>
+      <button class="primary" type="button" ng-click="reg.add()">+ अन्य लाइसेन्स जोड़ें</button>
+    </div>
+    <div class="reg-question" ng-repeat="q in group.questions">
+      <div class="question-body"><b>{{q.QuestionNo}}</b> {{q.QuestionHindi}}
+        <textarea ng-if="reg.explain(q) || q.Remarks || q.Objection==='true'" ng-model="q.Remarks"
+                  maxlength="2000" rows="2" placeholder="विवरण दर्ज करें" aria-label="विवरण {{q.QuestionNo}}"></textarea>
+      </div>
+      <label>उत्तर<select ng-model="q.Answer"><option value="">चुनें</option><option value="true">हाँ</option><option value="false">नहीं</option></select></label>
+      <label>आक्षेप<select ng-model="q.Objection"><option value="">स्थिति</option><option value="true">हाँ</option><option value="false">नहीं</option></select></label>
+      <label>अधिनियम/वसूली<select ng-model="q.ActionCode">
+        <option value="">चुनें</option><option value="NONE">लागू नहीं</option><option value="ACT">अधिनियम</option>
+        <option value="RECOVERY">वसूली</option><option value="BOTH">दोनों</option>
+      </select></label>
+    </div>
+  </div>
+</div>

@@ -1239,6 +1239,75 @@ namespace Cooperative.Models
             {
                 objDBAccess.CloseConnection();
             }
+
+
         }
+
+        public DataTable SaveKVSSAuditorAppointment(KVSSAuditorAppointmentModel model)
+        {
+            DataTable dt = new DataTable();
+
+            try
+            {
+                objDBAccess.OpenConnection();
+
+                SqlCommand cmd = objDBAccess.CreateCommand(
+                    "USP_SaveKVSSAuditorAppointRequest",
+                    DBFactoryCommandType.PROCEDURE_COMMAND);
+
+                cmd.Parameters.Add("@KVSSId", SqlDbType.Int)
+                    .Value = model.KVSSId;
+
+                cmd.Parameters.Add("@FinancialYear", SqlDbType.VarChar, 9)
+                    .Value = model.FinancialYear;
+
+                cmd.Parameters.Add("@IsEmpanelledCA", SqlDbType.Bit)
+                    .Value = model.IsEmpanelledCA.Value;
+
+                cmd.Parameters.Add("@IsFirm", SqlDbType.Bit)
+                    .Value = model.IsFirm.HasValue
+                        ? (object)(model.IsFirm.Value == 1)
+                        : DBNull.Value;
+
+                cmd.Parameters.Add("@DistrictId", SqlDbType.Int)
+                    .Value = model.IsEmpanelledCA.Value && model.DistrictId.GetValueOrDefault() > 0
+                        ? (object)model.DistrictId.Value
+                        : DBNull.Value;
+
+                cmd.Parameters.Add("@AuditorId", SqlDbType.BigInt)
+                    .Value = (object)model.AuditorId ?? DBNull.Value;
+
+                cmd.Parameters.Add("@CreatedBy", SqlDbType.Int)
+                    .Value = model.CreatedBy;
+
+                dt = objDBAccess.GetTable();
+
+                return dt;
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+        }
+
     }
+
+    public class KVSSAuditorAppointmentModel
+    {
+        public int KVSSId { get; set; }
+
+        public string FinancialYear { get; set; }
+
+        public bool? IsEmpanelledCA { get; set; }
+
+        public int? IsFirm { get; set; }
+
+        public int? DistrictId { get; set; }
+
+        public long? AuditorId { get; set; }
+
+        public int CreatedBy { get; set; }
+    }
+
+
 }

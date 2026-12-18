@@ -157,9 +157,23 @@ KVSSAuditAccountModule.controller("KVSSAuditAccountCont", ["$scope", "$http", fu
 
     // One green + button per displayed row. Add one breakup on each eligible side.
     $scope.CanAddBothSideBreakup = function (row) {
-        return !!(row &&
-            ((row.Debit && row.Debit.IsBreakupAllowed) ||
-                (row.Credit && row.Credit.IsBreakupAllowed)));
+        if (!row) return false;
+
+        var debitName = (row.Debit &&
+            row.Debit.ParticularNameEnglish || '').trim().toLowerCase();
+
+        var creditName = (row.Credit &&
+            row.Credit.ParticularNameEnglish || '').trim().toLowerCase();
+
+        // Hide plus icon for Agriculture Inputs
+        if ($scope.SelectedTabId === 3 &&
+            (debitName === 'purchase of agriculture inputs' ||
+                creditName === 'sale of agriculture inputs')) {
+            return false;
+        }
+
+        return !!((row.Debit && row.Debit.IsBreakupAllowed) ||
+            (row.Credit && row.Credit.IsBreakupAllowed));
     };
 
     $scope.AddBothSideBreakup = function (row) {
