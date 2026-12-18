@@ -21,6 +21,7 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
     $scope.SelectedTabId = 1;
     $scope.SocietyList = [];
     $scope.FinancialYearList = [];
+    $scope.IsBalanceEqual = null;
 
     // on page load
     $scope.OnPageLoad = function () {
@@ -248,7 +249,28 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
         }
         else {
 
-            CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
+
+            // First check Assets and Liabilities balance
+            $scope.GetAuditAccountBalanceTotal().then(function (balance) {
+
+                console.log("Balance Value:", balance);
+
+                if (balance === null) {
+                    alert("Unable to check Assets and Liabilities balance. Please try again.");
+                    return;
+                }
+
+                if (balance === 0 ) {
+                    alert("Assets and Liabilities are not balanced.");
+                    return;
+                }
+
+                CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
+
+            });
+
+
+           
         }
 
     };
@@ -451,12 +473,29 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
             return;
         }
 
-        // Save both together
-        $scope.SaveOpeningBalanceRows(
-            details,
-            true,
-            customHeaderDetails
-        );
+        // First check Assets and Liabilities balance
+        $scope.GetAuditAccountBalanceTotal().then(function (balance) {
+
+            console.log("Balance Value:", balance);
+
+            if (balance === null ) {
+                alert("Unable to check Assets and Liabilities balance. Please try again.");
+                return;
+            }
+
+            if (balance === 0 && $scope.SelectedTabId ==2) {
+                alert("Assets and Liabilities are not balanced.");
+                return;
+            }
+
+            // Save both together only when balanced
+            $scope.SaveOpeningBalanceRows(
+                details,
+                true,
+                customHeaderDetails
+            );
+
+        });
     };
 
 
@@ -841,6 +880,53 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
             });
         $(".se-pre-con").fadeOut("slow");
     }
+
+
+    $scope.GetAuditAccountBalanceTotal = function () {
+
+        if (!$scope.KVSSSocietyID || !$scope.FinancialYear) {
+            $scope.IsBalanceEqual = null;
+            return Promise.resolve(null);
+        }
+
+        $scope.BalanceCheckLoading = true;
+
+        return $http.get(SiteUrl + "/Auditor/GetAuditAccountBalanceTotal", {
+            params: {
+                kvssId: $scope.KVSSSocietyID,
+                financialYear: $scope.FinancialYear
+            }
+        })
+            .then(function (response) {
+
+                console.log("Balance API Response:", response.data);
+
+                if (response.data && response.data.Status === 1) {
+
+                    $scope.IsBalanceEqual =
+                        parseInt(response.data.IsBalanceEqual, 10);
+
+                    return $scope.IsBalanceEqual;
+                }
+                else {
+                    $scope.IsBalanceEqual = null;
+                    return null;
+                }
+
+            })
+            .catch(function (error) {
+
+                console.log("Balance API Error:", error);
+                console.log("Response:", error.data);
+
+                $scope.IsBalanceEqual = null;
+                return null;
+
+            })
+            .finally(function () {
+                $scope.BalanceCheckLoading = false;
+            });
+    };
 
     $scope.update = function (item) {
         $scope.AuditorMaster.DepartmentId = item.departmentId;

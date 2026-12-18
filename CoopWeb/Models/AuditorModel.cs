@@ -2510,6 +2510,50 @@ namespace Cooperative.Models
 
 
 
+        public DataTable GetAuditAccountBalanceTotal(int? kvssId, string financialYear)
+        {
+            DataTable dt = new DataTable();
+
+            try
+            {
+                objDBAccess.OpenConnection();
+
+                SqlCommand cmd = objDBAccess.CreateCommand(
+                    "USP_GetAuditOpeningBalanceAndAssetsTotal",
+                    DBFactoryCommandType.PROCEDURE_COMMAND);
+
+                objDBAccess.AddParameterToCommand(
+                    "@KVSSId",
+                    DBFactoryParameterType.Int,
+                    kvssId.HasValue ? (object)kvssId.Value : DBNull.Value);
+
+                objDBAccess.AddParameterToCommand(
+                    "@FinancialYear",
+                    DBFactoryParameterType.VARCHAR,
+                    string.IsNullOrEmpty(financialYear)
+                        ? (object)DBNull.Value
+                        : financialYear);
+
+                dt = objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(
+                    new ErrorLogEntity()
+                    {
+                        PageName = "Cooperative.Models.AuditorModel",
+                        FunctionName = "GetAuditAccountBalanceTotal()"
+                    }, ex);
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return dt;
+        }
+
+
         public DataTable SaveAuditAccountOpeningBalance(int kvssId, int tabId, string financialYear, long userId, DataTable details, DataTable dtCustomHeaderDetails)
         {
             DataTable dt = new DataTable();

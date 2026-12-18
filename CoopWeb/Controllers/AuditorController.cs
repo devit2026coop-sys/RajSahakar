@@ -1532,6 +1532,75 @@ namespace Cooperative.Controllers
 
 
 
+
+        [HttpGet]
+        public JsonResult GetAuditAccountBalanceTotal(
+     int? kvssId,
+     string financialYear)
+        {
+            try
+            {
+                if (!kvssId.HasValue || kvssId.Value <= 0)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "Please select KVSS society."
+                    }, JsonRequestBehavior.AllowGet);
+                }
+
+                if (string.IsNullOrWhiteSpace(financialYear))
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "Financial Year is required."
+                    }, JsonRequestBehavior.AllowGet);
+                }
+
+                DataTable dt = new AuditorModel().GetAuditAccountBalanceTotal(
+                    kvssId,
+                    financialYear
+                );
+
+                if (dt == null || dt.Rows.Count == 0)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        IsBalanceEqual = 0,
+                        Message = "Balance information not found."
+                    }, JsonRequestBehavior.AllowGet);
+                }
+
+                int isBalanceEqual = Convert.ToInt32(
+                    dt.Rows[0]["IsBalanceEqual"]
+                );
+
+                return Json(new
+                {
+                    Status = 1,
+                    IsBalanceEqual = isBalanceEqual,
+                    Message = isBalanceEqual == 1
+                        ? "Assets and Liabilities are balanced."
+                        : "Assets and Liabilities are not balanced."
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                
+                Response.StatusCode = 500;
+
+                return Json(new
+                {
+                    Status = 0,
+                    IsBalanceEqual = 0,
+                    Message = "Unable to check Assets and Liabilities balance."
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
         [HttpPost]
         public JsonResult SaveAuditAccountCustomHeader(AuditAccountCustomHeaderRequest request)
         {
