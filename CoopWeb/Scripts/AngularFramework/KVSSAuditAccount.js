@@ -32,7 +32,26 @@ KVSSAuditAccountModule.controller("KVSSAuditAccountCont", ["$scope", "$http", fu
     $scope.TotalDebit = 0;
     $scope.TotalCredit = 0;
     $scope.GrandTotal = 0;
-    $scope.SelectedTabId = 3;
+    var query = new URLSearchParams(window.location.search);
+    var requestedTab = Number(query.get("TabNo") || query.get("TabId"));
+    $scope.SelectedTabId = requestedTab === 4 ? 4 : 3;
+
+    function rememberTab(id) {
+        var url = new URL(window.location.href);
+        url.searchParams.delete("TabId");
+        url.searchParams.set("TabNo", id);
+        window.history.replaceState(window.history.state, "", url.href);
+    }
+
+    function targetUrl(path, id) {
+        if (id !== 1 && id !== 2) return path;
+        var parts = (path || "/Auditor/AuditorEquityLiabilities").trim().split("#");
+        var base = parts.shift().split("?");
+        var params = new URLSearchParams(base.slice(1).join("?"));
+        params.delete("TabId");
+        params.set("TabNo", id);
+        return base[0] + "?" + params.toString() + (parts.length ? "#" + parts.join("#") : "");
+    }
     function childrenOf(id) {
         return $scope.AccountData.filter(function (x) { return Number(x.ParentParticularId) === Number(id); });
     }
@@ -339,6 +358,7 @@ KVSSAuditAccountModule.controller("KVSSAuditAccountCont", ["$scope", "$http", fu
             notify(data.Message || "Account saved successfully.");
             if (mode === "Next" && $scope.SelectedTabId === 3) {
                 $scope.SelectedTabId = 4;
+                rememberTab(4);
                 $scope.GetAccount();
             } else {
                 // Reload persisted rows and fresh BreakupId values.
@@ -352,7 +372,9 @@ KVSSAuditAccountModule.controller("KVSSAuditAccountCont", ["$scope", "$http", fu
     $scope.SaveAndNext = function () { $scope.SaveAccount("Next"); };
     $scope.ChangeAccount = function (id) {
         if ($scope.IsLoading || $scope.IsSaving || $scope.SelectedTabId === Number(id)) return;
-        $scope.SelectedTabId = Number(id); $scope.GetAccount();
+        $scope.SelectedTabId = Number(id);
+        rememberTab($scope.SelectedTabId);
+        $scope.GetAccount();
     };
     $scope.OnReportingFYChange = function () {
         var fy = $scope.PreviousFY($scope.ReportingFY);
@@ -369,11 +391,11 @@ KVSSAuditAccountModule.controller("KVSSAuditAccountCont", ["$scope", "$http", fu
         window.location.href = '/Auditor/AuditorEquityLiabilities?TabNo=' + tabId;
     };
     $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
-        $scope.SelectedTabId = tabId;
+        tabId = Number(tabId);
         if (tabId == 3 || tabId == 4) {
-            $scope.ChangeAccount($scope.SelectedTabId); (tabId);
+            $scope.ChangeAccount(tabId);
         } else {
-            CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
+            CommonData.AuditorActiveTab(tabId, pageKey, targetUrl(actionUrl, tabId), $scope);
             //$scope.ChangeAccount($scope.SelectedTabId);
             //$scope.GetAccount();
         }

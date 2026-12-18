@@ -18,9 +18,29 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
     $scope.HeaderList = [];
 
     //$scope.KVSSSocietyID = '128090';
-    $scope.SelectedTabId = 1;
+    var query = new URLSearchParams(window.location.search);
+    var requestedTab = Number(query.get("TabNo") || query.get("TabId"));
+    $scope.SelectedTabId = requestedTab === 2 ? 2 : 1;
+
+    function rememberTab(id) {
+        var url = new URL(window.location.href);
+        url.searchParams.delete("TabId");
+        url.searchParams.set("TabNo", id);
+        window.history.replaceState(window.history.state, "", url.href);
+    }
+
+    function targetUrl(path, id) {
+        if (id !== 3 && id !== 4) return path;
+        var parts = (path || "/KVSSAuditAccount/KVSSAuditAccount").trim().split("#");
+        var base = parts.shift().split("?");
+        var params = new URLSearchParams(base.slice(1).join("?"));
+        params.delete("TabId");
+        params.set("TabNo", id);
+        return base[0] + "?" + params.toString() + (parts.length ? "#" + parts.join("#") : "");
+    }
     $scope.SocietyList = [];
     $scope.FinancialYearList = [];
+    $scope.IsBalanceEqual = null;
 
     // on page load
     $scope.OnPageLoad = function () {
@@ -162,6 +182,7 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
         })
             .success(function (data) {
 
+                if (Number(tabId) !== Number($scope.SelectedTabId)) return;
                 $scope.TabList = data.TabList || [];
                 $scope.HeaderList = data.HeaderList || [];
 
@@ -242,15 +263,26 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
     // Change selected tab
     $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
 
-        $scope.SelectedTabId = tabId;
-        if (tabId == 1 || tabId == 2) {
+        tabId = Number(tabId);
+
+        if (tabId === 1 || tabId === 2) {
+
+            $scope.SelectedTabId = tabId;
+
+            rememberTab(tabId);
+
             $scope.GetAuditAccountHeaderMaster(tabId);
         }
         else {
 
-            CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
+            CommonData.AuditorActiveTab(
+                tabId,
+                pageKey,
+                targetUrl(actionUrl, tabId),
+                $scope
+            );
+            
         }
-
     };
 
     //$scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
@@ -414,7 +446,7 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
                     });
                     if (currentIndex !== -1 && currentIndex < $scope.TabList.length - 1) {
                         var nextTab = $scope.TabList[currentIndex + 1];
-                        $scope.SelectAccountTab(nextTab.TabId);
+                        $scope.SelectAccountTab(nextTab.TabId, nextTab.PageKey, nextTab.ActionUrl);
                     } else {
                         window.location.href = "/KVSSAuditAccount/KVSSAuditAccount";
                     }
@@ -451,12 +483,29 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
             return;
         }
 
-        // Save both together
-        $scope.SaveOpeningBalanceRows(
-            details,
-            true,
-            customHeaderDetails
-        );
+        // First check Assets and Liabilities balance
+        $scope.GetAuditAccountBalanceTotal().then(function (balance) {
+
+            console.log("Balance Value:", balance);
+
+            if (balance === null ) {
+                alert("Unable to check Assets and Liabilities balance. Please try again.");
+                return;
+            }
+
+            if (balance === 0 && $scope.SelectedTabId ==2) {
+                alert("Assets and Liabilities are not balanced.");
+                return;
+            }
+
+            // Save both together only when balanced
+            $scope.SaveOpeningBalanceRows(
+                details,
+                true,
+                customHeaderDetails
+            );
+
+        });
     };
 
 
@@ -725,7 +774,7 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
 
                 // Load headers after society list and selected ID are ready
                 if ($scope.KVSSSocietyID) {
-                    $scope.GetAuditAccountHeaderMaster(1);
+                    $scope.GetAuditAccountHeaderMaster($scope.SelectedTabId);
                 }
 
                 $(".se-pre-con").fadeOut("slow");
@@ -798,9 +847,7 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
 
     $scope.GoToPreviousTab = function () {
 
-        $scope.SelectedTabId = 1;
-
-        $scope.GetAuditAccountHeaderMaster(1);
+        $scope.SelectAccountTab(1);
     };
 
     // end new js
@@ -841,6 +888,53 @@ MasterMod.controller("auditorEquityLiabilitiesCtrl", function ($scope, $http) {
             });
         $(".se-pre-con").fadeOut("slow");
     }
+
+
+    $scope.GetAuditAccountBalanceTotal = function () {
+
+        if (!$scope.KVSSSocietyID || !$scope.FinancialYear) {
+            $scope.IsBalanceEqual = null;
+            return Promise.resolve(null);
+        }
+
+        $scope.BalanceCheckLoading = true;
+
+        return $http.get(SiteUrl + "/Auditor/GetAuditAccountBalanceTotal", {
+            params: {
+                kvssId: $scope.KVSSSocietyID,
+                financialYear: $scope.FinancialYear
+            }
+        })
+            .then(function (response) {
+
+                console.log("Balance API Response:", response.data);
+
+                if (response.data && response.data.Status === 1) {
+
+                    $scope.IsBalanceEqual =
+                        parseInt(response.data.IsBalanceEqual, 10);
+
+                    return $scope.IsBalanceEqual;
+                }
+                else {
+                    $scope.IsBalanceEqual = null;
+                    return null;
+                }
+
+            })
+            .catch(function (error) {
+
+                console.log("Balance API Error:", error);
+                console.log("Response:", error.data);
+
+                $scope.IsBalanceEqual = null;
+                return null;
+
+            })
+            .finally(function () {
+                $scope.BalanceCheckLoading = false;
+            });
+    };
 
     $scope.update = function (item) {
         $scope.AuditorMaster.DepartmentId = item.departmentId;
