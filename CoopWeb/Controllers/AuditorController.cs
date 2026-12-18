@@ -245,6 +245,8 @@ namespace Cooperative.Controllers
             return Responce;
         }
 
+
+
         [HttpPost]
         [ActionName("GetHouseAuditReport")]
         public string GetHouseAuditReport(string Year, string DistrictId)
@@ -274,6 +276,12 @@ namespace Cooperative.Controllers
             return View();
         }
 
+        [HttpGet]
+        public ActionResult KVSSAuditAction()
+        {
+            return View();
+        }
+
 
         [HttpPost]
         [ActionName("GetSocietyListAssignedToAuditor")]
@@ -282,6 +290,15 @@ namespace Cooperative.Controllers
             AuditorModel objAuditormaster = new AuditorModel(new FileLogger());
             string SSO_ID = _LoggedInUser.SSOID.ToString();
             return COMMON_FUNCTION.DataTableToJSONString(objAuditormaster.GetSocietyListAssignedToAuditor(SSO_ID, FYearId));
+        }
+
+        [HttpPost]
+        [ActionName("GetKVSSListAssignedAuditor")]
+        public string GetKVSSListAssignedAuditor(string FYearId)
+        {
+            AuditorModel objAuditormaster = new AuditorModel(new FileLogger());
+            string SSO_ID = _LoggedInUser.SSOID.ToString();
+            return COMMON_FUNCTION.DataTableToJSONString(objAuditormaster.GetKVSSListAssignedAuditor(SSO_ID, FYearId));
         }
 
 

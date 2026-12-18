@@ -13976,6 +13976,7 @@ public class KPIResultModel
 
     public bool IsApplicable { get; set; }
 }
+
 public class KPIMasterModel
 {
     public int? Id { get; set; }

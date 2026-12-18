@@ -119,7 +119,106 @@
                     $scope.GetDistrictList();
                     $scope.GetAuditorData();
                 }
+                $scope.IsSaving = false;
+                $scope.IsSaved = false;
 
+                $scope.SaveAuditorAppointment = function () {
+
+                    if ($scope.IsSaving || $scope.IsSaved) {
+                        return;
+                    }
+
+                    var model = $scope.AuditorAssign;
+
+                    if (model.IsEmpanelledCA == null ||
+                        model.IsEmpanelledCA === "") {
+                        alert("Please select Audit By.");
+                        return;
+                    }
+
+                    var isEmpanelled = String(model.IsEmpanelledCA) === "true";
+
+                    if (isEmpanelled) {
+
+                        if (model.IsFirm == null || model.IsFirm === "") {
+                            alert("Please select Audit Type.");
+                            return;
+                        }
+
+                        if (!model.AuditorId || model.AuditorId == "0") {
+                            alert("Please select Auditor.");
+                            return;
+                        }
+                    }
+
+                    if (!confirm("Are you sure you want to save?")) {
+                        return;
+                    }
+
+                    var saveData = {
+
+                        IsEmpanelledCA: isEmpanelled,
+
+                        IsFirm: isEmpanelled
+                            ? Number(model.IsFirm)
+                            : null,
+
+                        DistrictId: isEmpanelled && model.DistrictId > 0
+                            ? model.DistrictId
+                            : null,
+
+                        AuditorId: isEmpanelled
+                            ? model.AuditorId
+                            : null,
+
+                        pageKVSSId: $element.attr("data-kvss-id"),
+
+                        pageYear: $element.attr("data-financial-year"),
+
+                        __RequestVerificationToken:
+                            $("#appointmentSave input[name='__RequestVerificationToken']").val()
+                    };
+
+                    $scope.IsSaving = true;
+
+                    $(".blockUI").fadeIn("slow");
+
+                    $http({
+                        method: "POST",
+                        url: $element.attr("data-save-url"),
+                        data: $.param(saveData),
+                        headers: {
+                            "Content-Type":
+                                "application/x-www-form-urlencoded; charset=UTF-8"
+                        }
+
+                    }).then(function (response) {
+
+                        var data = response.data;
+
+                        if (data && data.Status == 1) {
+
+                            $scope.IsSaved = true;
+
+                            alert(data.Message);
+
+                        } else {
+
+                            alert(data.Message || "Unable to save request.");
+                        }
+
+                    }, function () {
+
+                        alert("Error while saving auditor appointment.");
+
+                    }).finally(function () {
+
+                        $scope.IsSaving = false;
+
+                        $(".blockUI").fadeOut("slow");
+
+                    });
+                };
                 $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
                     CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
                 };

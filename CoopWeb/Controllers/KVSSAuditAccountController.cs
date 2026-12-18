@@ -418,9 +418,128 @@ namespace Cooperative.Controllers
         }
 
 
-        // ============================================
-        // COMMON SQL READER HELPERS
-        // ============================================
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public JsonResult SaveKVSSAuditorAppointment(KVSSAuditorAppointmentModel model,int? pageKVSSId,string pageYear)
+        {
+            try
+            {
+                var loggedIn = (UserEntity)Session[SessionIdentity.Admin];
+
+                if (loggedIn == null)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "Session expired. Please login again."
+                    });
+                }
+
+                int kvssId;
+                int authorizedId;
+
+                string financialYear =
+                    Convert.ToString(Session["FinancialYear"]);
+
+                if (!int.TryParse(Convert.ToString(Session["KVSSId"]),
+                        out kvssId)
+                    || !int.TryParse(
+                        Convert.ToString(Session["KVSSAuthorizedSocietyId"]),
+                        out authorizedId)
+                    || kvssId <= 0
+                    || kvssId != authorizedId
+                    || pageKVSSId != kvssId
+                    || pageYear != financialYear
+                    || string.IsNullOrWhiteSpace(financialYear)
+                    || financialYear.Length > 9)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "Invalid KVSS or Financial Year."
+                    });
+                }
+
+                if (model == null || !ModelState.IsValid ||
+                    !model.IsEmpanelledCA.HasValue)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "Please select valid Audit By details."
+                    });
+                }
+
+                if (model.IsEmpanelledCA.Value)
+                {
+                    if (model.IsFirm != 0 && model.IsFirm != 1)
+                    {
+                        return Json(new
+                        {
+                            Status = 0,
+                            Message = "Please select Audit Type."
+                        });
+                    }
+
+                    if (model.AuditorId.GetValueOrDefault() <= 0)
+                    {
+                        return Json(new
+                        {
+                            Status = 0,
+                            Message = "Please select Auditor."
+                        });
+                    }
+
+                    if (model.DistrictId < 0)
+                    {
+                        return Json(new
+                        {
+                            Status = 0,
+                            Message = "Invalid District."
+                        });
+                    }
+                }
+                else
+                {
+                    model.IsFirm = null;
+                    model.DistrictId = null;
+                    model.AuditorId = null;
+                }
+
+                model.KVSSId = kvssId;
+                model.FinancialYear = financialYear;
+                model.CreatedBy = Convert.ToInt32(loggedIn.UserId);
+
+                var obj = new Cooperative.Models.KVSSAuditExcelUpload();
+
+                DataTable dt = obj.SaveKVSSAuditorAppointment(model);
+
+                if (dt != null && dt.Rows.Count > 0)
+                {
+                    return Json(new
+                    {
+                        Status = Convert.ToInt32(dt.Rows[0]["Status"]),
+                        Message = Convert.ToString(dt.Rows[0]["Message"])
+                    });
+                }
+
+                return Json(new
+                {
+                    Status = 0,
+                    Message = "Unable to confirm save."
+                });
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError(ex.ToString());
+
+                return Json(new
+                {
+                    Status = 0,
+                    Message = "Error while saving auditor appointment."
+                });
+            }
+        }
 
         private static int GetInt(SqlDataReader dr, string column)
         {
