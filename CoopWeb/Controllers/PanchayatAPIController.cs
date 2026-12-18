@@ -67,7 +67,7 @@ namespace Cooperative.Controllers
 
             model.ProjectCode = "CK1KD0A3OP";
 
-            model.MasterDataID = 58; //   58  for  GP ,  59 for village ,  55  for block 
+            model.MasterDataID = 55; //   58  for  GP ,  59 for village ,  55  for block 
 
             model.IsActive = 1;
 
@@ -96,7 +96,7 @@ namespace Cooperative.Controllers
                     var EmpResponse = result.Content.ReadAsStringAsync().Result;
 
                     //RajMasterModel ObjRMM = new RajMasterModel(new DBLogger());
-                    int MasterDataID = 58;  //   58  for  GP ,  59 for village ,  55  for block 
+                    int MasterDataID = 55;  //   58  for  GP ,  59 for village ,  55  for block 
                     string IsModifyDate = "0";
                     ObjRMM.SaveRajMasterData(MasterDataID, EmpResponse, IsModifyDate);
 
