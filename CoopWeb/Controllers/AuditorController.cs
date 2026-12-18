@@ -1549,6 +1549,75 @@ namespace Cooperative.Controllers
 
 
 
+
+        [HttpGet]
+        public JsonResult GetAuditAccountBalanceTotal(
+     int? kvssId,
+     string financialYear)
+        {
+            try
+            {
+                if (!kvssId.HasValue || kvssId.Value <= 0)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "Please select KVSS society."
+                    }, JsonRequestBehavior.AllowGet);
+                }
+
+                if (string.IsNullOrWhiteSpace(financialYear))
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "Financial Year is required."
+                    }, JsonRequestBehavior.AllowGet);
+                }
+
+                DataTable dt = new AuditorModel().GetAuditAccountBalanceTotal(
+                    kvssId,
+                    financialYear
+                );
+
+                if (dt == null || dt.Rows.Count == 0)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        IsBalanceEqual = 0,
+                        Message = "Balance information not found."
+                    }, JsonRequestBehavior.AllowGet);
+                }
+
+                int isBalanceEqual = Convert.ToInt32(
+                    dt.Rows[0]["IsBalanceEqual"]
+                );
+
+                return Json(new
+                {
+                    Status = 1,
+                    IsBalanceEqual = isBalanceEqual,
+                    Message = isBalanceEqual == 1
+                        ? "Assets and Liabilities are balanced."
+                        : "Assets and Liabilities are not balanced."
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                
+                Response.StatusCode = 500;
+
+                return Json(new
+                {
+                    Status = 0,
+                    IsBalanceEqual = 0,
+                    Message = "Unable to check Assets and Liabilities balance."
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
         [HttpPost]
         public JsonResult SaveAuditAccountCustomHeader(AuditAccountCustomHeaderRequest request)
         {
@@ -2314,19 +2383,19 @@ namespace Cooperative.Controllers
         #region Added By Narpat Kumawat Audit MPR Pages
 
         [HttpPost]
-        public JsonResult SaveAuditorliabilityAndIncome(List<AuditorLiabilityAndIncomeMasterModel> model)
+        public JsonResult SaveAuditorliabilityAndIncome(AuditorLiabilityAndIncomeMasterModel requestData)
         {
             var response = new APIResponce();
             try
             {
-                if (model == null || model.Count == 0)
+                if (requestData == null)
                 {
                     response.Status = "400";
                     response.Message = "No data found.";
                     return Json(new { Result = response });
                 }
 
-                var ds = _auditorService.SaveAuditorLiabilityAndIncomeMaster(model);
+                var ds = _auditorService.SaveAuditorLiabilityAndIncomeMaster(requestData);
                 if (ds != null && ds.Tables.Count > 0)
                 {
                     response.Data = new
@@ -2402,20 +2471,20 @@ namespace Cooperative.Controllers
         }
 
         [HttpPost]
-        public JsonResult SaveAuditorAssestAndExpences(List<AuditorAssestExpencesMasterModel> model)
+        public JsonResult SaveAuditorAssestAndExpences(AuditorAssestExpencesMasterModel requestData)
         {
             var response = new APIResponce();
 
             try
             {
-                if (model == null || model.Count == 0)
+                if (requestData == null)
                 {
                     response.Status = "400";
                     response.Message = "No data found.";
                     return Json(new { Result = response });
                 }
 
-                var ds = _auditorService.SaveAuditorAssestAndExpencesMaster(model);
+                var ds = _auditorService.SaveAuditorAssestAndExpencesMaster(requestData);
                 if (ds != null && ds.Tables.Count > 0)
                 {
                     response.Data = new

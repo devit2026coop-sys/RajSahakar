@@ -217,6 +217,41 @@ MasterMod.controller("auditorPurchaseSaleCtrl", function ($scope, $http) {
     };
 
     // CALCULATE COLUMN TOTAL
+    //$scope.getColumnTotal = function (columnName) {
+
+    //    var total = 0;
+
+    //    if (!$scope.AuditSPGroups || !$scope.AuditSPGroups.length) {
+    //        return 0;
+    //    }
+
+    //    angular.forEach($scope.AuditSPGroups, function (parent) {
+
+    //        // Parent row
+    //        total += Number(parent[columnName]) || 0;
+
+    //        if (parent.ChildItems && parent.ChildItems.length > 0) {
+
+    //            angular.forEach(parent.ChildItems, function (item) {
+
+    //                // Child row
+    //                total += Number(item[columnName]) || 0;
+
+    //                // Dynamic rows
+    //                if (item.AdditionalRows && item.AdditionalRows.length > 0) {
+
+    //                    angular.forEach(item.AdditionalRows, function (row) {
+    //                        total += Number(row[columnName]) || 0;
+    //                    });
+
+    //                }
+    //            });
+    //        }
+    //    });
+
+    //    return total;
+    //};
+     
     $scope.getColumnTotal = function (columnName) {
 
         var total = 0;
@@ -226,30 +261,103 @@ MasterMod.controller("auditorPurchaseSaleCtrl", function ($scope, $http) {
         }
 
         angular.forEach($scope.AuditSPGroups, function (parent) {
-
-            // Parent row
             total += Number(parent[columnName]) || 0;
-
-            if (parent.ChildItems && parent.ChildItems.length > 0) {
-
-                angular.forEach(parent.ChildItems, function (item) {
-
-                    // Child row
-                    total += Number(item[columnName]) || 0;
-
-                    // Dynamic rows
-                    if (item.AdditionalRows && item.AdditionalRows.length > 0) {
-
-                        angular.forEach(item.AdditionalRows, function (row) {
-                            total += Number(row[columnName]) || 0;
-                        });
-
-                    }
-                });
-            }
         });
 
         return total;
+    };
+
+    $scope.calculateAmount = function (row, item, parent) {
+
+        // Calculate Additional Row Amounts
+        row.OpeningAmount = (parseFloat(row.OpeningQty) || 0) * (parseFloat(row.OpeningRate) || 0);
+        row.ReceiptAmount = (parseFloat(row.ReceiptQty) || 0) * (parseFloat(row.ReceiptRate) || 0);
+        row.SalesAmount = (parseFloat(row.SalesQty) || 0) * (parseFloat(row.SalesRate) || 0);
+        row.ClosingAmount = (parseFloat(row.ClosingQty) || 0) * (parseFloat(row.ClosingRate) || 0);
+
+        // Calculate Item Total from Additional Rows
+        $scope.calculateItemTotal(item);
+
+        // Calculate Parent Total from Child Items
+        $scope.calculateParentTotal(parent);
+    };
+
+
+    // Item Total
+    $scope.calculateItemTotal = function (item) {
+
+        item.OpeningQty = 0;
+        item.OpeningRate = 0;
+        item.OpeningAmount = 0;
+
+        item.ReceiptQty = 0;
+        item.ReceiptRate = 0;
+        item.ReceiptAmount = 0;
+
+        item.SalesQty = 0;
+        item.SalesRate = 0;
+        item.SalesAmount = 0;
+
+        item.ClosingQty = 0;
+        item.ClosingRate = 0;
+        item.ClosingAmount = 0;
+
+        angular.forEach(item.AdditionalRows || [], function (row) {
+            item.OpeningQty += parseFloat(row.OpeningQty) || 0;
+            item.OpeningRate += parseFloat(row.OpeningRate) || 0;
+            item.OpeningAmount += parseFloat(row.OpeningAmount) || 0;
+
+            item.ReceiptQty += parseFloat(row.ReceiptQty) || 0;
+            item.ReceiptRate += parseFloat(row.ReceiptRate) || 0;
+            item.ReceiptAmount += parseFloat(row.ReceiptAmount) || 0;
+
+            item.SalesQty += parseFloat(row.SalesQty) || 0;
+            item.SalesRate += parseFloat(row.SalesRate) || 0;
+            item.SalesAmount += parseFloat(row.SalesAmount) || 0;
+
+            item.ClosingQty += parseFloat(row.ClosingQty) || 0;
+            item.ClosingRate += parseFloat(row.ClosingRate) || 0;
+            item.ClosingAmount += parseFloat(row.ClosingAmount) || 0;
+        });
+    };
+
+
+    // Parent Total
+    $scope.calculateParentTotal = function (parent) {
+
+        parent.OpeningQty = 0;
+        parent.OpeningRate = 0;
+        parent.OpeningAmount = 0;
+
+        parent.ReceiptQty = 0;
+        parent.ReceiptRate = 0;
+        parent.ReceiptAmount = 0;
+
+        parent.SalesQty = 0;
+        parent.SalesRate = 0;
+        parent.SalesAmount = 0;
+
+        parent.ClosingQty = 0;
+        parent.ClosingRate = 0;
+        parent.ClosingAmount = 0;
+
+        angular.forEach(parent.ChildItems || [], function (item) {
+            parent.OpeningQty += parseFloat(item.OpeningQty) || 0;
+            parent.OpeningRate += parseFloat(item.OpeningRate) || 0;
+            parent.OpeningAmount += parseFloat(item.OpeningAmount) || 0;
+
+            parent.ReceiptQty += parseFloat(item.ReceiptQty) || 0;
+            parent.ReceiptRate += parseFloat(item.ReceiptRate) || 0;
+            parent.ReceiptAmount += parseFloat(item.ReceiptAmount) || 0;
+
+            parent.SalesQty += parseFloat(item.SalesQty) || 0;
+            parent.SalesRate += parseFloat(item.SalesRate) || 0;
+            parent.SalesAmount += parseFloat(item.SalesAmount) || 0;
+
+            parent.ClosingQty += parseFloat(item.ClosingQty) || 0;
+            parent.ClosingRate += parseFloat(item.ClosingRate) || 0;
+            parent.ClosingAmount += parseFloat(item.ClosingAmount) || 0;
+        });
     };
 
     $scope.SaveAuditSPData = function () {
@@ -365,6 +473,16 @@ MasterMod.controller("auditorPurchaseSaleCtrl", function ($scope, $http) {
 
             ItemUnit: '',
         });
+
+        var parent = $scope.AuditSPGroups.find(function (p) {
+            return p.ChildItems.indexOf(item) !== -1;
+        });
+
+        if (parent) {
+            $scope.calculateItemTotal(item);
+            $scope.calculateParentTotal(parent);
+        }
+
     };
 
 
@@ -372,6 +490,15 @@ MasterMod.controller("auditorPurchaseSaleCtrl", function ($scope, $http) {
     $scope.removeRow = function (item, index) {
 
         item.AdditionalRows.splice(index, 1);
+
+        var parent = $scope.AuditSPGroups.find(function (p) {
+            return p.ChildItems.indexOf(item) !== -1;
+        });
+
+        if (parent) {
+            $scope.calculateItemTotal(item);
+            $scope.calculateParentTotal(parent);
+        }
 
     };
 

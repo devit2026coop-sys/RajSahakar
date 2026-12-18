@@ -2533,6 +2533,50 @@ namespace Cooperative.Models
 
 
 
+        public DataTable GetAuditAccountBalanceTotal(int? kvssId, string financialYear)
+        {
+            DataTable dt = new DataTable();
+
+            try
+            {
+                objDBAccess.OpenConnection();
+
+                SqlCommand cmd = objDBAccess.CreateCommand(
+                    "USP_GetAuditOpeningBalanceAndAssetsTotal",
+                    DBFactoryCommandType.PROCEDURE_COMMAND);
+
+                objDBAccess.AddParameterToCommand(
+                    "@KVSSId",
+                    DBFactoryParameterType.Int,
+                    kvssId.HasValue ? (object)kvssId.Value : DBNull.Value);
+
+                objDBAccess.AddParameterToCommand(
+                    "@FinancialYear",
+                    DBFactoryParameterType.VARCHAR,
+                    string.IsNullOrEmpty(financialYear)
+                        ? (object)DBNull.Value
+                        : financialYear);
+
+                dt = objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(
+                    new ErrorLogEntity()
+                    {
+                        PageName = "Cooperative.Models.AuditorModel",
+                        FunctionName = "GetAuditAccountBalanceTotal()"
+                    }, ex);
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return dt;
+        }
+
+
         public DataTable SaveAuditAccountOpeningBalance(int kvssId, int tabId, string financialYear, long userId, DataTable details, DataTable dtCustomHeaderDetails)
         {
             DataTable dt = new DataTable();
@@ -3251,31 +3295,19 @@ namespace Cooperative.Models
         }
         #region Added By Narpat Kumawat MPR Audit       
 
-        public DataSet SaveAuditorLiabilityAndIncomeMaster(List<AuditorLiabilityAndIncomeMasterModel> model)
+        public DataSet SaveAuditorLiabilityAndIncomeMaster(AuditorLiabilityAndIncomeMasterModel model)
         {
             DataSet ds = new DataSet();
-
-
             try
             {
                 objDBAccess.OpenConnection();
-                foreach (var item in model)
-                {
-                    SqlCommand cmd = objDBAccess.CreateCommand("USP_SaveAuditorliabilityAndIncomeMaster", DBFactoryCommandType.PROCEDURE_COMMAND);
-
-                    objDBAccess.AddParameterToCommand("@AuditorliabilityAndIncomeId", DBFactoryParameterType.BigInt, item.AuditorliabilityAndIncomeId);
-                    objDBAccess.AddParameterToCommand("@MasterId", DBFactoryParameterType.BigInt, item.MasterId);
-                    objDBAccess.AddParameterToCommand("@OpeningBalance", DBFactoryParameterType.Float, item.OpeningBalance);
-                    objDBAccess.AddParameterToCommand("@Debit", DBFactoryParameterType.Float, item.Debit);
-                    objDBAccess.AddParameterToCommand("@Credit", DBFactoryParameterType.Float, item.Credit);
-                    objDBAccess.AddParameterToCommand("@ClosingBalance", DBFactoryParameterType.Float, item.ClosingBalance);
-                    objDBAccess.AddParameterToCommand("@IsPermanent", DBFactoryParameterType.Int, item.IsPermanent);
-                    objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.BigInt, item.KVSSId);
-                    objDBAccess.AddParameterToCommand("@FinYearId", DBFactoryParameterType.NVarchar, item.FinYearId);
-                    objDBAccess.AddParameterToCommand("@CreatedBy", DBFactoryParameterType.BigInt, _LoggedInUser.UserId);
-                    ds = objDBAccess.GetDataSet();
-                }
-
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_SaveAuditorliabilityAndIncomeMaster", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@JsonData", DBFactoryParameterType.NVarchar, model.JsonData);
+                objDBAccess.AddParameterToCommand("@CreatedBy", DBFactoryParameterType.Float, _LoggedInUser.UserId);
+                objDBAccess.AddParameterToCommand("@IsPermanent", DBFactoryParameterType.Int, model.IsPermanent);
+                objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.BigInt, model.KVSSId);
+                objDBAccess.AddParameterToCommand("@FinYearId", DBFactoryParameterType.NVarchar, model.FinYearId);
+                ds = objDBAccess.GetDataSet();
                 return ds;
             }
             catch (Exception ex)
@@ -3319,30 +3351,21 @@ namespace Cooperative.Models
             }
             return null;
         }
-        public DataSet SaveAuditorAssestAndExpencesMaster(List<AuditorAssestExpencesMasterModel> model)
+        public DataSet SaveAuditorAssestAndExpencesMaster(AuditorAssestExpencesMasterModel model)
         {
             DataSet ds = new DataSet();
 
             try
             {
                 objDBAccess.OpenConnection();
-                foreach (var item in model)
-                {
-                    SqlCommand cmd = objDBAccess.CreateCommand("USP_SaveAuditorAssestAndExpencesMaster", DBFactoryCommandType.PROCEDURE_COMMAND);
 
-                    objDBAccess.AddParameterToCommand("@AuditorAssestAndExpencesId", DBFactoryParameterType.BigInt, item.AuditorAssestAndExpencesId);
-                    objDBAccess.AddParameterToCommand("@MasterId", DBFactoryParameterType.BigInt, item.MasterId);
-                    objDBAccess.AddParameterToCommand("@OpeningBalance", DBFactoryParameterType.Float, item.OpeningBalance);
-                    objDBAccess.AddParameterToCommand("@Debit", DBFactoryParameterType.Float, item.Debit);
-                    objDBAccess.AddParameterToCommand("@Credit", DBFactoryParameterType.Float, item.Credit);
-                    objDBAccess.AddParameterToCommand("@ClosingBalance", DBFactoryParameterType.Float, item.ClosingBalance);
-                    objDBAccess.AddParameterToCommand("@IsPermanent", DBFactoryParameterType.Int, item.IsPermanent);
-                    objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.BigInt, item.KVSSId);
-                    objDBAccess.AddParameterToCommand("@FinYearId", DBFactoryParameterType.NVarchar, item.FinYearId);
-                    objDBAccess.AddParameterToCommand("@CreatedBy", DBFactoryParameterType.BigInt, _LoggedInUser.UserId);
-                    ds = objDBAccess.GetDataSet();
-                }
-
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_SaveAuditorAssestAndExpencesMaster", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@JsonData", DBFactoryParameterType.NVarchar, model.JsonData);
+                objDBAccess.AddParameterToCommand("@CreatedBy", DBFactoryParameterType.Float, _LoggedInUser.UserId);
+                objDBAccess.AddParameterToCommand("@IsPermanent", DBFactoryParameterType.Int, model.IsPermanent);
+                objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.BigInt, model.KVSSId);
+                objDBAccess.AddParameterToCommand("@FinYearId", DBFactoryParameterType.NVarchar, model.FinYearId);
+                ds = objDBAccess.GetDataSet();
                 return ds;
             }
             catch (Exception ex)
@@ -3822,12 +3845,7 @@ namespace Cooperative.Models
 
     public class AuditorAssestExpencesMasterModel
     {
-        public long AuditorAssestAndExpencesId { get; set; }
-        public long MasterId { get; set; }
-        public decimal OpeningBalance { get; set; }
-        public decimal Debit { get; set; }
-        public decimal Credit { get; set; }
-        public decimal ClosingBalance { get; set; }
+        public string JsonData { get; set; }
         public int IsPermanent { get; set; }
         public long KVSSId { get; set; }
         public string FinYearId { get; set; }
@@ -3835,12 +3853,8 @@ namespace Cooperative.Models
 
     public class AuditorLiabilityAndIncomeMasterModel
     {
-        public long AuditorliabilityAndIncomeId { get; set; }
-        public long MasterId { get; set; }
-        public decimal OpeningBalance { get; set; }
-        public decimal Debit { get; set; }
-        public decimal Credit { get; set; }
-        public decimal ClosingBalance { get; set; }
+
+        public string JsonData { get; set; }
         public int IsPermanent { get; set; }
         public long KVSSId { get; set; }
         public string FinYearId { get; set; }
