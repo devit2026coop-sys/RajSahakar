@@ -2619,12 +2619,15 @@ namespace Cooperative.Models
 
                 customHeaderParameter.TypeName = "dbo.AuditAccountCustomHeaderType";
                 customHeaderParameter.Value = dtCustomHeaderDetails;
+                cmd.Parameters.Add("@CheckAssets", SqlDbType.Bit).Value = tabId == 2;
 
                 dt = objDBAccess.GetTable();
             }
             catch (Exception ex)
             {
-                objILogger.ErrorHandle(
+                try
+                {
+                    if (objILogger != null) objILogger.ErrorHandle(
                     new ErrorLogEntity()
                     {
                         PageName = "Cooperative.Models.AuditorModel",
@@ -2632,6 +2635,9 @@ namespace Cooperative.Models
                     },
                     ex
                 );
+                }
+                catch (Exception logError) { System.Diagnostics.Debug.WriteLine(logError); }
+                throw;
             }
             finally
             {
@@ -2682,8 +2688,10 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand(
                     "@FinancialYear", DBFactoryParameterType.VARCHAR, request.FinancialYear);
 
-                objDBAccess.AddParameterToCommand(
-                    "@OpeningBalance", DBFactoryParameterType.Double, request.OpeningBalance);
+                var amount = cmd.Parameters.Add("@OpeningBalance", SqlDbType.Decimal);
+                amount.Precision = 18;
+                amount.Scale = 2;
+                amount.Value = Convert.ToDecimal(request.OpeningBalance);
 
                 objDBAccess.AddParameterToCommand(
                     "@UserId", DBFactoryParameterType.BigInt, userId);
@@ -2692,12 +2700,17 @@ namespace Cooperative.Models
             }
             catch (Exception ex)
             {
-                objILogger.ErrorHandle(
+                try
+                {
+                    if (objILogger != null) objILogger.ErrorHandle(
                     new ErrorLogEntity()
                     {
                         PageName = "Cooperative.Models.AuditorModel",
                         FunctionName = "SaveAuditAccountCustomHeader()"
                     }, ex);
+                }
+                catch (Exception logError) { System.Diagnostics.Debug.WriteLine(logError); }
+                throw;
             }
             finally
             {
@@ -2739,12 +2752,17 @@ namespace Cooperative.Models
             }
             catch (Exception ex)
             {
-                objILogger.ErrorHandle(
+                try
+                {
+                    if (objILogger != null) objILogger.ErrorHandle(
                     new ErrorLogEntity()
                     {
                         PageName = "Cooperative.Models.AuditorModel",
                         FunctionName = "DeleteAuditAccountCustomHeader()"
                     }, ex);
+                }
+                catch (Exception logError) { System.Diagnostics.Debug.WriteLine(logError); }
+                throw;
             }
             finally
             {

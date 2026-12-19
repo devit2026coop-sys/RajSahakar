@@ -95,6 +95,47 @@
     .tab-content.custom-tbls-tab-content, .tab-content.custom-tbls-tab-content > .active {
         padding: 0px;
     }
+
+    .form-inline.kvss-first-actions {
+        flex-wrap: nowrap !important;
+        justify-content: safe flex-end;
+        overflow-x: auto;
+    }
+
+    .kvss-first-actions > div, .kvss-first-actions > button {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+        .kvss-first-actions > div:first-child {
+            flex: 1 1 600px;
+            min-width: 230px;
+            max-width: 600px !important;
+            flex-wrap: nowrap !important;
+        }
+
+    .kvss-first-actions #ddlGSS {
+        flex: 1 1 0%;
+        width: 0 !important;
+        min-width: 0;
+    }
+
+    @@media (max-width: 1199px) {
+        .devpage-breadcrumb .row > div:has(.kvss-first-actions) {
+            width: 100%;
+            clear: both;
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .form-inline.kvss-first-actions {
+            justify-content: flex-start;
+        }
+
+        .kvss-first-actions #ddlFinancialYear {
+            width: 112px !important;
+        }
+    }
 </style>
 <div ng-app="auditorEquityLiabilitiesMod"
      ng-controller="auditorEquityLiabilitiesCtrl"
@@ -105,11 +146,12 @@
 
     <div class="page">
         <div class="col-md-12">
-            <h4 class="citizen-dash-head"
-                style="font-weight:bold; position:relative;">
-                Equity & Liabilities
-                <strong ng-if="KVSSSocietyID != '0'" style="color:#1899a0; position:absolute; left:50%; transform:translateX(-50%);">
-                    <b style="color:black;font-size:14px;"> Name of KVSS:</b> {{GetSelectedSocietyName()}}
+            <h4 class="citizen-dash-head" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;height:auto!important;max-height:none!important;line-height:1.4;white-space:normal!important;font-weight:bold;">
+                <span>Equity &amp; Liabilities</span>
+                <strong ng-if="KVSSSocietyID && KVSSSocietyID != 0 && GetSelectedSocietyName()"
+                        style="flex:1 1 480px;min-width:0;color:#1899a0;text-align:center;white-space:normal;overflow-wrap:anywhere;line-height:1.4;">
+                    <b style="color:black;font-size:14px;">Name of KVSS:</b>
+                    {{GetSelectedSocietyName()}}
                 </strong>
             </h4>
         </div>
@@ -132,13 +174,13 @@
                     </div>
                     <div class="col-lg-7 col-md-6">
                         <div>
-                            <div class="form-inline" style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                            <div class="form-inline" ng-class="{'kvss-first-actions': SelectedTabId == 1}" style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
                                 <!-- Tab 1: Society Name + Dropdown -->
-                                <div ng-show="SelectedTabId == 1" style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                                <div ng-show="SelectedTabId == 1" style="max-width:100%;display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
                                     <label for="ddlGSS" style="margin:0; white-space:nowrap;">
                                         Name of KVSS <span style="color:red;">*</span>
                                     </label>
-                                    <select class="form-control" style="width:300px;" id="ddlGSS" ng-model="KVSSSocietyID" ng-change="OnSocietyChange()"
+                                    <select class="form-control" style="width:clamp(300px,25vw,480px);max-width:100%;min-width:0;" title="{{GetSelectedSocietyName()}}" id="ddlGSS" ng-model="KVSSSocietyID" ng-change="OnSocietyChange()"
                                             ng-options="item.SocietyID as item.SocietyName for item in SocietyList | filter:{SocietyName: SocietySearch}">
                                         <option value="">--Select--</option>
                                     </select>
@@ -175,15 +217,17 @@
             </div>
         </div>
         <div class="col-md-12">
-            <div class="citizen-dash-head" ng-if="KVSSSocietyID && KVSSSocietyID != 0">
+            <div class="citizen-dash-head" ng-show="KVSSSocietyID && KVSSSocietyID != 0">
                 @*Table-Tabs-Start*@
                 <div class="audit-tabs-host">
                     @Html.Partial("_AccountTabs", ViewBag.AccountTabs as IEnumerable<Cooperative.Models.AuditorTabModel>)
                 </div>
 
-                <div class="tab-content custom-tbls-tab-content" ng-if="KVSSSocietyID && KVSSSocietyID != 0">
-                    <div ng-repeat="tab in TabList"
-                         ng-show="SelectedTabId == tab.TabId">
+                <div class="tab-content custom-tbls-tab-content" ng-show="KVSSSocietyID && KVSSSocietyID != 0">
+                    <div ng-if="HeaderLoading">Loading account headings...</div>
+                    <div class="alert alert-warning" ng-if="HeaderMessage">{{HeaderMessage}}</div>
+                    <div ng-if="!HeaderLoading && GetParentHeadersByTab(SelectedTabId).length">
+
 
                         <table class="table table-bordered table-striped devtable">
 
@@ -202,7 +246,7 @@
 
 
                             <!-- One tbody for each Parent Heading -->
-                            <tbody ng-repeat="parent in GetParentHeadersByTab(tab.TabId)">
+                            <tbody ng-repeat="parent in GetParentHeadersByTab(SelectedTabId)">
 
                                 <!-- 1. Parent Heading -->
                                 <tr class="section-row">
@@ -214,7 +258,7 @@
                                         <button type="button"
                                                 class="add"
                                                 style="float:right;"
-                                                ng-click="AddMainHeaderRow(parent)"
+                                                ng-if="parent.FinalSubmit == 0" ng-click="AddMainHeaderRow(parent)"
                                                 title="Add Entry">
                                             <i class="fa fa-plus"></i>
                                         </button>
@@ -237,7 +281,7 @@
                                         <input type="text"
                                                class="form-control"
                                                placeholder="Enter particulars"
-                                               ng-model="row.HeaderName" />
+                                               maxlength="250" ng-model="row.HeaderName" />
 
                                         <div>
                                             <button type="button"
@@ -274,7 +318,16 @@
                                     <td class="sub-item"
                                         ng-attr-style="padding-left: {{node.Level * 25}}px !important;">
 
-                                        {{_language == 'hi-in' ? node.HeaderNameHindi : node.HeaderNameEnglish}}
+                                        <span ng-if="!node.editing">{{_language == 'hi-in' ? (node.HeaderNameHindi || node.HeaderNameEnglish) : node.HeaderNameEnglish}}</span>
+                                        <input ng-if="node.editing" ng-model="node.editName" maxlength="250" style="width:65%" aria-label="Custom heading" />
+                                        <button type="button" ng-if="node.CustomHead == 1 && node.FinalSubmit == 0 && !node.editing"
+                                                ng-click="BeginRename(node)" title="Edit heading">
+                                            <i class="fa fa-pencil"></i>
+                                        </button>
+                                        <span ng-if="node.editing">
+                                            <button type="button" ng-click="SaveAdditionalRow(node.ParentHeaderId,node)" title="Save name and amount"><i class="fa fa-save"></i></button>
+                                            <button type="button" ng-click="node.editing=false" title="Cancel rename"><i class="fa fa-times"></i></button>
+                                        </span>
 
                                         <div style="float:right;">
 
@@ -290,7 +343,7 @@
                                             <!-- Delete Custom Heading -->
                                             <button type="button"
                                                     class="remove"
-                                                    ng-if="node.KVSSSocietyId > 0 && node.FinalSubmit == 0"
+                                                    ng-if="node.CustomHead == 1 && node.KVSSSocietyId > 0 && node.FinalSubmit == 0"
                                                     ng-click="RemoveAdditionalRowExist(node.ParentHeaderId, node)"
                                                     title="Delete Heading">
                                                 <i class="fa fa-trash-o"></i>
@@ -302,7 +355,7 @@
 
                                     <td>
                                         <!-- Show total for heading having child headings -->
-                                        <div ng-if="node.FinalSubmit == 0 && node.SubHead==1"
+                                        <div ng-if="node.SubHead==1 || GetChildHeaders(node.HeaderId).length"
                                              style="text-align:right; font-weight:bold;">
                                             {{GetHeaderTotal(node.HeaderId) | number:2}}
                                         </div>
@@ -313,7 +366,7 @@
                                                decimal-input
                                                class="form-control numeric"
                                                ng-if="GetChildHeaders(node.HeaderId).length == 0 && node.SubHead ==0"
-                                               ng-model="node.OpeningBalance"
+                                               ng-disabled="node.FinalSubmit == 1" ng-model="node.OpeningBalance"
                                                ng-change="UpdateParentTotal(node.HeaderId)"
                                                placeholder="0.00" />
                                     </td>
@@ -329,7 +382,7 @@
                                         <input type="text"
                                                class="form-control"
                                                placeholder="Enter particulars"
-                                               ng-model="row.HeaderName" />
+                                               maxlength="250" ng-model="row.HeaderName" />
 
                                         <div>
                                             <button type="button"
@@ -378,7 +431,7 @@
                                     <th>Grand Total / कुल योग</th>
 
                                     <td style="text-align:right;">
-                                        {{(GetGrandTotal() / 2) | number:2}}
+                                        {{GetGrandTotal() | number:2}}
                                     </td>
 
                                 </tr>
