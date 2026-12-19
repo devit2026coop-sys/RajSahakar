@@ -3493,6 +3493,31 @@ namespace Cooperative.Models
                 objDBAccess.CloseConnection();
             }
         }
+
+        public DataSet IsCheckAuditIncomeExpensesBalance(int KVSSId = 0, string FinYearId = "")
+        {
+            try
+            {
+                objDBAccess.OpenConnection();
+                SqlCommand cmd = objDBAccess.CreateCommand("usp_CheckAuditIncomeExpensesBalance", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.BigInt, KVSSId);
+                objDBAccess.AddParameterToCommand("@FinYearId", DBFactoryParameterType.NVarchar, FinYearId);
+                return objDBAccess.GetDataSet();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity()
+                {
+                    PageName = "Cooperative.Models.AuditorModel",
+                    FunctionName = "IsCheckAuditIncomeExpensesBalance(int KVSSId = " + KVSSId + ", int FinYearId = " + FinYearId + ")"
+                }, ex);
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+            return null;
+        }
         #endregion
 
         public DataSet GetAuditorBSHeaderMaster(int? tabId, int? kvssId, string financialYear)

@@ -9,7 +9,8 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
     $scope.FinYearName = "";
     $scope.KVSSId = 0;
     $scope.RedirectPage = "";
-    //$scope.SelectedTabId = 8;
+    $scope.SelectedTabId = 0;
+
 
     // on page load
     $scope.OnPageLoad = function () {
@@ -25,6 +26,7 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
             });
         }
 
+        $scope.SelectedTabId = $(".SelectedTabId").val();
         $scope.RedirectPage = $("#hdnAlert").val();
         if ($scope.RedirectPage != null && $scope.RedirectPage != "") {
             ShowOkMessage("Warning", $scope.RedirectPage, function () {
@@ -68,6 +70,22 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
     };
 
     $scope.SaveData = function (isFinal) {
+        $scope.BankAccountDetails = $scope.BankAccountDetails.map(function (item) {
+            return {
+                BankAccountDetailId: item.BankAccountDetailId ?? 0,
+                HeaderId: item.HeaderId ?? 0,
+                HeaderNameEnglish: item.HeaderNameEnglish ?? null,
+                AccountNumber: item.IsChildHeader == 1 ? (item.AccountNumber ?? "") : null,
+                BalanceAsPerBalanceSheet: item.BalanceAsPerBalanceSheet ?? 0.00,
+                BalanceAsPerBankStatement: item.BalanceAsPerBankStatement ?? 0.00,
+                Difference: item.Difference ?? 0.00,
+                BankReconciliationAmount: item.BankReconciliationAmount ?? 0.00,
+                NetDifference: item.NetDifference ?? 0.00,
+                //ParentHeaderId: item.ParentHeaderId,
+                //IsChildHeader: item.IsChildHeader,
+            };
+        });
+
         var requestData = {
             JsonData: angular.toJson($scope.BankAccountDetails || []),
             IsPermanent: isFinal,
@@ -103,6 +121,7 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
                     $scope.KVSSId = data.Result.Data.societyDetail.KVSSId;
                 }
                 $scope.CalculateNetDifferenceAmt();
+                $scope.CalculateDiffrentAmt();
                 console.log($scope.BankAccountDetails);
             }
             $(".se-pre-con").fadeOut("slow");
@@ -112,15 +131,72 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
 
     };
 
+    //$scope.CalculateDiffrentAmt = function () {
+    //    $scope.BankAccountDetails.forEach(function (item) {
+    //        let balanceSheet = parseFloat(item.BalanceAsPerBalanceSheet) || 0;
+    //        let bankStatement = parseFloat(item.BalanceAsPerBankStatement) || 0;
+    //        item.Difference = (balanceSheet - bankStatement).toFixed(2);
+    //        $scope.CalculateNetDifferenceAmt();
+    //    });
+
+    //};
+    //$scope.CalculateNetDifferenceAmt = function () {
+    //    $scope.BankAccountDetails.forEach(function (item) {
+    //        let difference = parseFloat(item.Difference) || 0;
+    //        let reconciliationAmount = parseFloat(item.BankReconciliationAmount) || 0;
+    //        item.NetDifference = (difference - reconciliationAmount).toFixed(2);
+    //    });
+    //};
+
+
+
     $scope.CalculateDiffrentAmt = function () {
+        // Step 1: Calculate Child Difference
         $scope.BankAccountDetails.forEach(function (item) {
-            let balanceSheet = parseFloat(item.BalanceAsPerBalanceSheet) || 0;
-            let bankStatement = parseFloat(item.BalanceAsPerBankStatement) || 0;
-            item.Difference = (balanceSheet - bankStatement).toFixed(2);
-            $scope.CalculateNetDifferenceAmt();
+            if (item.IsChildHeader == 1) {
+                let balanceSheet = parseFloat(item.BalanceAsPerBalanceSheet) || 0;
+                let bankStatement = parseFloat(item.BalanceAsPerBankStatement) || 0;
+                item.Difference = (balanceSheet - bankStatement).toFixed(2);
+            }
+        });
+
+        // Step 2: Calculate Child Net Difference
+        $scope.BankAccountDetails.forEach(function (item) {
+            if (item.IsChildHeader == 1) {
+                let difference = parseFloat(item.Difference) || 0;
+                let reconciliationAmount = parseFloat(item.BankReconciliationAmount) || 0;
+                item.NetDifference = (difference - reconciliationAmount).toFixed(2);
+            }
+        });
+
+        // Step 3: Calculate Parent Child Totals
+        $scope.BankAccountDetails.forEach(function (parent) {
+            if (parent.IsChildHeader == 0) {
+                let totalBankStatement = 0;
+                let totalDifference = 0;
+                let totalReconciliation = 0;
+                let totalNetDifference = 0;
+                $scope.BankAccountDetails.forEach(function (child) {
+                    if (child.ParentHeaderId == parent.HeaderId) {
+                        totalBankStatement += parseFloat(child.BalanceAsPerBankStatement) || 0;
+                        totalDifference += parseFloat(child.Difference) || 0;
+                        totalReconciliation += parseFloat(child.BankReconciliationAmount) || 0;
+                        totalNetDifference += parseFloat(child.NetDifference) || 0;
+                    }
+                });
+
+                // Parent Total Properties
+                parent.ChildTotalBankStatement = totalBankStatement.toFixed(2);
+                parent.ChildTotalDifference = totalDifference.toFixed(2);
+                parent.ChildTotalReconciliation = totalReconciliation.toFixed(2);
+                parent.ChildTotalNetDifference = totalNetDifference.toFixed(2);
+            }
         });
 
     };
+
+
+    // Existing Function
     $scope.CalculateNetDifferenceAmt = function () {
         $scope.BankAccountDetails.forEach(function (item) {
             let difference = parseFloat(item.Difference) || 0;
@@ -128,6 +204,7 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
             item.NetDifference = (difference - reconciliationAmount).toFixed(2);
         });
     };
+
 
     $scope.AddBankDetail = function (headerId) {
         if (headerId != null && headerId > 0) {
@@ -139,13 +216,6 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
             window.location.href = '/Auditor/AuditorBankReconciliotion?HeaderId=' + headerId;
         }
     };
-
-    //$scope.BackTo = function () {
-    //    window.location.href = '/Auditor/AuditorAssestAndExpences';
-    //};
-
-    //$scope.NextStep = function () {
-    //    window.location.href = '/Auditor/AuditorDepreciationSchedule';
     //};
 
 
@@ -178,32 +248,36 @@ MasterMod.directive('decimalOnly', function () {
         }
     };
 });
-MasterMod.directive('accountNumber', function () {
+
+MasterMod.directive('allowedOnlyNumber', function () {
     return {
-        require: 'ngModel',
-        link: function (scope, element, attrs, ngModel) {
+        require: 'ngModel', link: function (scope, element, attrs, ngModel) {
             element.on('input', function () {
-                var value = element.val();
+                var value = element.val() || '';
                 var cleanValue = value.replace(/[^0-9]/g, '').substring(0, 18);
 
                 if (value !== cleanValue) {
                     element.val(cleanValue);
-                    ngModel.$setViewValue(cleanValue);
-                    ngModel.$render();
                 }
+
+                scope.$applyAsync(function () {
+                    ngModel.$setViewValue(cleanValue);
+                });
             });
 
-            ngModel.$validators.accountNumber = function (modelValue, viewValue) {
-                if (ngModel.$isEmpty(viewValue)) return true;
-                return /^[0-9]{9,18}$/.test(viewValue);
+            ngModel.$validators.allowedOnlyNumber = function (modelValue, viewValue) {
+                if (ngModel.$isEmpty(viewValue)) {
+                    return true;
+                }
+                return /^[0-9]{1,18}$/.test(viewValue);
             };
-
             scope.$on('$destroy', function () {
                 element.off('input');
             });
         }
     };
 });
+
 
 
 
