@@ -1053,7 +1053,7 @@ namespace Cooperative.Controllers
                 TempData["Message"] = "Please select KVSS and Financial Year first.";
             }
 
-            ViewBag.SelectedTabId = TabId;
+            TempData["TabNo"] = TabId;
             ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "AuditorliabilityAndIncome");
             return View();
 
@@ -1065,7 +1065,7 @@ namespace Cooperative.Controllers
             {
                 TempData["Message"] = "Please select KVSS and Financial Year first.";
             }
-            ViewBag.SelectedTabId = TabId;
+            TempData["TabNo"] = TabId;
             ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "AuditorAssestAndExpences");
             return View();
 
@@ -1089,10 +1089,11 @@ namespace Cooperative.Controllers
             {
                 TempData["Message"] = "Please select KVSS and Financial Year first.";
             }
-            ViewBag.SelectedTabId = TabId;
+            TempData["TabNo"] = TabId;
             ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "AuditorBankReconciliotionDetail", "Bank Reconciliotion");
             return View();
         }
+
 
         public ActionResult AuditorDepreciationSchedule()
         {
@@ -2298,19 +2299,19 @@ namespace Cooperative.Controllers
         #region Added By Narpat Kumawat Audit MPR Pages
 
         [HttpPost]
-        public JsonResult SaveAuditorliabilityAndIncome(List<AuditorLiabilityAndIncomeMasterModel> model)
+        public JsonResult SaveAuditorliabilityAndIncome(AuditorLiabilityAndIncomeMasterModel requestData)
         {
             var response = new APIResponce();
             try
             {
-                if (model == null || model.Count == 0)
+                if (requestData == null)
                 {
                     response.Status = "400";
                     response.Message = "No data found.";
                     return Json(new { Result = response });
                 }
 
-                var ds = _auditorService.SaveAuditorLiabilityAndIncomeMaster(model);
+                var ds = _auditorService.SaveAuditorLiabilityAndIncomeMaster(requestData);
                 if (ds != null && ds.Tables.Count > 0)
                 {
                     response.Data = new
@@ -2386,20 +2387,20 @@ namespace Cooperative.Controllers
         }
 
         [HttpPost]
-        public JsonResult SaveAuditorAssestAndExpences(List<AuditorAssestExpencesMasterModel> model)
+        public JsonResult SaveAuditorAssestAndExpences(AuditorAssestExpencesMasterModel requestData)
         {
             var response = new APIResponce();
 
             try
             {
-                if (model == null || model.Count == 0)
+                if (requestData == null)
                 {
                     response.Status = "400";
                     response.Message = "No data found.";
                     return Json(new { Result = response });
                 }
 
-                var ds = _auditorService.SaveAuditorAssestAndExpencesMaster(model);
+                var ds = _auditorService.SaveAuditorAssestAndExpencesMaster(requestData);
                 if (ds != null && ds.Tables.Count > 0)
                 {
                     response.Data = new
@@ -2799,6 +2800,46 @@ namespace Cooperative.Controllers
 
             return Json(new { Result = response }, JsonRequestBehavior.AllowGet);
         }
+
+        [HttpGet]
+        public JsonResult IsCheckAuditIncomeExpensesBalance(int KVSSId = 0, string FinYear = "")
+        {
+            var response = new APIResponce();
+            try
+            {
+                if (KVSSId == 0 && string.IsNullOrWhiteSpace(FinYear))
+                {
+                    response.Status = "400";
+                    response.Message = "No data found.";
+                    return Json(new { Result = response });
+                }
+
+                var ds = _auditorService.IsCheckAuditIncomeExpensesBalance(KVSSId,FinYear);
+                if (ds != null && ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0)
+                {
+                    response.Data = new
+                    {
+                        resData = COMMON_FUNCTION.DataTableToJSONString(ds.Tables[0])
+                    };
+
+                    response.Status = "200";
+                    response.Message = "Success";
+                }
+                else
+                {
+                    response.Status = "500";
+                    response.Message = "Data not saved.";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Status = "500";
+                response.Message = ex.Message;
+            }
+
+            return Json(new { Result = response }, JsonRequestBehavior.AllowGet);
+        }
+
 
         #endregion
 

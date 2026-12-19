@@ -148,7 +148,7 @@
         <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
             <div class="devpage-breadcrumb">
                 <div class="row" style="display:flex; align-items:center; flex-wrap:nowrap; margin-bottom:15px;">
-
+                    <input type="hidden" value="@TempData["TabNo"]" class="SelectedTabId" />
                     <!-- Breadcrumb -->
                     <div class="col-md-5">
                         <ul class="page-breadcrumb" style="margin:0; white-space:nowrap;">
@@ -181,7 +181,7 @@
                     <div class="col-md-2">
                         <div style="display:flex; gap:8px; justify-content:flex-end;">
                             <button type="button" class="btn btn-primary dev-btn"
-                                    ng-click="NextStep()">
+                                    ng-click="SaveAuditorliabilityAndIncome(1)">
                                 Save & Next
                             </button>
 
@@ -213,33 +213,56 @@
                     </thead>
 
                     <tbody ng-repeat="item in AuditorliabilityData track by $index">
-                        <!-- Parent Header Row -->
-                        <tr ng-if="item.ChildOrder == 1 && item.ParentName_Eng" class="section-row">
-                            <th>
-                                {{item.ParentName_Hin}}
-                                ({{item.ParentName_Eng}})
-                            </th>
-
-                            <th style="text-align:right;">
-                                {{(item.MasterOpeningBalance || 0)}}
-                            </th>
-
-                            <th style="text-align:right;">
-                                {{(item.MasterDebit || 0)}}
-                            </th>
-
-                            <th style="text-align:right;">
-                                {{(item.MasterCredit || 0)}}
-                            </th>
-
-                            <th style="text-align:right;">
-                                {{(item.MasterClosingBalance || 0)}}
-                            </th>
+                        <tr ng-if="item.ParentName_Eng" class="section-row">
+                            <th> {{item.ParentName_Hin}} ({{item.ParentName_Eng}}) </th>
+                            <th style="text-align:right;"> {{item.MasterOpeningBalance || 0}}</th>
+                            <th style="text-align:right;"> {{item.MasterDebit || 0}}</th>
+                            <th style="text-align:right;">{{item.MasterCredit || 0}}</th>
+                            <th style="text-align:right;">{{item.MasterClosingBalance || 0}}</th>
                         </tr>
+                        <tr ng-if="item.ChildName_Eng || item.ChildName_Hin">
+                            <td class="sub-item" ng-style="{'padding-left': (item.HierarchyLevel * 20) + 'px'}">
+                                {{item.ChildName_Hin}} ({{item.ChildName_Eng}})
+                            </td>
+                            <td style="text-align:right;"> {{item.OpeningBalance || 0}} </td>
+                            <td>
+                                <input class="form-control numeric" type="text" placeholder="Enter amount" ng-model="item.Debit" ng-change="CalculteDebitAmt(item)" decimal-only />
+                            </td>
+                            <td>
+                                <input class="form-control numeric" type="text" placeholder="Enter amount" ng-model="item.Credit" ng-change="CalculteCreditAmt(item)" decimal-only />
+                            </td>
+                            <td style="text-align:right;">
+                                {{item.ClosingBalance || 0}}
+                            </td>
+                        </tr>
+                    </tbody>
+                    <!--<tbody ng-repeat="item in AuditorliabilityData track by $index">-->
+                    <!-- Parent Header Row -->
+                    <!--<tr ng-if="item.ChildOrder == 1 && item.ParentName_Eng" class="section-row">
+                        <th>
+                            {{item.ParentName_Hin}}
+                            ({{item.ParentName_Eng}})
+                        </th>
 
-                        <!-- Child Row -->
-                        <tr>
-                            <td class="sub-item">
+                        <th style="text-align:right;">
+                            {{(item.MasterOpeningBalance || 0)}}
+                        </th>
+
+                        <th style="text-align:right;">
+                            {{(item.MasterDebit || 0)}}
+                        </th>
+
+                        <th style="text-align:right;">
+                            {{(item.MasterCredit || 0)}}
+                        </th>
+
+                        <th style="text-align:right;">
+                            {{(item.MasterClosingBalance || 0)}}
+                        </th>
+                    </tr>-->
+                    <!-- Child Row -->
+                    <!--<tr>
+                            <td class="sub-item" ng-if="item.ChildName_Eng!==null && item.ChildName_Eng!==''">
                                 {{item.ChildName_Hin}}
                                 ({{item.ChildName_Eng}})
                             </td>
@@ -271,8 +294,7 @@
                             </td>
                         </tr>
 
-                    </tbody>
-
+                    </tbody>-->
                     @*<tbody ng-repeat="item in AuditorliabilityData track by $index">
                             <tr ng-if="item.ChildOrder == 1" class="section-row">
                                 <th>

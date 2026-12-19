@@ -206,7 +206,6 @@
                 <table class="table table-bordered table-striped devtable">
                     <thead>
                         <tr>
-                            <th style="width:4%">क्र. स.</th>
                             <th>बैंक का नाम (English)</th>
                             <th>बैंक का नाम (Hindi)</th>
                             <th>खाता संख्या</th>
@@ -215,29 +214,84 @@
                             <th style="width:10%">अंतर</th>
                             <th>बैंक रिकंसिलेसन की राशी</th>
                             <th>शुद्ध अंतर</th>
-                            <th></th>
+                            <th>Action</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr ng-repeat="item in BankAccountDetails track by $index">
-                            <td>{{$index + 1}}.</td>
                             <td>{{item.HeaderNameEnglish}}</td>
                             <td>{{item.HeaderNameHindi}}</td>
-                            <td><input class="form-control" type="text" placeholder="खाता संख्या" ng-model="item.AccountNumber" account-number></td>
-                            <td style="text-align:right;">{{(item.BalanceAsPerBalanceSheet || 0)}}</td>
-                            <td><input class="form-control numeric" type="text" ng-model="item.BalanceAsPerBankStatement" placeholder="0.00" ng-change="CalculateDiffrentAmt()" decimal-only></td>
-                            <td style="text-align:right;">{{(item.Difference || 0)}}</td>
-                            <td style="text-align:right;">{{(item.BankReconciliationAmount || 0)}}</td>
-                            <td style="text-align:right;">{{(item.NetDifference || 0)}}</td>
+                            <!-- Account Number -->
                             <td>
-                                <button type="button" class="add" ng-if="item.IsBankReconciliationExists == 1" ng-click="ViewBankDetail(item.EncryptHeaderId)">
+                                <input ng-if="item.IsChildHeader == 1" class="form-control" type="text" placeholder="खाता संख्या" ng-model="item.AccountNumber" allowed-only-number />
+                            </td>
+                            <!-- Balance Sheet -->
+                            <td style="text-align:right;">
+                                {{item.BalanceAsPerBalanceSheet || 0}}
+                            </td>
+                            <!-- Bank Statement -->
+                            <td style="text-align:right;">
+                                <span ng-if="item.IsChildHeader == 0">
+                                    {{item.ChildTotalBankStatement || 0}}
+                                </span>
+                                <input ng-if="item.IsChildHeader == 1" class="form-control numeric" type="text" ng-model="item.BalanceAsPerBankStatement" placeholder="0.00" ng-change="CalculateDiffrentAmt()" decimal-only />
+                            </td>
+                            <!-- Difference -->
+                            <td style="text-align:right;">
+                                <span ng-if="item.IsChildHeader == 0">
+                                    {{item.ChildTotalDifference || 0}}
+                                </span>
+                                <span ng-if="item.IsChildHeader == 1">
+                                    {{item.Difference || 0}}
+                                </span>
+                            </td>
+                            <!-- Bank Reconciliation Amount -->
+                            <td style="text-align:right;">
+                                <span ng-if="item.IsChildHeader == 0">
+                                    {{item.ChildTotalReconciliation || 0}}
+                                </span>
+                                <span ng-if="item.IsChildHeader == 1">
+                                    {{item.BankReconciliationAmount || 0}}
+                                </span>
+                            </td>
+                            <!-- Net Difference -->
+                            <td style="text-align:right;">
+                                <span ng-if="item.IsChildHeader == 0">
+                                    {{item.ChildTotalNetDifference || 0}}
+                                </span>
+                                <span ng-if="item.IsChildHeader == 1">
+                                    {{item.NetDifference || 0}}
+                                </span>
+                            </td>
+                            <!-- Buttons -->
+                            <td>
+                                <button type="button" class="add" ng-if="item.IsChildHeader == 1 && item.IsBankReconciliationExists == 1" ng-click="ViewBankDetail(item.EncryptHeaderId)">
                                     <i class="fa fa-eye"></i>
                                 </button>
-                                <button type="button" class="add" ng-if="item.IsBankReconciliationExists == 0" ng-click="AddBankDetail(item.EncryptHeaderId)">
+                                <button type="button" class="add" ng-if="item.IsChildHeader == 1 && item.IsBankReconciliationExists == 0" ng-click="AddBankDetail(item.EncryptHeaderId)">
                                     <i class="fa fa-plus"></i>
                                 </button>
                             </td>
-                        </tr>
+                        </tr>                        
+                        @*<tr ng-repeat="item in BankAccountDetails track by $index">
+                                <td>{{$index + 1}}.</td>
+                                <td>{{item.HeaderNameEnglish}}</td>
+                                <td>{{item.HeaderNameHindi}}</td>
+                                <td><input class="form-control" type="text" placeholder="खाता संख्या" ng-model="item.AccountNumber" account-number></td>
+                                <td style="text-align:right;">{{(item.BalanceAsPerBalanceSheet || 0)}}</td>
+                                <td><input class="form-control numeric" type="text" ng-model="item.BalanceAsPerBankStatement" placeholder="0.00" ng-change="CalculateDiffrentAmt()" decimal-only></td>
+                                <td style="text-align:right;">{{(item.Difference || 0)}}</td>
+                                <td style="text-align:right;">{{(item.BankReconciliationAmount || 0)}}</td>
+                                <td style="text-align:right;">{{(item.NetDifference || 0)}}</td>
+                                <td>
+                                    <button type="button" class="add" ng-if="item.IsBankReconciliationExists == 1" ng-click="ViewBankDetail(item.EncryptHeaderId)">
+                                        <i class="fa fa-eye"></i>
+                                    </button>
+                                    <button type="button" class="add" ng-if="item.IsBankReconciliationExists == 0" ng-click="AddBankDetail(item.EncryptHeaderId)">
+                                        <i class="fa fa-plus"></i>
+                                    </button>
+                                </td>
+                            </tr>*@
                     </tbody>
                 </table>
                 <div style="display: flex; gap: 10px; justify-content: center;">
