@@ -135,7 +135,7 @@ MasterMod.controller("auditorAssestAndExpencesCtrl", function ($scope, $http) {
             let opening = parseFloat(item.OpeningBalance) || 0;
             let debit = parseFloat(item.Debit) || 0;
             let credit = parseFloat(item.Credit) || 0;
-            item.ClosingBalance = round2(opening + credit - debit);
+            item.ClosingBalance = round2(opening + debit - credit);
         });
         let parents = data.filter(function (x) { return Number(x.HierarchyLevel) === 1; });
         parents.forEach(function (parent) {
@@ -161,7 +161,7 @@ MasterMod.controller("auditorAssestAndExpencesCtrl", function ($scope, $http) {
             parent.MasterDebit = round2(parentDebit);
             parent.MasterCredit = round2(parentCredit);
             let openingBalance = parseFloat(parent.MasterOpeningBalance) || 0;
-            parent.MasterClosingBalance = round2(openingBalance + parentCredit - parentDebit);
+            parent.MasterClosingBalance = round2(openingBalance + parentDebit - parentCredit);
             totalMasterOpening += openingBalance;
             totalMasterDebit += parentDebit;
             totalMasterCredit += parentCredit;
@@ -202,7 +202,7 @@ MasterMod.controller("auditorAssestAndExpencesCtrl", function ($scope, $http) {
                         let opening = parseFloat(childItem.OpeningBalance) || 0;
                         let debit = parseFloat(childItem.Debit) || 0;
                         let credit = parseFloat(childItem.Credit) || 0;
-                        totalClosing += opening + credit - debit;
+                        totalClosing += opening + debit - credit;
                     }
                 });
 
@@ -283,50 +283,50 @@ MasterMod.controller("auditorAssestAndExpencesCtrl", function ($scope, $http) {
         };
         $http.post('/Auditor/SaveAuditorAssestAndExpences', requestData).then(function (response) {
             $(".se-pre-con").fadeOut("slow");
-            if (response.status == 200 && response.statusText == "OK") {
-                let res = JSON.parse(response.data.Result.Data.resData);
-                if (res != null && res.length > 0) {
-                    if (res[0].Status == "1") {
-                        $scope.IsCheckIncomeExpensesBalanceAmt().then(function (balanceData) {
-                            if (balanceData != null && balanceData.length > 0) {
-                                if (balanceData[0].Status == "1") {
-                                    ShowOkMessage("Success", res[0].Message, function () {
-                                        $scope.NextStep();
-                                    });
-                                }
-                                else {
-                                    ShowOkMessage("Warning", balanceData[0].Message || "Income & Expenses Balance not matched", function () {
-                                        location.reload();
-                                    });
-                                }
-                            } else {
-                                ShowOkMessage("Warning", "Income & Expenses Balance data not found", function () {
-                                    location.reload();
-                                });
-                            }
-                        });
-
-                    } else {
-                        ShowOkMessage("Warning", "Record not saved", function () {
-                            location.reload();
-                        });
-                    }
-                }
-            }
             //if (response.status == 200 && response.statusText == "OK") {
             //    let res = JSON.parse(response.data.Result.Data.resData);
             //    if (res != null && res.length > 0) {
             //        if (res[0].Status == "1") {
-            //            ShowOkMessage("Success", res[0].Message, function () { $scope.NextStep(); });
+            //            $scope.IsCheckIncomeExpensesBalanceAmt().then(function (balanceData) {
+            //                if (balanceData != null && balanceData.length > 0) {
+            //                    if (balanceData[0].Status == "1") {
+            //                        ShowOkMessage("Success", res[0].Message, function () {
+            //                            $scope.NextStep();
+            //                        });
+            //                    }
+            //                    else {
+            //                        ShowOkMessage("Warning", balanceData[0].Message || "Income & Expenses Balance not matched", function () {
+            //                            location.reload();
+            //                        });
+            //                    }
+            //                } else {
+            //                    ShowOkMessage("Warning", "Income & Expenses Balance data not found", function () {
+            //                        location.reload();
+            //                    });
+            //                }
+            //            });
+
             //        } else {
-            //            ShowOkMessage("Warning", "Record not saved", function () { location.reload(); });
+            //            ShowOkMessage("Warning", "Record not saved", function () {
+            //                location.reload();
+            //            });
             //        }
             //    }
             //}
-            //else {
-            //    ShowOkMessage("Error", "Something went wrong. Please try again.", function () {
-            //    });
-            //}
+            if (response.status == 200 && response.statusText == "OK") {
+                let res = JSON.parse(response.data.Result.Data.resData);
+                if (res != null && res.length > 0) {
+                    if (res[0].Status == "1") {
+                        ShowOkMessage("Success", res[0].Message, function () { $scope.NextStep(); });
+                    } else {
+                        ShowOkMessage("Warning", "Record not saved", function () { location.reload(); });
+                    }
+                }
+            }
+            else {
+                ShowOkMessage("Error", "Something went wrong. Please try again.", function () {
+                });
+            }
         }, function () {
             $(".se-pre-con").fadeOut("slow");
             alert(_language == 'en-us' ? 'Some Error is Occured \n' : 'कुछ त्रुटि हुई है \n');
