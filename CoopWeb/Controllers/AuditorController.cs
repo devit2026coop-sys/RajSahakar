@@ -245,6 +245,8 @@ namespace Cooperative.Controllers
             return Responce;
         }
 
+
+
         [HttpPost]
         [ActionName("GetHouseAuditReport")]
         public string GetHouseAuditReport(string Year, string DistrictId)
@@ -274,6 +276,12 @@ namespace Cooperative.Controllers
             return View();
         }
 
+        [HttpGet]
+        public ActionResult KVSSAuditAction()
+        {
+            return View();
+        }
+
 
         [HttpPost]
         [ActionName("GetSocietyListAssignedToAuditor")]
@@ -282,6 +290,15 @@ namespace Cooperative.Controllers
             AuditorModel objAuditormaster = new AuditorModel(new FileLogger());
             string SSO_ID = _LoggedInUser.SSOID.ToString();
             return COMMON_FUNCTION.DataTableToJSONString(objAuditormaster.GetSocietyListAssignedToAuditor(SSO_ID, FYearId));
+        }
+
+        [HttpPost]
+        [ActionName("GetKVSSListAssignedAuditor")]
+        public string GetKVSSListAssignedAuditor(string FYearId)
+        {
+            AuditorModel objAuditormaster = new AuditorModel(new FileLogger());
+            string SSO_ID = _LoggedInUser.SSOID.ToString();
+            return COMMON_FUNCTION.DataTableToJSONString(objAuditormaster.GetKVSSListAssignedAuditor(SSO_ID, FYearId));
         }
 
 
@@ -1298,8 +1315,12 @@ namespace Cooperative.Controllers
             try
             {
 
+                if (kvssId > 0 && Convert.ToInt32(Session["KVSSId"] ?? 0) > 0 &&
+                    Convert.ToInt32(Session["KVSSId"]) != kvssId)
+                    return Json(new { SocietyMismatch = true }, JsonRequestBehavior.AllowGet);
+
                 // If Session is null, assign the selected KVSS ID
-                if (Session["KVSSId"] == null && kvssId > 0)
+                if (Convert.ToInt32(Session["KVSSId"] ?? 0) == 0 && kvssId > 0)
                 {
                     Session["KVSSId"] = kvssId;
                 }
@@ -1310,7 +1331,7 @@ namespace Cooperative.Controllers
                 }
 
                 // Financial Year Session
-                if (Session["FinancialYear"] == null && !string.IsNullOrEmpty(financialYear))
+                if (!string.IsNullOrWhiteSpace(financialYear))
                 {
                     Session["FinancialYear"] = financialYear;
                 }
@@ -1333,12 +1354,12 @@ namespace Cooperative.Controllers
 
                 var result = new
                 {
-                    TabList = ds.Tables.Count > 0
+                    TabList = ds.Tables.Count > 1
                         ? csCommon.ConvertDataTableToDynamic(ds.Tables[0])
                         : new List<Dictionary<string, object>>(),
 
-                    HeaderList = ds.Tables.Count > 1
-                        ? csCommon.ConvertDataTableToDynamic(ds.Tables[1])
+                    HeaderList = ds.Tables.Count > 0
+                        ? csCommon.ConvertDataTableToDynamic(ds.Tables[ds.Tables.Count > 1 ? 1 : 0])
                         : new List<Dictionary<string, object>>()
                 };
 
@@ -1361,37 +1382,9 @@ namespace Cooperative.Controllers
         {
             try
             {
-                if (request == null ||
-                    request.Details == null ||
-                    request.Details.Count == 0)
-                {
-                    return Json(new
-                    {
-                        Status = 0,
-                        Message = "No opening balance entries found."
-                    });
-                }
-
-                // testing
-
-
-                if (request == null)
-                {
-                    return Json(new
-                    {
-                        Status = 0,
-                        Message = "Invalid request."
-                    });
-                }
-
-                if (request.Details == null || request.Details.Count == 0)
-                {
-                    return Json(new
-                    {
-                        Status = 0,
-                        Message = "No opening balance entries found."
-                    });
-                }
+                if (request == null || !ModelState.IsValid ||
+                    Convert.ToInt32(Session["KVSSId"] ?? 0) != request.KVSSId)
+                    return Json(new { Status = 0, HeaderId = 0, Message = "Invalid entry or society changed. Refresh the page." });
 
                 if (string.IsNullOrWhiteSpace(request.FinancialYear))
                 {
@@ -1485,16 +1478,7 @@ namespace Cooperative.Controllers
                 }
 
 
-                DateTime today = DateTime.Today;
-                UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
-
-
-                // Replace UserId below with your actual logged-in user ID property
-                // if it has a different name in UserEntity.
-                long userId = _LoggedInUser.UserId;
-
-
-
+                long userId = loggedInUser.UserId;
                 DataTable result = new AuditorModel()
                         .SaveAuditAccountOpeningBalance(
                             request.KVSSId,
@@ -1526,11 +1510,80 @@ namespace Cooperative.Controllers
                 return Json(new
                 {
                     Status = 0,
-                    Message = "administrator." + ex.Message.ToString()
+                    Message = "Unable to save opening balances."
                 });
             }
         }
 
+
+
+
+        [HttpGet]
+        public JsonResult GetAuditAccountBalanceTotal(
+     int? kvssId,
+     string financialYear)
+        {
+            try
+            {
+                if (!kvssId.HasValue || kvssId.Value <= 0)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "Please select KVSS society."
+                    }, JsonRequestBehavior.AllowGet);
+                }
+
+                if (string.IsNullOrWhiteSpace(financialYear))
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        Message = "Financial Year is required."
+                    }, JsonRequestBehavior.AllowGet);
+                }
+
+                DataTable dt = new AuditorModel().GetAuditAccountBalanceTotal(
+                    kvssId,
+                    financialYear
+                );
+
+                if (dt == null || dt.Rows.Count == 0)
+                {
+                    return Json(new
+                    {
+                        Status = 0,
+                        IsBalanceEqual = 0,
+                        Message = "Balance information not found."
+                    }, JsonRequestBehavior.AllowGet);
+                }
+
+                int isBalanceEqual = Convert.ToInt32(
+                    dt.Rows[0]["IsBalanceEqual"]
+                );
+
+                return Json(new
+                {
+                    Status = 1,
+                    IsBalanceEqual = isBalanceEqual,
+                    Message = isBalanceEqual == 1
+                        ? "Assets and Liabilities are balanced."
+                        : "Assets and Liabilities are not balanced."
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+
+                Response.StatusCode = 500;
+
+                return Json(new
+                {
+                    Status = 0,
+                    IsBalanceEqual = 0,
+                    Message = "Unable to check Assets and Liabilities balance."
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
 
 
         [HttpPost]
@@ -1538,6 +1591,10 @@ namespace Cooperative.Controllers
         {
             try
             {
+                if (request == null || !ModelState.IsValid ||
+                    Convert.ToInt32(Session["KVSSId"] ?? 0) != request.KVSSId)
+                    return Json(new { Status = 0, HeaderId = 0, Message = "Invalid entry or society changed. Refresh the page." });
+
                 if (request == null)
                 {
                     return Json(new { Status = 0, HeaderId = 0, Message = "Invalid request." });
@@ -1601,6 +1658,10 @@ namespace Cooperative.Controllers
         {
             try
             {
+                if (request == null || !ModelState.IsValid ||
+                    Convert.ToInt32(Session["KVSSId"] ?? 0) != request.KVSSSocietyId)
+                    return Json(new { Status = 0, HeaderId = 0, Message = "Invalid entry or society changed. Refresh the page." });
+
                 if (request == null || request.HeaderId <= 0 || request.KVSSSocietyId <= 0)
                 {
                     return Json(new
@@ -1986,8 +2047,7 @@ namespace Cooperative.Controllers
                 }
 
                 DataSet ds = new AuditorModel()
-.GetAuditAssetClassificationSummary(
-  kvssId.Value,
+.GetAuditAssetClassificationSummary(kvssId.Value,
   financialYear, 1);
 
                 var summaryList = new List<object>();

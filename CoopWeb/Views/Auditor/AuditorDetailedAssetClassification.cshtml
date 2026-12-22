@@ -213,7 +213,7 @@
                     </div>
 
                     <button class="btn btn-primary dev-btn"
-                            ng-click="SaveAndNext()">
+                            ng-disabled="SelectedTabId == 11 && (summaryLoading || summaryError || !SummaryList.length)" ng-click="SaveAndNext()">
                         Save & Next
                     </button>
 
@@ -226,7 +226,7 @@
                 <div class="top-tbs-btn">
 
                     <div class="account-tabs-wrapper"
-                         ng-if="KVSSSocietyID && KVSSSocietyID != 0">
+                         ng-show="KVSSSocietyID && KVSSSocietyID != 0">
 
                         @Html.Partial("_AccountTabs", ViewBag.AccountTabs as IEnumerable<Cooperative.Models.AuditorTabModel>)
 
@@ -236,6 +236,7 @@
 
                 </div>
 
+                <div ng-if="classificationError" class="alert alert-warning">{{classificationError}}</div>
                 <!-- TAB 10: DETAILED CLASSIFICATION -->
 
                 <div class="tab-content custom-tbls-tab-content"
@@ -502,16 +503,20 @@
 
                                 </tr>
 
-                                <tr ng-if="SummaryList.length == 0">
-                                    <td colspan="8" class="text-center">
-                                        No classification summary data found.
+                                <tr ng-if="summaryLoading">
+                                    <td colspan="7" class="text-center">Loading Asset Summary...</td>
+                                </tr>
+                                <tr ng-if="summaryError">
+                                    <td colspan="7" class="text-center text-danger">
+                                        {{summaryError}}
+                                        <button type="button" ng-click="CalculateSummary()">Retry</button>
                                     </td>
                                 </tr>
-
+                                <tr ng-if="!classificationError && !summaryLoading && !summaryError && !SummaryList.length">
+                                    <td colspan="7" class="text-center">No summary rows returned for {{FinancialYear}}.</td>
+                                </tr>
                             </tbody>
-
-                            <tfoot>
-
+                            <tfoot ng-if="!summaryLoading && !summaryError && SummaryList.length">
                                 <tr class="total-row">
 
                                     <th colspan="1">GRAND TOTAL</th>
@@ -579,7 +584,7 @@
                 <div class="asset-actions">
 
                     <button class="btn btn-primary dev-btn"
-                            ng-click="SaveAndNext()">
+                            ng-disabled="SelectedTabId == 11 && (summaryLoading || summaryError || !SummaryList.length)" ng-click="SaveAndNext()">
                         Save & Next
                     </button>
 

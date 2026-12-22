@@ -21,7 +21,31 @@ app.controller('assetClassificationCtrl', [
 
         // 10 = Detailed Classification
         // 11 = Classification Summary
-        //$scope.SelectedTabId = 10;
+        var query = new URLSearchParams(window.location.search);
+        var initialTab = Number(query.get('TabNo') || query.get('TabId')) === 11 ? 11 : 10;
+        $scope.SelectedTabId = initialTab;
+
+        var summaryVersion = 0;
+        function openClassification(tabId) {
+            ++summaryVersion;
+            $scope.summaryLoading = false;
+            $scope.summaryError = '';
+
+            $scope.SelectedTabId = Number(tabId) === 11 ? 11 : 10;
+            $scope.SetFinancialYearEnd();
+            if (!Number($scope.KVSSSocietyID) || !$scope.FinancialYear) {
+                $scope.classificationError = 'Select a KVSS and financial year before opening Asset Classification.';
+                return;
+            }
+            $scope.classificationError = '';
+            var url = new URL(window.location.href);
+            url.searchParams.delete('TabId');
+            url.searchParams.set('TabNo', $scope.SelectedTabId);
+            if (url.href !== window.location.href)
+                window.history.replaceState(window.history.state, '', url.href);
+            if ($scope.SelectedTabId === 11) return $scope.CalculateSummary();
+            return $scope.GetAuditAssetClassificationDetails();
+        }
 
         $scope.HeaderList = [];
         $scope.TabList = [];
@@ -60,62 +84,12 @@ app.controller('assetClassificationCtrl', [
         // INITIAL PAGE LOAD
         // =========================================================
 
-        $timeout(function () {
-
-            //console.log('Detailed Asset Classification - Initial Load');
-           // alert('hello');
-            console.log('KVSSSocietyID:', $scope.KVSSSocietyID);
-            console.log('FinancialYear:', $scope.FinancialYear);
-          //  console.log('SelectedTabId:', $scope.SelectedTabId);
-           // $scope.FinancialYear = '2025-26';
-            if ($scope.KVSSSocietyID && $scope.FinancialYear) {
-               // alert('hello1');
-                $scope.GetAuditAssetClassificationDetails();
-
-            } else {
-
-                console.log('KVSS or Financial Year is missing.');
-
-            }
-
-        }, 0);
-
-
-        // =========================================================
-        // TAB SELECTION
-        // =========================================================
+        // Angular has now linked the Razor session values and shared tab partial.
+        $timeout(function () { openClassification(initialTab); }, 0);
 
         $scope.SelectTab = function (tabId) {
-
-            tabId = Number(tabId);
-
-            if (tabId !== 10 && tabId !== 11) {
-                return;
-            }
-
-            if (Number($scope.SelectedTabId) === tabId) {
-                return;
-            }
-
-            $scope.SelectedTabId = tabId;
-
-            console.log('SelectedTabId changed:', $scope.SelectedTabId);
-
-            if (tabId === 10) {
-
-                $scope.GetAuditAssetClassificationDetails();
-
-            } else if (tabId === 11) {
-
-                $scope.CalculateSummary();
-
-            }
+            if (Number(tabId) === 10 || Number(tabId) === 11) openClassification(tabId);
         };
-
-
-        // =========================================================
-        // GET DETAILED ASSET CLASSIFICATION DATA
-        // =========================================================
 
         $scope.GetAuditAssetClassificationDetails = function () {
 
@@ -440,8 +414,7 @@ app.controller('assetClassificationCtrl', [
             row.AssetDetail.Interest =
                 $scope.ToNumber(row.AssetDetail.Interest);
 
-            // Refresh summary when detail values change.
-            $scope.CalculateSummary();
+            // Summary reads persisted details when the summary tab opens.
 
         };
 
@@ -486,7 +459,7 @@ app.controller('assetClassificationCtrl', [
 
         $scope.CalculateSummary = function () {
 
-            $scope.GetAuditAssetClassificationSummary();
+            return $scope.GetAuditAssetClassificationSummary();
 
         };
 
@@ -515,75 +488,38 @@ app.controller('assetClassificationCtrl', [
         // =========================================================
 
         $scope.GetAuditAssetClassificationSummary = function () {
-
-            if (!$scope.KVSSSocietyID || !$scope.FinancialYear) {
-                return;
+            if (Number($scope.SelectedTabId) !== 11 || !$scope.KVSSSocietyID || !$scope.FinancialYear) return;
+            var version = ++summaryVersion;
+            var society = Number($scope.KVSSSocietyID), year = $scope.FinancialYear;
+            function current() {
+                return version === summaryVersion && Number($scope.SelectedTabId) === 11 &&
+                    society === Number($scope.KVSSSocietyID) && year === $scope.FinancialYear;
             }
-
+            $scope.summaryLoading = true;
+            $scope.summaryError = '';
             $scope.SummaryList = [];
-
-            var url =
-                SiteUrl + 'Auditor/GetAuditAssetClassificationSummary';
-
-            $.ajax({
-
-                url: url,
-
-                type: 'GET',
-
-                data: {
-                    kvssId: $scope.KVSSSocietyID,
-                    financialYear: $scope.FinancialYear,
-                    tabId: $scope.SelectedTabId
-                },
-
-                success: function (data) {
-
-                    if (data && Number(data.Status) === 1) {
-
-                        $scope.$applyAsync(function () {
-
-                            $scope.SummaryList =
-                                data.SummaryList || [];
-
-                            $scope.TotalOverdue =
-                                $scope.ToNumber(data.TotalOverdue);
-
-                            $scope.ODRate =
-                                data.ODRate !== undefined
-                                    ? $scope.ToNumber(data.ODRate)
-                                    : 100;
-
-                            $scope.ODProvisionRequired =
-                                $scope.ToNumber(data.ODProvisionRequired);
-
-                        });
-
-                    } else {
-
-                        console.log(
-                            data ? data.Message : 'Unable to fetch summary.'
-                        );
-
-                    }
-
-                },
-
-                error: function (xhr) {
-
-                    console.log(
-                        'Error fetching asset classification summary',
-                        xhr
-                    );
-
+            $scope.TotalOverdue = $scope.ODProvisionRequired = 0;
+            return $http.get(SiteUrl.replace(/\/$/, '') + '/Auditor/GetAuditAssetClassificationSummary', {
+                params: { kvssId: society, financialYear: year, tabId: 11, _: Date.now() },
+                cache: false
+            }).then(function (response) {
+                if (!current()) return;
+                var data = response.data || {};
+                if (Number(data.Status) !== 1 || !Array.isArray(data.SummaryList)) {
+                    $scope.summaryError = data.Message || 'Unexpected summary response. Check the session and API.';
+                    return;
                 }
-
+                $scope.SummaryList = data.SummaryList;
+                $scope.TotalOverdue = $scope.ToNumber(data.TotalOverdue);
+                $scope.ODRate = data.ODRate == null ? 100 : $scope.ToNumber(data.ODRate);
+                $scope.ODProvisionRequired = $scope.ToNumber(data.ODProvisionRequired);
+            }, function (error) {
+                if (current()) $scope.summaryError = 'Unable to load Asset Summary (HTTP ' + error.status + ').';
+            }).finally(function () {
+                if (current()) $scope.summaryLoading = false;
             });
-
         };
 
-
-        // =========================================================
         // SAVE BASED ON SELECTED TAB
         // =========================================================
 
@@ -894,6 +830,7 @@ app.controller('assetClassificationCtrl', [
         // =========================================================
 
         $scope.SaveAndNext = function () {
+            if ($scope.SelectedTabId == 11 && ($scope.summaryLoading || $scope.summaryError)) return;
 
             $scope.SaveData(false);
 
@@ -909,9 +846,7 @@ app.controller('assetClassificationCtrl', [
             if (Number($scope.SelectedTabId) === 10) {
 
                 // Move from Detailed Classification to Summary.
-                $scope.SelectedTabId = 11;
-
-                $scope.CalculateSummary();
+                openClassification(11);
 
             } else if (Number($scope.SelectedTabId) === 11) {
 
@@ -928,23 +863,9 @@ app.controller('assetClassificationCtrl', [
         // Change selected tab
         $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
 
-            $scope.SelectedTabId = tabId;
-            if (tabId == 10 || tabId == 11) {
-                if (tabId === 10) {
-
-                    $scope.GetAuditAssetClassificationDetails();
-
-                } else if (tabId === 11) {
-
-                    $scope.CalculateSummary();
-
-                }
-            }
-            else {
-
-                CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
-            }
-
+            tabId = Number(tabId);
+            if (tabId === 10 || tabId === 11) return openClassification(tabId);
+            CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
         };
 
 
@@ -957,9 +878,7 @@ app.controller('assetClassificationCtrl', [
             if (Number($scope.SelectedTabId) === 11) {
 
                 // Return to Detailed Classification.
-                $scope.SelectedTabId = 10;
-
-                $scope.GetAuditAssetClassificationDetails();
+                openClassification(10);
 
             } else if (Number($scope.SelectedTabId) === 10) {
 

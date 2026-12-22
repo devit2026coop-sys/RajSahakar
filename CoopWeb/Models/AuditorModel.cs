@@ -448,6 +448,29 @@ namespace Cooperative.Models
             return dt;
         }
 
+        public DataTable GetKVSSListAssignedAuditor(string SSO_ID, string FYearId)
+        {
+            dt.Clear();
+            try
+            {
+                objDBAccess.OpenConnection();
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_GetKVSSListAssignedAuditor", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@SSO_ID", DBFactoryParameterType.NVarchar, SSO_ID);
+                objDBAccess.AddParameterToCommand("@FYearId", DBFactoryParameterType.Int, FYearId);
+                dt = objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity() { PageName = "Cooperative.Models.Auditor", FunctionName = "GetKVSSListAssignedAuditor(string SSO_ID)" }, ex);
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+                dt.Dispose();
+            }
+            return dt;
+        }
+
 
         public DataTable GetSocietyListAssignedToAuditorReport()
         {
@@ -2510,6 +2533,50 @@ namespace Cooperative.Models
 
 
 
+        public DataTable GetAuditAccountBalanceTotal(int? kvssId, string financialYear)
+        {
+            DataTable dt = new DataTable();
+
+            try
+            {
+                objDBAccess.OpenConnection();
+
+                SqlCommand cmd = objDBAccess.CreateCommand(
+                    "USP_GetAuditOpeningBalanceAndAssetsTotal",
+                    DBFactoryCommandType.PROCEDURE_COMMAND);
+
+                objDBAccess.AddParameterToCommand(
+                    "@KVSSId",
+                    DBFactoryParameterType.Int,
+                    kvssId.HasValue ? (object)kvssId.Value : DBNull.Value);
+
+                objDBAccess.AddParameterToCommand(
+                    "@FinancialYear",
+                    DBFactoryParameterType.VARCHAR,
+                    string.IsNullOrEmpty(financialYear)
+                        ? (object)DBNull.Value
+                        : financialYear);
+
+                dt = objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(
+                    new ErrorLogEntity()
+                    {
+                        PageName = "Cooperative.Models.AuditorModel",
+                        FunctionName = "GetAuditAccountBalanceTotal()"
+                    }, ex);
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return dt;
+        }
+
+
         public DataTable SaveAuditAccountOpeningBalance(int kvssId, int tabId, string financialYear, long userId, DataTable details, DataTable dtCustomHeaderDetails)
         {
             DataTable dt = new DataTable();
@@ -2552,12 +2619,15 @@ namespace Cooperative.Models
 
                 customHeaderParameter.TypeName = "dbo.AuditAccountCustomHeaderType";
                 customHeaderParameter.Value = dtCustomHeaderDetails;
+                cmd.Parameters.Add("@CheckAssets", SqlDbType.Bit).Value = tabId == 2;
 
                 dt = objDBAccess.GetTable();
             }
             catch (Exception ex)
             {
-                objILogger.ErrorHandle(
+                try
+                {
+                    if (objILogger != null) objILogger.ErrorHandle(
                     new ErrorLogEntity()
                     {
                         PageName = "Cooperative.Models.AuditorModel",
@@ -2565,6 +2635,9 @@ namespace Cooperative.Models
                     },
                     ex
                 );
+                }
+                catch (Exception logError) { System.Diagnostics.Debug.WriteLine(logError); }
+                throw;
             }
             finally
             {
@@ -2615,8 +2688,10 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand(
                     "@FinancialYear", DBFactoryParameterType.VARCHAR, request.FinancialYear);
 
-                objDBAccess.AddParameterToCommand(
-                    "@OpeningBalance", DBFactoryParameterType.Double, request.OpeningBalance);
+                var amount = cmd.Parameters.Add("@OpeningBalance", SqlDbType.Decimal);
+                amount.Precision = 18;
+                amount.Scale = 2;
+                amount.Value = Convert.ToDecimal(request.OpeningBalance);
 
                 objDBAccess.AddParameterToCommand(
                     "@UserId", DBFactoryParameterType.BigInt, userId);
@@ -2625,12 +2700,17 @@ namespace Cooperative.Models
             }
             catch (Exception ex)
             {
-                objILogger.ErrorHandle(
+                try
+                {
+                    if (objILogger != null) objILogger.ErrorHandle(
                     new ErrorLogEntity()
                     {
                         PageName = "Cooperative.Models.AuditorModel",
                         FunctionName = "SaveAuditAccountCustomHeader()"
                     }, ex);
+                }
+                catch (Exception logError) { System.Diagnostics.Debug.WriteLine(logError); }
+                throw;
             }
             finally
             {
@@ -2672,12 +2752,17 @@ namespace Cooperative.Models
             }
             catch (Exception ex)
             {
-                objILogger.ErrorHandle(
+                try
+                {
+                    if (objILogger != null) objILogger.ErrorHandle(
                     new ErrorLogEntity()
                     {
                         PageName = "Cooperative.Models.AuditorModel",
                         FunctionName = "DeleteAuditAccountCustomHeader()"
                     }, ex);
+                }
+                catch (Exception logError) { System.Diagnostics.Debug.WriteLine(logError); }
+                throw;
             }
             finally
             {
