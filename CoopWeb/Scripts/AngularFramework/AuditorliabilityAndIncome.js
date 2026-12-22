@@ -287,7 +287,7 @@ MasterMod.controller("auditorliabilityAndIncomeCtrl", function ($scope, $http) {
         });
 
         $scope.TotalClosingBalance = totalMasterClosing.toFixed(2);
-    };    
+    };
     $scope.CalculateDebitCredit1 = function () {
         let data = $scope.AuditorliabilityData || [];
         const num = function (value) {
@@ -416,7 +416,7 @@ MasterMod.controller("auditorliabilityAndIncomeCtrl", function ($scope, $http) {
         //$scope.CalculteOpeningAmt();
 
     };
-    
+
     $scope.GetAuditorliabilityIncomeData = function () {
         $scope.AuditorliabilityData = [];
         $(".se-pre-con").fadeIn("slow");
