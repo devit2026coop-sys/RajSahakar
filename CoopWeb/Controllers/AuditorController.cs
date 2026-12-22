@@ -2328,7 +2328,7 @@ namespace Cooperative.Controllers
                 }
             }
             catch (Exception ex)
-            {
+            {    // ex
                 response.Status = "500";
                 response.Message = ex.Message;
             }
