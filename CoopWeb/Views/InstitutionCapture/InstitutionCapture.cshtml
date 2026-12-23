@@ -1,0 +1,914 @@
+﻿<script src="~/Scripts/AngularFramework/InstitutionCapture.js?v=@DateTime.Now.Ticks"></script>
+<style>
+#icForm {max-width:1020px;margin:14px auto;background:white;color:#1d3a3b;border:1px solid #cee0df;border-radius:8px;font-size:14px;overflow-wrap:anywhere}
+#icForm [ng-cloak]{display:none!important}
+#icForm *{min-width:0;box-sizing:border-box}
+#icForm .icHeading{padding:18px 12px;font-size:21px;color:white;background:#00666a;text-align:center;border-radius:8px 8px 0 0}
+#icForm .icSection{background:#e0eeee;color:#004f52;text-align:center;font-size:16px;padding:12px;font-weight:700}
+#icForm .icSub{padding:10px 14px;background:#f3f8f8;font-weight:bold}
+#icForm .icRow {
+        display: grid;
+        grid-template-columns: 20% 80%;
+        border-bottom: 1px solid #d9e6e6;
+        align-items: center;
+    }
+#icForm .icRow>div{padding:10px 14px}
+#icForm .icLabel{font-weight:600}
+#icForm .form-control{width:100%;height:auto;min-height:38px;padding:8px;background:#f5fafa;color:#193837;border:1px solid #b7d1d1;border-radius:5px}
+#icForm .icOption{display:inline-flex;gap:8px;align-items:center;min-height:40px;margin:3px 10px 3px 0;white-space:normal;font-weight:normal}
+#icForm .icOption input{flex:none;margin:0;width:17px;height:17px}
+#icForm .icCard{border:1px solid #bed7d5;margin:10px;border-radius:6px}
+#icForm .icBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px}
+#icForm .icBar strong{flex:1}
+#icForm fieldset{border:0;margin:0;padding:0;width:100%}
+#icForm .icError,#icForm .star{color:#a31f1f}
+#icForm .icError{padding:10px;font-weight:600}
+#icForm .invalid{outline:2px solid #a31f1f}
+#icForm .icNotice{padding:12px;color:#00585b}
+#icForm input[type=file]{width:100%;max-width:100%}
+#icForm .btn{min-height:42px;padding:8px 16px;border-radius:5px;cursor:pointer}
+#icForm .btn-primary{background:#00666a;color:white;border:1px solid #00666a}
+#icForm .btn-default{background:white;color:#00666a;border:1px solid #00666a}
+#icForm .btn-danger{color:#a31f1f;background:white;border:1px solid #a31f1f}
+#icForm .addressGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#icForm .addressGrid label{font-weight:500;display:block;margin:0}
+#icForm .icActivity{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-bottom:1px solid #edf3f3}
+#icForm .icActivity .icOption{flex:1 1 220px}
+#icForm .icSince{display:flex;align-items:center;gap:8px;margin:5px 0}
+#icForm .icSince input{width:170px}
+@@media(max-width:760px){
+ #icForm .addressGrid{grid-template-columns:minmax(0,1fr)}
+ #icForm .icSince{width:100%}
+ #icForm .icSince input{flex:1}
+ #icForm .icRow{grid-template-columns:minmax(0,1fr)}
+ #icForm .icRow>div:first-child{padding-bottom:0}
+ #icForm .form-control,#icForm .btn,#icForm .icOption{min-height:44px;font-size:16px}
+ #icForm .icCard{margin:5px}
+ #icForm .icBar .btn{flex:1}
+}
+#icForm .icPair {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+}
+#icForm .icPair label {display:block;margin:0;font-weight:500}
+#icForm .icPair label span {display:block;margin-bottom:4px}
+#icForm .icHalf .form-control {width:calc(50% - 6px)}
+@@media(max-width:760px){
+    #icForm .icHalf .form-control {width:100%}
+    #icForm .icPair {gap:8px}
+    #icForm .icPair .form-control {padding:7px}
+}
+</style>
+<div ng-app="InstitutionCaptureRole" id="icForm">
+ <div ng-controller="InstitutionCapture" ng-cloak>
+    @Html.AntiForgeryToken()
+    <input type="hidden" id="hdnViewOnly" value="@(ViewBag.ReadOnlyCapture == true ? "1" : "0")" />
+    <input type="hidden" id="hdnCaptureToken" value="@ViewBag.CaptureToken" />
+    <input type="hidden" id="hdnDistrictId" value="@(((Cooperative.Models.UserEntity)System.Web.HttpContext.Current.Session[Cooperative.Controllers.SessionIdentity.Admin]).DistrictId)" />
+    <input type="hidden" id="hdnSocietyId" value="@ViewBag.SocietyId" />
+    <div class="icHeading">Cooperative Institutions Data Capturing Form <span ng-if="ViewOnly">(View Only)</span></div>
+    <div class="icRow">
+        <div class="icLabel"><label for="inst">Institution Type <span class="star">*</span></label></div>
+        <div><select class="form-control" id="inst" ng-model="InstitutionType" ng-change="ChangeInstitution()" ng-disabled="ViewOnly || (DirectId && institution.Revision > 0) || Saving">
+            <option value="">-- Select Institution Type --</option>
+            <option value="PACS">PACS – Primary Agricultural Credit Society</option>
+            <option value="KVSS">KVSS – Kraya Vikraya Sahakari Samiti</option>
+            <option value="PLDB">PLDB – Primary Land Development Bank</option>
+            <option value="CCB">CCB – Central Cooperative Bank</option>
+            <option value="BHANDAR">Bhandar – Cooperative Consumer Store</option>
+
+        </select></div>
+    </div>
+    <div ng-show="InstitutionType && (!DirectId || InstitutionType == 'PACS')">
+        <div class="icRow" ng-show="InstitutionType == 'PACS'">
+            <div class="icLabel"><label for="district_MemberAdd">District <span class="star">*</span></label></div>
+            <div><select id="district_MemberAdd" class="form-control" ng-model="district_MemberAdd" ng-disabled="true">
+                <option value="">-- District --</option>
+                <option ng-repeat="district in DistrictList" value="{{district.DISTRICT_ID}}">{{_language == 'en-us' ? district.DISTRICT_ENG : (district.DISTRICT_MANGAL || district.DISTRICT_ENG)}}</option>
+            </select></div>
+        </div>
+        <div class="icRow">
+            <div class="icLabel">
+                <label for="pacsId">{{InstitutionType}} <span class="star">*</span></label>
+            </div>
+            <div>
+                <select id="pacsId"
+                        class="form-control"
+                        ng-model="Selection.PacsId"
+                        ng-change="ChangePacs()"
+                        ng-disabled="DirectId || !PacsList.length || Saving">
+
+                    <option value="0">-- Select {{InstitutionType}} --</option>
+
+                    <option ng-repeat="pacs in PacsList"
+                            value="{{pacs.SocietyId}}">
+                        {{pacs.PacsName}}
+                    </option>
+
+                </select>
+            </div>
+        </div>
+        <div class="icRow" ng-if="Loaded && InstitutionType == 'PACS' && Selection.PacsId != '0'">
+            <div class="icLabel"><label for="ddlCCB">Select CCB</label></div>
+            <div>
+                <select id="ddlCCB" class="form-control" ng-model="institution.CCB"
+                        ng-change="GetCcbBranchList()" ng-disabled="ViewOnly || Locked || Saving || CcbLoading || !CCBdataset.length">
+                    <option value="">{{translation.SelectOption || '-- Select CCB --'}}</option>
+                    <option ng-repeat="item in CCBdataset" value="{{item.CCBId}}">
+                        {{_language == 'en-us' ? (item.CCBNameEn || item.CCBNameHi) : (item.CCBNameHi || item.CCBNameEn)}}
+                    </option>
+                </select>
+                <small ng-if="CcbLoading">Loading CCBs...</small>
+                <span ng-if="CcbError" class="text-danger" role="alert">{{CcbError}}
+                    <button type="button" ng-click="GetCcbList()" ng-disabled="Saving">Retry</button>
+                </span>
+                <small class="text-danger" ng-if="BranchError">{{BranchError}}</small>
+            </div>
+        </div>
+    </div>
+    <div class="icNotice" ng-show="Notice" role="status">{{Notice}}</div>
+    <div ng-if="Loaded">
+        <fieldset id="icFields" ng-disabled="ViewOnly || Locked || Saving">
+            <div class="icSection">1. Common Institution Details</div>
+            <div class="icRow">
+                <div class="icLabel">Registration Number</div>
+                <div>
+                    <input class="form-control" ng-model="institution.c_reg_no" readonly />
+                </div>
+            </div>
+            <div class="icRow">
+                <div class="icLabel">Name of Cooperative Society / Institution</div>
+                <div>
+                    <input class="form-control" ng-model="institution.c_soc_name" readonly />
+                </div>
+            </div>
+            <div class="icRow">
+                <div class="icLabel">Date of Registration</div>
+                <div>
+                    <input class="form-control" ng-model="institution.c_reg_date" readonly />
+                </div>
+            </div>
+            <div class="icRow">
+                <div class="icLabel">Functional Status <span class="star">*</span></div>
+                <div style="display:flex; align-items:center; gap:25px; flex-wrap:wrap;">
+                    <div class="icNotice" ng-if="institution.statusId &amp;&amp; institution.c_functional != 'Yes' &amp;&amp; institution.c_nonfunctional != 'Yes' &amp;&amp; institution.c_liquidation != 'Yes'">Profiling status ID {{institution.statusId}}. Please select the corresponding status.</div>
+                    <div style="display:flex; align-items:center; white-space:nowrap;">
+                        <label class="icOption"><input type="checkbox" ng-model="institution.c_functional" data-key="c_functional" ng-true-value="'Yes'" ng-false-value="'No'" />Functional</label>
+                    </div>
+                    <div style="display:flex; align-items:center; white-space:nowrap;">
+                        <label class="icOption"><input type="checkbox" ng-model="institution.c_nonfunctional" data-key="c_nonfunctional" ng-true-value="'Yes'" ng-false-value="'No'" />Non-Functional</label>
+                    </div>
+                    <div style="display:flex; align-items:center; white-space:nowrap;">
+                        <label class="icOption"><input type="checkbox" ng-model="institution.c_liquidation" data-key="c_liquidation" ng-true-value="'Yes'" ng-false-value="'No'" />Under Liquidation</label>
+                    </div>
+                </div>
+            </div>
+            <div class="icRow">
+                <div class="icLabel">Address of Registered Office <span class="star">*</span></div>
+                <div>
+                    <div class="icNotice" ng-if="institution.c_addr">Previous address for reference: {{institution.c_addr}}</div>
+                    <div>Urban / Rural</div>
+                    <label class="icOption"><input type="radio" ng-model="institution.c_addr_ur" data-key="c_addr_ur" data-required="1" value="Urban" />Urban</label>
+                    <label class="icOption"><input type="radio" ng-model="institution.c_addr_ur" data-key="c_addr_ur" data-required="1" value="Rural" />Rural</label>
+                    <div class="addressGrid">
+                        <label>
+                            House / Building Number
+                            <input class="form-control" type="text" maxlength="4000" ng-model="institution.c_addr_house" data-key="c_addr_house" data-required="1" />
+                        </label>
+                        <label>
+                            Lane / Street Name
+                            <input class="form-control" type="text" maxlength="4000" ng-model="institution.c_addr_street" data-key="c_addr_street" data-required="1" />
+                        </label>
+                        <label>
+                            Locality
+                            <input class="form-control" type="text" maxlength="4000" ng-model="institution.c_addr_locality" data-key="c_addr_locality" data-required="1" />
+                        </label>
+                        <label>
+                            State
+                            <select class="form-control" ng-model="institution.c_addr_state" data-key="c_addr_state" data-required="1" ng-change="AddressChanged('state')"><option value="">-- Select --</option><option ng-repeat="place in AddressLists.state" value="{{place}}">{{place}}</option></select>
+                        </label>
+                        <label>
+                            District
+                            <select class="form-control" ng-model="institution.c_addr_district" data-key="c_addr_district" data-required="1" ng-change="AddressChanged('district')"><option value="">-- Select --</option><option ng-repeat="place in AddressLists.district" value="{{place}}">{{place}}</option></select>
+                        </label>
+                        <label>
+                            City
+                            <select class="form-control" ng-model="institution.c_addr_city" data-key="c_addr_city" data-required="1"><option value="">-- Select --</option><option ng-repeat="place in AddressLists.city" value="{{place}}">{{place}}</option></select>
+                        </label>
+                        <label>
+                            Ward
+                            <input class="form-control" type="text" maxlength="4000" ng-model="institution.c_addr_ward" data-key="c_addr_ward" data-required="1" />
+                        </label>
+                        <label>
+                            PIN
+                            <input class="form-control" type="text" maxlength="6" inputmode="numeric" placeholder="" ng-model="institution.c_addr_pin" data-key="c_addr_pin" data-required="1" />
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="icRow">
+                <div class="icLabel">President / Chairperson – Name and Mobile Number <span class="star">*</span></div>
+                <div class="icPair">
+                    <label><span>Name</span><input type="text" class="form-control" ng-model="institution.c_president_name" data-key="c_president_name" data-required="1" /></label>
+                    <label><span>Mobile Number</span><input type="tel" class="form-control" ng-model="institution.c_president_mobile" data-key="c_president_mobile" data-required="1" maxlength="10" inputmode="numeric" /></label>
+                </div>
+            </div>
+            <div class="icRow">
+                <div class="icLabel">Secretary / CEO / Managing Director – Name and Mobile Number <span class="star">*</span></div>
+                <div class="icPair">
+                    <label><span>Name</span><input type="text" class="form-control" ng-model="institution.c_secretary_name" data-key="c_secretary_name" data-required="1" /></label>
+                    <label><span>Mobile Number</span><input type="tel" class="form-control" ng-model="institution.c_secretary_mobile" data-key="c_secretary_mobile" data-required="1" maxlength="10" inputmode="numeric" /></label>
+                </div>
+            </div>
+            <div class="icRow">
+                <div class="icLabel">Secretary / CEO / MD Charge <span class="star">*</span></div>
+                <div>
+                    <label class="icOption"><input type="radio" ng-model="institution.c_charge" data-key="c_charge" data-required="1" value="Regular" />Regular</label>
+                    <label class="icOption"><input type="radio" ng-model="institution.c_charge" data-key="c_charge" data-required="1" value="Additional" />Additional</label>
+                    <label class="icOption"><input type="radio" ng-model="institution.c_charge" data-key="c_charge" data-required="1" value="Acting" />Acting</label>
+                </div>
+            </div>
+            <div class="icRow">
+                <div class="icLabel">Date of Last AGM / General Body Meeting <span class="star">*</span></div>
+                <div class="icHalf">
+                    <input type="date" class="form-control" ng-model="institution.c_last_agm" data-key="c_last_agm" data-required="1" />
+                </div>
+            </div>
+            <div class="icRow">
+                <div class="icLabel">Last Audited Financial Year <span class="star">*</span></div>
+                <div class="icHalf">
+                    <select class="form-control" ng-model="institution.c_aud_fy" data-key="c_aud_fy" data-required="1">
+                        <option value="">-- Select --</option>
+                        <option ng-repeat="fy in FinancialYears" value="{{fy}}">{{fy}}</option>
+                    </select>
+                </div>
+            </div>
+            <div class="icRow">
+                <div class="icLabel">Audit Status <span class="star">*</span></div>
+                <div>
+                    <label class="icOption"><input type="radio" ng-model="institution.c_audit" data-key="c_audit" data-required="1" value="Completed" />Completed</label>
+                    <label class="icOption"><input type="radio" ng-model="institution.c_audit" data-key="c_audit" data-required="1" value="Pending" />Pending</label>
+                </div>
+            </div>
+            <div class="icRow">
+                <div class="icLabel">Own Office Building? <span class="star">*</span></div>
+                <div>
+                    <label class="icOption"><input type="radio" ng-model="institution.c_own_bldg" data-key="c_own_bldg" data-required="1" value="Yes" />Yes</label>
+                    <label class="icOption"><input type="radio" ng-model="institution.c_own_bldg" data-key="c_own_bldg" data-required="1" value="No" />No</label>
+                </div>
+            </div>
+            <div ng-if="InstitutionType == 'PACS'">
+                <div class="icSection">2. Operational and Business Activities</div>
+                <div ng-repeat="group in ActivityGroups track by group.Code">
+                    <div class="icSub" ng-if="group.Title" ng-bind="group.Title"></div>
+                    <div class="icRow">
+                        <div class="icLabel" ng-bind="group.Prompt"></div>
+                        <div>
+                            <div ng-repeat="activity in group.Items track by activity.ActivityId">
+                                <div class="icActivity">
+                                    <label class="icOption">
+                                        <input type="checkbox" ng-model="activity.IsSelected" data-activity-id="{{activity.ActivityId}}" />
+                                        <span ng-bind="activity.ActivityName"></span>
+                                    </label>
+                                    <label class="icSince" ng-if="activity.SinceRequired && activity.IsSelected">
+                                        Since
+                                        <input type="date" class="form-control" ng-model="activity.SinceDate"
+                                               id="SinceDate_{{activity.ActivityId}}" />
+                                    </label>
+                                </div>
+                                <label ng-if="activity.SpecifyLabel && activity.IsSelected">
+                                    <span ng-bind="activity.SpecifyLabel"></span> <span class="star">*</span>
+                                    <input type="text" maxlength="4000" class="form-control"
+                                           ng-model="activity.OtherDetails" id="OtherDetails_{{activity.ActivityId}}" />
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="icSection">3. AGM Details</div>
+                <div class="icRow">
+                    <div class="icLabel">Date of AGM <span class="star">*</span></div>
+                    <div>
+                        <input type="date" class="form-control" ng-model="institution.PACS_agm_date" data-key="PACS_agm_date" data-required="1" />
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Total Members <span class="star">*</span></div>
+                    <div>
+                        <input type="number" class="form-control" ng-model="institution.PACS_agm_total" data-key="PACS_agm_total" data-required="1" step="any" min="0" />
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Total Members present in AGM <span class="star">*</span></div>
+                    <div>
+                        <input type="number" class="form-control" ng-model="institution.PACS_agm_present" data-key="PACS_agm_present" data-required="1" step="any" min="0" />
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Photo of AGM (Upload)</div>
+                    <div>
+                        <input ng-hide="ViewOnly" type="file" name="PACS_agm_photo" accept="image/jpeg,image/png" />
+                        <a ng-if="Documents.PACS_agm_photo" ng-href="{{Documents.PACS_agm_photo}}">Download saved attachment</a>
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Newspaper Advertisement (Upload)</div>
+                    <div>
+                        <input ng-hide="ViewOnly" type="file" name="PACS_agm_news" accept="image/jpeg,image/png,.pdf" />
+                        <a ng-if="Documents.PACS_agm_news" ng-href="{{Documents.PACS_agm_news}}">Download saved attachment</a>
+                    </div>
+                </div>
+                <div class="icSection">4. Godown Details</div>
+                <div class="icSub">Capture details for each godown</div>
+                <div class="icCard" ng-repeat="item in TblDetails">
+                    <div class="icBar"><strong>Godown {{$index+1}}</strong><button ng-if="!ViewOnly" type="button" class="btn btn-danger" ng-click="RemoveRow($index)">Remove</button></div>
+                    <div class="icRow">
+                        <div class="icLabel">Godown Capacity <span class="star">*</span></div>
+                        <div>
+                            <select class="form-control" ng-model="item.cap" data-key="cap" data-required="1">
+                                <option value="">-- Select --</option>
+                                <option value="100 MT">100 MT</option>
+                                <option value="250 MT">250 MT</option>
+                                <option value="500 MT">500 MT</option>
+                                <option value="Other approved capacity">Other approved capacity</option>
+                            </select>
+                            <input type="number" class="form-control" ng-model="item.cap_other" data-key="cap_other" data-required="1" ng-if="item.cap == 'Other approved capacity'" placeholder="Capacity in MT" min="0" step="any" />
+                        </div>
+                    </div>
+                    <div class="icRow">
+                        <div class="icLabel">Longitude and Latitude <span class="star">*</span></div>
+                        <div>
+                            Captured through RajSahkar Mobile App
+                        </div>
+                    </div>
+                    <div class="icRow">
+                        <div class="icLabel">Front Photograph of Godown <span class="star">*</span></div>
+                        <div>
+                            User-captured through RajSahkar Mobile App
+                        </div>
+                    </div>
+                </div>
+                <div class="icBar" ng-if="!ViewOnly"><button type="button" class="btn btn-primary" ng-click="AddMoreRow()">Add More +</button></div>
+            </div>
+            <div ng-if="InstitutionType == 'KVSS'">
+                <div class="icSection">2. Operational and Business Activities</div>
+                <div class="icRow">
+                    <div class="icLabel"> KVSS is operational? <span class="star">*</span></div>
+                    <div>
+                        <label class="icOption"><input type="radio" ng-model="institution.KVSS_op" data-key="KVSS_op" data-required="1" value="Yes" />Yes</label>
+                        <label class="icOption"><input type="radio" ng-model="institution.KVSS_op" data-key="KVSS_op" data-required="1" value="No" />No</label>
+                    </div>
+                </div>
+                <div ng-repeat="group in ActivityGroups track by group.Code">
+                    <div class="icSub" ng-if="group.Title" ng-bind="group.Title"></div>
+                    <div class="icRow">
+                        <div class="icLabel" ng-bind="group.Prompt"></div>
+                        <div>
+                            <div ng-repeat="activity in group.Items track by activity.ActivityId">
+                                <div class="icActivity">
+                                    <label class="icOption">
+                                        <input type="checkbox" ng-model="activity.IsSelected" data-activity-id="{{activity.ActivityId}}" />
+                                        <span ng-bind="activity.ActivityName"></span>
+                                    </label>
+                                    <label class="icSince" ng-if="activity.SinceRequired && activity.IsSelected">
+                                        Since
+                                        <input type="date" class="form-control" ng-model="activity.SinceDate"
+                                               id="SinceDate_{{activity.ActivityId}}" />
+                                    </label>
+                                </div>
+                                <label ng-if="activity.SpecifyLabel && activity.IsSelected">
+                                    <span ng-bind="activity.SpecifyLabel"></span> <span class="star">*</span>
+                                    <input type="text" maxlength="4000" class="form-control"
+                                           ng-model="activity.OtherDetails" id="OtherDetails_{{activity.ActivityId}}" />
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="icSection">3. AGM Details</div>
+                <div class="icRow">
+                    <div class="icLabel">Date of AGM <span class="star">*</span></div>
+                    <div>
+                        <input type="date" class="form-control" ng-model="institution.KVSS_agm_date" data-key="KVSS_agm_date" data-required="1" />
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Total Members <span class="star">*</span></div>
+                    <div>
+                        <input type="number" class="form-control" ng-model="institution.KVSS_agm_total" data-key="KVSS_agm_total" data-required="1" step="any" min="0" />
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Total Members present in AGM <span class="star">*</span></div>
+                    <div>
+                        <input type="number" class="form-control" ng-model="institution.KVSS_agm_present" data-key="KVSS_agm_present" data-required="1" step="any" min="0" />
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Photo of AGM (Upload)</div>
+                    <div>
+                        <input ng-hide="ViewOnly" type="file" name="KVSS_agm_photo" accept="image/jpeg,image/png" />
+                        <a ng-if="Documents.KVSS_agm_photo" ng-href="{{Documents.KVSS_agm_photo}}">Download saved attachment</a>
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Newspaper Advertisement (Upload)</div>
+                    <div>
+                        <input ng-hide="ViewOnly" type="file" name="KVSS_agm_news" accept="image/jpeg,image/png,.pdf" />
+                        <a ng-if="Documents.KVSS_agm_news" ng-href="{{Documents.KVSS_agm_news}}">Download saved attachment</a>
+                    </div>
+                </div>
+                <div ng-if="GodownActivity.IsSelected">
+                    <div class="icSection">4. Infrastructure and Geo-location</div>
+                    <div class="icSub">For each godown / warehouse / cold-storage facility</div>
+                    <div class="icCard" ng-repeat="item in TblDetails">
+                        <div class="icBar"><strong>Facility {{$index+1}}</strong><button ng-if="!ViewOnly" type="button" class="btn btn-danger" ng-click="RemoveRow($index)">Remove</button></div>
+                        <div class="icRow">
+                            <div class="icLabel">Facility Type <span class="star">*</span></div>
+                            <div>
+                                <select class="form-control" ng-model="item.ftype" data-key="ftype" data-required="1">
+                                    <option value="">-- Select --</option>
+                                    <option value="Godown">Godown</option>
+                                    <option value="Warehouse">Warehouse</option>
+                                    <option value="Cold Storage">Cold Storage</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="icRow">
+                            <div class="icLabel">Facility Capacity (MT) <span class="star">*</span></div>
+                            <div>
+                                <input type="number" class="form-control" ng-model="item.cap" data-key="cap" data-required="1" step="any" min="0" />
+                            </div>
+                        </div>
+                        <div class="icRow">
+                            <div class="icLabel">Longitude and Latitude</div>
+                            <div>
+                                Captured through RajSahkar Mobile App
+                            </div>
+                        </div>
+                        <div class="icRow">
+                            <div class="icLabel">Front Photograph</div>
+                            <div>
+                                User-captured through RajSahkar Mobile App
+                            </div>
+                        </div>
+                    </div>
+                    <div class="icBar" ng-if="!ViewOnly"><button type="button" class="btn btn-primary" ng-click="AddMoreRow()">Add More +</button></div>
+                </div>
+            </div>
+            <div ng-if="InstitutionType == 'PLDB'">
+                <div class="icSection">2. Operational and Credit Activities</div>
+                <div class="icRow">
+                    <div class="icLabel">Number of Branches <span class="star">*</span></div>
+                    <div>
+                        <input type="number" class="form-control" ng-model="institution.PLDB_branches" data-key="PLDB_branches" data-required="1" step="any" min="0" />
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Branch-wise Total Loan Accounts</div>
+                    <div>
+                        Captured separately for each branch in section 3 below
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Total Loan Accounts – NFS <span class="star">*</span></div>
+                    <div>
+                        <input type="number" class="form-control" ng-model="institution.PLDB_loans_nfs" data-key="PLDB_loans_nfs" data-required="1" step="any" min="0" />
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Total Loan Accounts – FS <span class="star">*</span></div>
+                    <div>
+                        <input type="number" class="form-control" ng-model="institution.PLDB_loans_fs" data-key="PLDB_loans_fs" data-required="1" step="any" min="0" />
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Total Loan Accounts – RH <span class="star">*</span></div>
+                    <div>
+                        <input type="number" class="form-control" ng-model="institution.PLDB_loans_rh" data-key="PLDB_loans_rh" data-required="1" step="any" min="0" />
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Total Outstanding Loan Amount (₹) <span class="star">*</span></div>
+                    <div>
+                        <input type="number" class="form-control" ng-model="institution.PLDB_outstanding" data-key="PLDB_outstanding" data-required="1" step="any" min="0" />
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Total Overdue Loan Amount (₹) <span class="star">*</span></div>
+                    <div>
+                        <input type="number" class="form-control" ng-model="institution.PLDB_overdue" data-key="PLDB_overdue" data-required="1" step="any" min="0" />
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Profit / Loss (₹) <span class="star">*</span></div>
+                    <div>
+                        <input type="number" class="form-control" ng-model="institution.PLDB_pl" data-key="PLDB_pl" data-required="1" step="any" />
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Whether in Imbalance? <span class="star">*</span></div>
+                    <div>
+                        <label class="icOption"><input type="radio" ng-model="institution.PLDB_imb" data-key="PLDB_imb" data-required="1" value="Yes" />Yes</label>
+                        <label class="icOption"><input type="radio" ng-model="institution.PLDB_imb" data-key="PLDB_imb" data-required="1" value="No" />No</label>
+                    </div>
+                </div>
+                <div class="icRow" ng-if="institution.PLDB_imb == 'Yes'">
+                    <div class="icLabel">Amount of Imbalance (₹) <span class="star">*</span></div>
+                    <div>
+                        <input type="number" class="form-control" ng-model="institution.PLDB_imb_amt" data-key="PLDB_imb_amt" data-required="1" step="any" min="0" />
+                    </div>
+                </div>
+                <div ng-repeat="group in ActivityGroups track by group.Code">
+                    <div class="icSub" ng-if="group.Title" ng-bind="group.Title"></div>
+                    <div class="icRow">
+                        <div class="icLabel" ng-bind="group.Prompt"></div>
+                        <div>
+                            <div ng-repeat="activity in group.Items track by activity.ActivityId">
+                                <div class="icActivity">
+                                    <label class="icOption">
+                                        <input type="checkbox" ng-model="activity.IsSelected" data-activity-id="{{activity.ActivityId}}" />
+                                        <span ng-bind="activity.ActivityName"></span>
+                                    </label>
+                                    <label class="icSince" ng-if="activity.SinceRequired && activity.IsSelected">
+                                        Since
+                                        <input type="date" class="form-control" ng-model="activity.SinceDate"
+                                               id="SinceDate_{{activity.ActivityId}}" />
+                                    </label>
+                                </div>
+                                <label ng-if="activity.SpecifyLabel && activity.IsSelected">
+                                    <span ng-bind="activity.SpecifyLabel"></span> <span class="star">*</span>
+                                    <input type="text" maxlength="4000" class="form-control"
+                                           ng-model="activity.OtherDetails" id="OtherDetails_{{activity.ActivityId}}" />
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="icSection">3. Branch and Office Details</div>
+                <div class="icSub">For each branch / field office</div>
+                <div class="icCard" ng-repeat="item in TblDetails">
+                    <div class="icBar"><strong>Branch / Office {{$index+1}}</strong><button ng-if="!ViewOnly" type="button" class="btn btn-danger" ng-click="RemoveRow($index)">Remove</button></div>
+                    <div class="icRow">
+                        <div class="icLabel">Branch / Office Name and Code <span class="star">*</span></div>
+                        <div>
+                            <input type="text" class="form-control" ng-model="item.name" data-key="name" data-required="1" />
+                        </div>
+                    </div>
+                    <div class="icRow">
+                        <div class="icLabel">Total Loan Accounts <span class="star">*</span></div>
+                        <div>
+                            <input type="number" class="form-control" ng-model="item.loans" data-key="loans" data-required="1" step="any" min="0" />
+                        </div>
+                    </div>
+                    <div class="icRow">
+                        <div class="icLabel">Address <span class="star">*</span></div>
+                        <div>
+                            <textarea class="form-control" ng-model="item.addr" data-key="addr" data-required="1" maxlength="4000"></textarea>
+                        </div>
+                    </div>
+                    <div class="icRow">
+                        <div class="icLabel">Longitude and Latitude</div>
+                        <div>
+                            Captured through RajSahkar Mobile App
+                        </div>
+                    </div>
+                    <div class="icRow">
+                        <div class="icLabel">Front Photograph</div>
+                        <div>
+                            User-captured through RajSahkar Mobile App
+                        </div>
+                    </div>
+                </div>
+                <div class="icBar" ng-if="!ViewOnly"><button type="button" class="btn btn-primary" ng-click="AddMoreRow()">Add More +</button></div>
+                <div class="icSection">4. AGM Details</div>
+                <div class="icRow">
+                    <div class="icLabel">Date of AGM <span class="star">*</span></div>
+                    <div>
+                        <input type="date" class="form-control" ng-model="institution.PLDB_agm_date" data-key="PLDB_agm_date" data-required="1" />
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Total Members <span class="star">*</span></div>
+                    <div>
+                        <input type="number" class="form-control" ng-model="institution.PLDB_agm_total" data-key="PLDB_agm_total" data-required="1" step="any" min="0" />
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Total Members present in AGM <span class="star">*</span></div>
+                    <div>
+                        <input type="number" class="form-control" ng-model="institution.PLDB_agm_present" data-key="PLDB_agm_present" data-required="1" step="any" min="0" />
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Photo of AGM (Upload)</div>
+                    <div>
+                        <input ng-hide="ViewOnly" type="file" name="PLDB_agm_photo" accept="image/jpeg,image/png" />
+                        <a ng-if="Documents.PLDB_agm_photo" ng-href="{{Documents.PLDB_agm_photo}}">Download saved attachment</a>
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Newspaper Advertisement (Upload)</div>
+                    <div>
+                        <input ng-hide="ViewOnly" type="file" name="PLDB_agm_news" accept="image/jpeg,image/png,.pdf" />
+                        <a ng-if="Documents.PLDB_agm_news" ng-href="{{Documents.PLDB_agm_news}}">Download saved attachment</a>
+                    </div>
+                </div>
+            </div>
+            <div ng-if="InstitutionType == 'CCB'">
+                <div class="icSection">2. Banking and Financial Activities</div>
+                <div class="icRow">
+                    <div class="icLabel">Whether the CCB is operational? <span class="star">*</span></div>
+                    <div>
+                        <label class="icOption"><input type="radio" ng-model="institution.CCB_op" data-key="CCB_op" data-required="1" value="Yes" />Yes</label>
+                        <label class="icOption"><input type="radio" ng-model="institution.CCB_op" data-key="CCB_op" data-required="1" value="No" />No</label>
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Bank Registration Number</div>
+                    <div>
+                        <input class="form-control" ng-model="institution.CCB_regno" readonly />
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">RBI Banking Licence / Authorisation Details, where applicable</div>
+                    <div>
+                        <input type="text" class="form-control" ng-model="institution.CCB_rbi" data-key="CCB_rbi" />
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Bank Head Office Address <span class="star">*</span></div>
+                    <div>
+                        <textarea class="form-control" ng-model="institution.CCB_ho" data-key="CCB_ho" data-required="1" maxlength="4000"></textarea>
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Number of Branches <span class="star">*</span></div>
+                    <div>
+                        <input type="number" class="form-control" ng-model="institution.CCB_branches" data-key="CCB_branches" data-required="1" step="any" min="0" />
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Number of PACS / Cooperative Societies Linked with the Bank <span class="star">*</span></div>
+                    <div>
+                        <input type="number" class="form-control" ng-model="institution.CCB_pacs" data-key="CCB_pacs" data-required="1" step="any" min="0" />
+                    </div>
+                </div>
+                <div ng-repeat="group in ActivityGroups track by group.Code">
+                    <div class="icSub" ng-if="group.Title" ng-bind="group.Title"></div>
+                    <div class="icRow">
+                        <div class="icLabel" ng-bind="group.Prompt"></div>
+                        <div>
+                            <div ng-repeat="activity in group.Items track by activity.ActivityId">
+                                <div class="icActivity">
+                                    <label class="icOption">
+                                        <input type="checkbox" ng-model="activity.IsSelected" data-activity-id="{{activity.ActivityId}}" />
+                                        <span ng-bind="activity.ActivityName"></span>
+                                    </label>
+                                    <label class="icSince" ng-if="activity.SinceRequired && activity.IsSelected">
+                                        Since
+                                        <input type="date" class="form-control" ng-model="activity.SinceDate"
+                                               id="SinceDate_{{activity.ActivityId}}" />
+                                    </label>
+                                </div>
+                                <label ng-if="activity.SpecifyLabel && activity.IsSelected">
+                                    <span ng-bind="activity.SpecifyLabel"></span> <span class="star">*</span>
+                                    <input type="text" maxlength="4000" class="form-control"
+                                           ng-model="activity.OtherDetails" id="OtherDetails_{{activity.ActivityId}}" />
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Last Audited Financial Year <span class="star">*</span></div>
+                    <div>
+                        <select class="form-control" ng-model="institution.CCB_aud_fy" data-key="CCB_aud_fy" data-required="1">
+                            <option value="">-- Select --</option>
+                            <option ng-repeat="fy in FinancialYears" value="{{fy}}">{{fy}}</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Audit Status <span class="star">*</span></div>
+                    <div>
+                        <label class="icOption"><input type="radio" ng-model="institution.CCB_audit" data-key="CCB_audit" data-required="1" value="Completed" />Completed</label>
+                        <label class="icOption"><input type="radio" ng-model="institution.CCB_audit" data-key="CCB_audit" data-required="1" value="Pending" />Pending</label>
+                    </div>
+                </div>
+                <div class="icSection">3. Branch Geo-location</div>
+                <div class="icSub">For each branch</div>
+                <div class="icCard" ng-repeat="item in TblDetails">
+                    <div class="icBar"><strong>Branch {{$index+1}}</strong><button ng-if="!ViewOnly" type="button" class="btn btn-danger" ng-click="RemoveRow($index)">Remove</button></div>
+                    <div class="icRow">
+                        <div class="icLabel">Branch Name and Code <span class="star">*</span></div>
+                        <div>
+                            <input type="text" class="form-control" ng-model="item.name" data-key="name" data-required="1" />
+                        </div>
+                    </div>
+                    <div class="icRow">
+                        <div class="icLabel">Branch Address <span class="star">*</span></div>
+                        <div>
+                            <textarea class="form-control" ng-model="item.addr" data-key="addr" data-required="1" maxlength="4000"></textarea>
+                        </div>
+                    </div>
+                    <div class="icRow">
+                        <div class="icLabel">Longitude and Latitude</div>
+                        <div>
+                            Captured through RajSahkar Mobile App
+                        </div>
+                    </div>
+                    <div class="icRow">
+                        <div class="icLabel">Front Photograph of Branch</div>
+                        <div>
+                            User-captured through RajSahkar Mobile App
+                        </div>
+                    </div>
+                </div>
+                <div class="icBar" ng-if="!ViewOnly"><button type="button" class="btn btn-primary" ng-click="AddMoreRow()">Add More +</button></div>
+                <div class="icSection">4. AGM Details</div>
+                <div class="icRow">
+                    <div class="icLabel">Date of AGM <span class="star">*</span></div>
+                    <div>
+                        <input type="date" class="form-control" ng-model="institution.CCB_agm_date" data-key="CCB_agm_date" data-required="1" />
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Total Members <span class="star">*</span></div>
+                    <div>
+                        <input type="number" class="form-control" ng-model="institution.CCB_agm_total" data-key="CCB_agm_total" data-required="1" step="any" min="0" />
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Total Members present in AGM <span class="star">*</span></div>
+                    <div>
+                        <input type="number" class="form-control" ng-model="institution.CCB_agm_present" data-key="CCB_agm_present" data-required="1" step="any" min="0" />
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Photo of AGM (Upload)</div>
+                    <div>
+                        <input ng-hide="ViewOnly" type="file" name="CCB_agm_photo" accept="image/jpeg,image/png" />
+                        <a ng-if="Documents.CCB_agm_photo" ng-href="{{Documents.CCB_agm_photo}}">Download saved attachment</a>
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Newspaper Advertisement (Upload)</div>
+                    <div>
+                        <input ng-hide="ViewOnly" type="file" name="CCB_agm_news" accept="image/jpeg,image/png,.pdf" />
+                        <a ng-if="Documents.CCB_agm_news" ng-href="{{Documents.CCB_agm_news}}">Download saved attachment</a>
+                    </div>
+                </div>
+            </div>
+            <div ng-if="InstitutionType == 'BHANDAR'">
+                <div class="icSection">2. Business and Operational Activities</div>
+                <div class="icRow">
+                    <div class="icLabel">Bhandar is operational? <span class="star">*</span></div>
+                    <div>
+                        <div class="icActivity">
+                            <label class="icOption"><input type="checkbox" ng-model="institution.BHANDAR_op" data-key="BHANDAR_op" ng-true-value="'Yes'" ng-false-value="'No'" />Yes</label>
+                            <label class="icSince" ng-if="institution.BHANDAR_op == 'Yes'">
+                                Since
+                                <input type="date" class="form-control" ng-model="institution.BHANDAR_op_date" data-key="BHANDAR_op_date" data-required="1" />
+                            </label>
+                        </div>
+                        <div class="icActivity">
+                            <label class="icOption"><input type="checkbox" ng-model="institution.BHANDAR_op_no" data-key="BHANDAR_op_no" ng-true-value="'Yes'" ng-false-value="'No'" />No</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Number of Retail Outlets <span class="star">*</span></div>
+                    <div>
+                        <input type="number" class="form-control" ng-model="institution.BHANDAR_outlets" data-key="BHANDAR_outlets" data-required="1" step="any" min="0" />
+                    </div>
+                </div>
+                <div ng-repeat="group in ActivityGroups track by group.Code">
+                    <div class="icSub" ng-if="group.Title" ng-bind="group.Title"></div>
+                    <div class="icRow">
+                        <div class="icLabel" ng-bind="group.Prompt"></div>
+                        <div>
+                            <div ng-repeat="activity in group.Items track by activity.ActivityId">
+                                <div class="icActivity">
+                                    <label class="icOption">
+                                        <input type="checkbox" ng-model="activity.IsSelected" data-activity-id="{{activity.ActivityId}}" />
+                                        <span ng-bind="activity.ActivityName"></span>
+                                    </label>
+                                    <label class="icSince" ng-if="activity.SinceRequired && activity.IsSelected">
+                                        Since
+                                        <input type="date" class="form-control" ng-model="activity.SinceDate"
+                                               id="SinceDate_{{activity.ActivityId}}" />
+                                    </label>
+                                </div>
+                                <label ng-if="activity.SpecifyLabel && activity.IsSelected">
+                                    <span ng-bind="activity.SpecifyLabel"></span> <span class="star">*</span>
+                                    <input type="text" maxlength="4000" class="form-control"
+                                           ng-model="activity.OtherDetails" id="OtherDetails_{{activity.ActivityId}}" />
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="icSection">3. AGM Details</div>
+                <div class="icRow">
+                    <div class="icLabel">Date of AGM <span class="star">*</span></div>
+                    <div>
+                        <input type="date" class="form-control" ng-model="institution.BHANDAR_agm_date" data-key="BHANDAR_agm_date" data-required="1" />
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Total Members <span class="star">*</span></div>
+                    <div>
+                        <input type="number" class="form-control" ng-model="institution.BHANDAR_agm_total" data-key="BHANDAR_agm_total" data-required="1" step="any" min="0" />
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Total Members present in AGM <span class="star">*</span></div>
+                    <div>
+                        <input type="number" class="form-control" ng-model="institution.BHANDAR_agm_present" data-key="BHANDAR_agm_present" data-required="1" step="any" min="0" />
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Photo of AGM (Upload)</div>
+                    <div>
+                        <input ng-hide="ViewOnly" type="file" name="BHANDAR_agm_photo" accept="image/jpeg,image/png" />
+                        <a ng-if="Documents.BHANDAR_agm_photo" ng-href="{{Documents.BHANDAR_agm_photo}}">Download saved attachment</a>
+                    </div>
+                </div>
+                <div class="icRow">
+                    <div class="icLabel">Newspaper Advertisement (Upload)</div>
+                    <div>
+                        <input ng-hide="ViewOnly" type="file" name="BHANDAR_agm_news" accept="image/jpeg,image/png,.pdf" />
+                        <a ng-if="Documents.BHANDAR_agm_news" ng-href="{{Documents.BHANDAR_agm_news}}">Download saved attachment</a>
+                    </div>
+                </div>
+                <div class="icSection">4. Outlet and Godown Geo-location</div>
+                <div class="icSub">For each retail outlet / godown</div>
+                <div class="icCard" ng-repeat="item in TblDetails">
+                    <div class="icBar"><strong>Outlet / Godown {{$index+1}}</strong><button ng-if="!ViewOnly" type="button" class="btn btn-danger" ng-click="RemoveRow($index)">Remove</button></div>
+                    <div class="icRow">
+                        <div class="icLabel">Outlet / Godown Name <span class="star">*</span></div>
+                        <div>
+                            <input type="text" class="form-control" ng-model="item.name" data-key="name" data-required="1" />
+                        </div>
+                    </div>
+                    <div class="icRow">
+                        <div class="icLabel">Facility Type <span class="star">*</span></div>
+                        <div>
+                            <label class="icOption"><input type="radio" ng-model="item.ftype" data-key="ftype" data-required="1" value="Retail Outlet" />Retail Outlet</label>
+                            <label class="icOption"><input type="radio" ng-model="item.ftype" data-key="ftype" data-required="1" value="Godown" />Godown</label>
+                            <label class="icOption"><input type="radio" ng-model="item.ftype" data-key="ftype" data-required="1" value="Medicine Store" />Medicine Store</label>
+                            <label class="icOption"><input type="radio" ng-model="item.ftype" data-key="ftype" data-required="1" value="Other" />Other</label>
+                            <input type="text" class="form-control" ng-model="item.ftype_other" data-key="ftype_other" data-required="1" ng-if="item.ftype == 'Other'" placeholder="Specify" />
+                        </div>
+                    </div>
+                    <div class="icRow">
+                        <div class="icLabel">Address <span class="star">*</span></div>
+                        <div>
+                            <textarea class="form-control" ng-model="item.addr" data-key="addr" data-required="1" maxlength="4000"></textarea>
+                        </div>
+                    </div>
+                    <div class="icRow">
+                        <div class="icLabel">Longitude and Latitude</div>
+                        <div>
+                            Captured through RajSahkar Mobile App
+                        </div>
+                    </div>
+                    <div class="icRow">
+                        <div class="icLabel">Front Photograph</div>
+                        <div>
+                            User-captured through RajSahkar Mobile App
+                        </div>
+                    </div>
+                </div>
+                <div class="icBar" ng-if="!ViewOnly"><button type="button" class="btn btn-primary" ng-click="AddMoreRow()">Add More +</button></div>
+            </div>
+            <div class="icSection">5. Registered Office Geo-Tagging</div>
+            <div class="icRow"><div class="icLabel">Latitude</div><div><input class="form-control" ng-model="institution.Latitude" readonly placeholder="Captured through RajSahkar Mobile App" /></div></div>
+            <div class="icRow"><div class="icLabel">Longitude</div><div><input class="form-control" ng-model="institution.Longitude" readonly placeholder="Captured through RajSahkar Mobile App" /></div></div>
+            <div class="icRow"><div>Front Photograph of Office</div><div>User-captured through RajSahkar Mobile App</div></div>
+            <div class="icSection">6. Declaration</div>
+            <div class="icBar"><label class="icOption"><input type="checkbox" id="declChk" ng-model="institution.Declared" /> I hereby confirm that the information provided in this form is true and correct to the best of my knowledge and is supported by available records.</label></div>
+        </fieldset>
+
+        <div class="text-center"
+             ng-if="ViewOnly"
+             style="margin-top:20px; margin-bottom:20px;">
+
+            <a href="@Url.Action("CommonDataCaptureView", "InstitutionCapture")"
+               class="btn btn-primary dev-btn">
+                <i class="fa fa-arrow-left"></i> Back
+            </a>
+
+        </div>
+        <div class="icBar">
+            @*<button ng-if="!ViewOnly" type="button" id="bSave" class="btn btn-default" ng-show="!Locked" ng-disabled="Saving" ng-click="InsertInstitutionCapture(false)">Save</button>
+            <button ng-if="!ViewOnly" type="button" id="bEdit" class="btn btn-default" ng-show="Locked" ng-click="EditInstitution()">Edit</button>*@
+            <button ng-if="!ViewOnly" type="button" id="bSubmit" class="btn btn-primary" ng-show="!Locked" ng-disabled="Saving" ng-click="InsertInstitutionCapture(true)">Submit</button>
+            @*<strong role="status">{{Status}}</strong>*@
+        </div>
+        <div class="icError" role="alert" ng-show="ErrorMessage">{{ErrorMessage}}</div>
+    </div>
+ </div>
+</div>
