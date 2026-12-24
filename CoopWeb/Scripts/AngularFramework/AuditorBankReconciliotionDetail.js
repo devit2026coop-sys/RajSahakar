@@ -112,7 +112,7 @@ MasterMod.controller("auditorBankReconciliotionCtrl", function ($scope, $http, $
     $scope.GetAuditorBankDetailData = function () {
         $scope.AuditorliabilityData = [];
         $(".se-pre-con").fadeIn("slow");
-        $http.get(SiteUrl + "/Auditor/GetAuditorBankReconciliotionDetail?ParentHeaderId=" + 43).success(function (data) {
+        $http.get(SiteUrl + "/Auditor/GetAuditorBankReconciliotionDetail?ParentHeaderId=" + 41).success(function (data) {
             if (data.Result.Data && data.Result.Data.bankAccountData) {
                 $scope.BankAccountDetails = JSON.parse(data.Result.Data.bankAccountData);
                 if (data.Result.Data.societyDetail) {

@@ -160,6 +160,7 @@
         </div>
 
         <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+            <input type="hidden" value="@TempData["TabNo"]"  class="SelectedTabId" />
             <div class="devpage-breadcrumb">
                 <ul class="page-breadcrumb">
                     <li class="dev-page-br">
@@ -178,6 +179,7 @@
         </div>
 
         <div class="col-md-12">
+            <input type="hidden" id="hdnAlert" value="@TempData["Message"]" />
             <div class="citizen-dash-head">
                 <!-- TOP BUTTONS -->
                 <div style="display:flex; gap:10px; justify-content:end; margin-bottom:15px;">
@@ -193,7 +195,7 @@
                             <label>@Session["FinancialYear"]</label>
                         </span>
                     </div>
-                    <button type="button" class="btn btn-primary dev-btn" ng-click="NextStep()">
+                    <button type="button" class="btn btn-primary dev-btn" ng-click="NextStep(1)">
                         Save &amp; Next
                     </button>
                     <button type="button" class="btn btn-primary dev-btn" ng-click="BackTo()">
@@ -205,44 +207,72 @@
                 </div>
 
                 <!-- OTHER PROVISION TABLE -->
-                <table class="table table-bordered table-striped devtable">
+                @*<table class="table table-bordered table-striped devtable">
+                <thead>
+                    <tr>
+                        <th>क्र. स.</th>
+                        <th>नाम प्रावधान</th>
+                        <th>राशि</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="item in ProvisionList track by $index">
+                        <td>{{$index + 1}}.</td>
+                        <td>
+                            {{item.HeaderNameHindi}}
+                            ({{item.HeaderNameEnglish}})
+                        </td>
+                        <td>
+                            <input type="number" class="form-control numeric" step="0.01" min="0" ng-model="ProvisionData[item.AmountField]" placeholder="0.00" />
+                        </td>
+                    </tr>
+                    <tr ng-if="ProvisionList.length === 0">
+                        <td colspan="3">No provision records found.</td>
+                    </tr>
+                </tbody>
+            </table>*@
+                <table class="table table-bordered table-striped devtable"
+                       ng-if="ProvisionList.length > 0">
+
                     <thead>
                         <tr>
-                            <th>क्र. स.</th>
-                            <th>नाम प्रावधान</th>
-                            <th>राशि</th>
+                            <th>लेखा शीर्षक / हेड (Particulars)</th>
+                            <th>प्रावधान राशि (Provision Amount)</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr ng-repeat="item in ProvisionList track by item.HeaderId">
 
-                            <td>{{$index + 1}}.</td>
+                    <tbody ng-repeat="item in ProvisionList track by $index">
 
-                            <td>
+                        <!-- Parent Header -->
+                        <tr ng-if="item.ParentHeaderId == 0 && item.HierarchyLevel == 0" class="section-row">
+                            <th>
+                                {{item.HeaderNameHindi}}
+                                ({{item.HeaderNameEnglish}})
+                            </th>
+                            <th></th>
+                        </tr>
+
+                        <!-- Child Header -->
+                        <tr ng-if="item.ParentHeaderId != 0 && item.HierarchyLevel != 0">
+                            <td class="sub-item" ng-style="{'padding-left': '20px'}">
                                 {{item.HeaderNameHindi}}
                                 ({{item.HeaderNameEnglish}})
                             </td>
-
                             <td>
-                                <input type="number"
-                                       class="form-control numeric"
-                                       step="0.01"
-                                       min="0"
-                                       ng-model="ProvisionData[item.AmountField]"
-                                       placeholder="0.00" />
+                                <input type="text" class="form-control numeric" step="0.01" min="0" ng-if="item.HeaderId != 1" ng-model="item.ProvisionAmt" placeholder="0.00" decimal-only />
                             </td>
-
-                        </tr>
-
-                        <tr ng-if="ProvisionList.length === 0">
-                            <td colspan="3">No provision records found.</td>
                         </tr>
                     </tbody>
-                </table>
+                    <tbody ng-if="ProvisionList.length === 0">
+                        <tr>
+                            <td colspan="2">No provision records found.</td>
+                        </tr>
+                    </tbody>
 
+                </table>
                 <!-- BOTTOM BUTTONS -->
                 <div style="display:flex; gap:10px; justify-content:center;">
-                    <button type="button" class="btn btn-primary dev-btn" ng-click="NextStep()">
+                    <button type="button" class="btn btn-primary dev-btn" ng-click="NextStep(1)">
                         Save &amp; Next
                     </button>
                     <button type="button" class="btn btn-primary dev-btn" ng-click="BackTo()">
