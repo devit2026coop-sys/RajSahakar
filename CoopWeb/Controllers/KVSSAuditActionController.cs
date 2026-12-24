@@ -23,8 +23,13 @@ namespace Cooperative.Controllers
     [OutputCache(NoStore = true, Duration = 0, VaryByParam = "*")]
     public class KVSSAuditActionController : BaseController
     {
-        private readonly KVSSAuditActionModel model =
-            new KVSSAuditActionModel();
+        private readonly KVSSAuditActionModel objKVSSAuditActionModel =
+            new KVSSAuditActionModel(new DBLogger());
+
+        private ContentResult Result(object data)
+        {
+            return Content(JsonConvert.SerializeObject(data), "application/json");
+        }
 
         // Logged In User
         private long CurrentUserId
@@ -57,7 +62,7 @@ namespace Cooperative.Controllers
 
             try
             {
-                int reportId = model.GetOrCreateReportId(requestId, fYearId, userId, ssoId);
+                int reportId = objKVSSAuditActionModel.GetOrCreateReportId(requestId, fYearId, userId, ssoId);
                 if (reportId <= 0)
                     return new HttpStatusCodeResult(500, "No valid report ID returned.");
 
@@ -79,25 +84,31 @@ namespace Cooperative.Controllers
             if (!ModelState.IsValid || reportId <= 0)
                 return new HttpStatusCodeResult(400, "Open the report from the assigned KVSS list.");
 
+            ViewBag.ReportId = reportId;
+            return View("GeneralInformation");
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult GetGeneral(int reportId)
+        {
+            long userId = CurrentUserId;
+            if (userId <= 0) return new HttpStatusCodeResult(403);
+            if (!ModelState.IsValid || reportId <= 0) return new HttpStatusCodeResult(400);
             try
             {
-                DataSet ds = model.Get(reportId, userId);
+                DataSet ds = objKVSSAuditActionModel.GetGeneral(reportId, userId);
                 if (ds == null || ds.Tables.Count == 0 || ds.Tables[0].Rows.Count == 0)
                     return HttpNotFound();
 
                 if (ds.Tables.Count < 3 || ds.Tables[1].Rows.Count == 0 || ds.Tables[2].Rows.Count != 4)
                     return new HttpStatusCodeResult(500, "Check tab master and four active member categories.");
 
-                string initial = JsonConvert.SerializeObject(new
+                return Result(new
                 {
                     Header = ds.Tables[0],
                     Tabs = ds.Tables[1],
                     Members = ds.Tables[2]
-                }, new JsonSerializerSettings
-                {
-                    StringEscapeHandling = StringEscapeHandling.EscapeHtml
                 });
-                return View("GeneralInformation", (object)initial);
             }
             catch (SqlException ex)
             {
@@ -113,17 +124,17 @@ namespace Cooperative.Controllers
             long id = CurrentUserId;
             if (id <= 0) return new HttpStatusCodeResult(403);
             if (!ModelState.IsValid || input == null || !input.Valid())
-                return Json(new { Error = "Check the grades and all four member rows." });
+                return Result(new { Error = "Check the grades and all four member rows." });
             try
             {
-                int next = model.SaveGeneral(input, id);
-                return Json(new { Revision = next });
+                int next = objKVSSAuditActionModel.SaveGeneral(input, id);
+                return Result(new { Revision = next });
             }
             catch (SqlException ex)
             {
                 if (ex.Number == 51001) return new HttpStatusCodeResult(403);
-                if (ex.Number == 51002) return Json(new { Error = "Another save was made. Reload before editing." });
-                if (ex.Number == 51004) return Json(new { Error = "Check the tab and member categories." });
+                if (ex.Number == 51002) return Result(new { Error = "Another save was made. Reload before editing." });
+                if (ex.Number == 51004) return Result(new { Error = "Check the tab and member categories." });
                 throw;
             }
         }
@@ -137,18 +148,18 @@ namespace Cooperative.Controllers
             if(!ModelState.IsValid || reportId<=0) return new HttpStatusCodeResult(400);
             try
             {
-                var ds=model.GetRegistration(reportId,userId);
+                var ds=objKVSSAuditActionModel.GetRegistration(reportId,userId);
                 if(ds==null || ds.Tables.Count!=4 || ds.Tables[0].Rows.Count!=1 ||
                    ds.Tables[1].Rows.Count!=5 || ds.Tables[2].Rows.Count==0)
-                    return Json(new {Error="Check registration question and licence masters."});
-                return Content(JsonConvert.SerializeObject(new {
+                    return Result(new {Error="Check registration question and licence masters."});
+                return Result(new {
                     State=ds.Tables[0], Answers=ds.Tables[1], Fixed=ds.Tables[2], Extra=ds.Tables[3]
-                }),"application/json");
+                });
             }
             catch(SqlException ex)
             {
                 if(ex.Number==51001) return new HttpStatusCodeResult(403);
-                if(ex.Number==51004) return Json(new {Error="Registration is disabled."});
+                if(ex.Number==51004) return Result(new {Error="Registration is disabled."});
                 throw;
             }
         }
@@ -159,14 +170,14 @@ namespace Cooperative.Controllers
             long userId=CurrentUserId;
             if(userId<=0) return new HttpStatusCodeResult(403);
             if(!ModelState.IsValid || input==null || !input.Valid())
-                return Json(new {Error="Please check the registration fields."});
-            try { return Json(new {Revision=model.SaveRegistration(input,userId)}); }
-            catch(FormatException) { return Json(new {Error="Check the licence issue date."}); }
+                return Result(new {Error="Please check the registration fields."});
+            try { return Result(new {Revision=objKVSSAuditActionModel.SaveRegistration(input,userId)}); }
+            catch(FormatException) { return Result(new {Error="Check the licence issue date."}); }
             catch(SqlException ex)
             {
                 if(ex.Number==51001) return new HttpStatusCodeResult(403);
-                if(ex.Number==51002) return Json(new {Error="Report changed in another window. Reload before editing."});
-                if(ex.Number==51004) return Json(new {Error="Check required answers, licence names and numbers."});
+                if(ex.Number==51002) return Result(new {Error="Report changed in another window. Reload before editing."});
+                if(ex.Number==51004) return Result(new {Error="Check required answers, licence names and numbers."});
                 throw;
             }
         }

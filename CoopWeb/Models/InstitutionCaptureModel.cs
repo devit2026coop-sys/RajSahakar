@@ -26,6 +26,8 @@ namespace Cooperative.Models
     {
         public long SocietyId { get; set; }
         public string InstitutionType { get; set; }
+        public decimal? OfficeLat { get; internal set; }
+        public decimal? OfficeLon { get; internal set; }
         public int? CCB { get; set; }
         public int Revision { get; set; }
         public int CardCount { get; set; }
@@ -159,6 +161,15 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@SocietyId", DBFactoryParameterType.BigInt, obj.SocietyId);
                 objDBAccess.AddParameterToCommand("@InstitutionType", DBFactoryParameterType.NVarchar, obj.InstitutionType);
                 objDBAccess.AddParameterToCommand("@Revision", DBFactoryParameterType.Int, obj.Revision);
+                if (obj.OfficeLat.HasValue && obj.OfficeLon.HasValue)
+                {
+                    var lat = cmd.Parameters.Add("@OfficeLat", SqlDbType.Decimal);
+                    var lon = cmd.Parameters.Add("@OfficeLon", SqlDbType.Decimal);
+                    lat.Precision = lon.Precision = 10;
+                    lat.Scale = lon.Scale = 7;
+                    lat.Value = obj.OfficeLat.Value;
+                    lon.Value = obj.OfficeLon.Value;
+                }
                 if (obj.CCB.HasValue)
                     objDBAccess.AddParameterToCommand("@CCB", DBFactoryParameterType.Int, obj.CCB.Value);
                 objDBAccess.AddParameterToCommand("@CardCount", DBFactoryParameterType.Int, obj.CardCount);
@@ -207,6 +218,22 @@ namespace Cooperative.Models
             {
                 objDBAccess.CloseConnection();
             }
+        }
+
+        public DataTable GetInstitutionTrail(long commonInstitutionId)
+        {
+            try
+            {
+                objDBAccess.OpenConnection();
+                SqlCommand cmd = objDBAccess.CreateCommand("dbo.USP_GetInstitutionTrail", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@CommonInstitutionId", DBFactoryParameterType.BigInt, commonInstitutionId);
+                objDBAccess.AddParameterToCommand("@UserId", DBFactoryParameterType.BigInt, _LoggedInUser.UserId);
+                objDBAccess.AddParameterToCommand("@MappingId", DBFactoryParameterType.BigInt, _LoggedInUser.UserRoleDeptMappingId);
+                var table = objDBAccess.GetTable();
+                if (table == null) throw new InvalidOperationException("Trail query returned no table.");
+                return table;
+            }
+            finally { objDBAccess.CloseConnection(); }
         }
 
         public DataTable GETCDCList(string SearchText = "")

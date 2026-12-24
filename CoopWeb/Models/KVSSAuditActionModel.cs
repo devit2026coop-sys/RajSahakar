@@ -85,30 +85,20 @@ namespace Cooperative.Models
 
     public class KVSSAuditActionModel
     {
-        private readonly DBFactoryMSSQL db = new DBFactoryMSSQL();
-        private readonly ILogger logger = new FileLogger();
+        private readonly DBFactoryMSSQL objDBAccess;
+        private readonly ILogger objILogger;
 
-        private T Run<T>(string procedure, Func<SqlCommand,T> execute)
+        public KVSSAuditActionModel() : this(new DBLogger()) { }
+
+        public KVSSAuditActionModel(ILogger logger)
         {
-            try
-            {
-                db.OpenConnection();
-                SqlCommand cmd = db.CreateCommand(procedure, DBFactoryCommandType.PROCEDURE_COMMAND);
-                return execute(cmd);
-            }
-            catch (Exception ex)
-            {
-                logger.ErrorHandle(new ErrorLogEntity {
-                    PageName = "Cooperative.Models.KVSSAuditActionModel", FunctionName = procedure
-                }, ex);
-                throw;
-            }
-            finally { db.CloseConnection(); }
+            objILogger = logger;
+            objDBAccess = new DBFactoryMSSQL();
         }
 
         private int ReadValue(string column)
         {
-            DataTable rows = db.GetTable();
+            DataTable rows = objDBAccess.GetTable();
             if (rows == null || rows.Rows.Count != 1 || !rows.Columns.Contains(column) || rows.Rows[0].IsNull(column))
                 throw new DataException("Missing result column " + column);
             return Convert.ToInt32(rows.Rows[0][column]);
@@ -116,22 +106,59 @@ namespace Cooperative.Models
 
         public int GetOrCreateReportId(int requestId, int fYearId, long userId, string ssoId)
         {
-            return Run("USP_GetOrCreateKVSSAuditAction", cmd => {
-                cmd.Parameters.Add("@RequestId", SqlDbType.Int).Value = requestId;
-                cmd.Parameters.Add("@FYearId", SqlDbType.Int).Value = fYearId;
-                cmd.Parameters.Add("@UserId", SqlDbType.BigInt).Value = userId;
+            try
+            {
+                objDBAccess.OpenConnection();
+                SqlCommand cmd = objDBAccess.CreateCommand("dbo.USP_GetOrCreateKVSSAuditAction", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@RequestId", DBFactoryParameterType.Int, requestId);
+                objDBAccess.AddParameterToCommand("@FYearId", DBFactoryParameterType.Int, fYearId);
+                objDBAccess.AddParameterToCommand("@UserId", DBFactoryParameterType.BigInt, userId);
                 cmd.Parameters.Add("@SSO_ID", SqlDbType.NVarChar, 500).Value = ssoId;
                 return ReadValue("ReportId");
-            });
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity
+                {
+                    PageName = "Cooperative.Models.KVSSAuditActionModel",
+                    FunctionName = "USP_GetOrCreateKVSSAuditAction"
+                }, ex);
+                throw;
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
         }
 
         public DataSet Get(int reportId, long userId)
         {
-            return Run("USP_GetKVSSAuditorGeneralDetails", cmd => {
-                cmd.Parameters.Add("@ReportId", SqlDbType.Int).Value = reportId;
-                cmd.Parameters.Add("@UserId", SqlDbType.BigInt).Value = userId;
-                return db.GetDataSet();
-            });
+            return GetGeneral(reportId, userId);
+        }
+
+        public DataSet GetGeneral(int reportId, long userId)
+        {
+            try
+            {
+                objDBAccess.OpenConnection();
+                SqlCommand cmd = objDBAccess.CreateCommand("dbo.USP_GetKVSSAuditorGeneralDetails", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@ReportId", DBFactoryParameterType.Int, reportId);
+                objDBAccess.AddParameterToCommand("@UserId", DBFactoryParameterType.BigInt, userId);
+                return objDBAccess.GetDataSet();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity
+                {
+                    PageName = "Cooperative.Models.KVSSAuditActionModel",
+                    FunctionName = "USP_GetKVSSAuditorGeneralDetails"
+                }, ex);
+                throw;
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
         }
 
         public int SaveGeneral(KVSSGeneralRequest input, long userId)
@@ -143,11 +170,14 @@ namespace Cooperative.Models
             foreach (var m in input.Members)
                 rows.Rows.Add(m.CategoryId, m.Opening.Value, m.Added.Value, m.Removed.Value);
 
-            return Run("USP_SaveKVSSAuditorGeneralDetails", cmd => {
-                cmd.Parameters.Add("@ReportId", SqlDbType.Int).Value = input.ReportId;
-                cmd.Parameters.Add("@TabId", SqlDbType.Int).Value = input.TabId;
-                cmd.Parameters.Add("@UserId", SqlDbType.BigInt).Value = userId;
-                cmd.Parameters.Add("@Revision", SqlDbType.Int).Value = input.Revision.Value;
+            try
+            {
+                objDBAccess.OpenConnection();
+                SqlCommand cmd = objDBAccess.CreateCommand("dbo.USP_SaveKVSSAuditorGeneralDetails", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@ReportId", DBFactoryParameterType.Int, input.ReportId);
+                objDBAccess.AddParameterToCommand("@TabId", DBFactoryParameterType.Int, input.TabId);
+                objDBAccess.AddParameterToCommand("@UserId", DBFactoryParameterType.BigInt, userId);
+                objDBAccess.AddParameterToCommand("@Revision", DBFactoryParameterType.Int, input.Revision.Value);
                 cmd.Parameters.Add("@IsDraft", SqlDbType.Bit).Value = input.IsDraft.Value;
                 cmd.Parameters.Add("@PreviousGrade", SqlDbType.NVarChar, 500).Value = (object)input.PreviousGrade ?? DBNull.Value;
                 cmd.Parameters.Add("@ProposedGrade", SqlDbType.NVarChar, 500).Value = (object)input.ProposedGrade ?? DBNull.Value;
@@ -155,17 +185,46 @@ namespace Cooperative.Models
                 members.TypeName = "dbo.KVSSAuditorGeneralMemberRowType";
                 members.Value = rows;
                 return ReadValue("Revision");
-            });
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity
+                {
+                    PageName = "Cooperative.Models.KVSSAuditActionModel",
+                    FunctionName = "USP_SaveKVSSAuditorGeneralDetails"
+                }, ex);
+                throw;
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
         }
 
         #region Registration
         public DataSet GetRegistration(int reportId,long userId)
         {
-            return Run("USP_GetKVSSAuditorRegistration",cmd=>{
-                cmd.Parameters.Add("@ReportId",SqlDbType.Int).Value=reportId;
-                cmd.Parameters.Add("@UserId",SqlDbType.BigInt).Value=userId;
-                return db.GetDataSet();
-            });
+            try
+            {
+                objDBAccess.OpenConnection();
+                SqlCommand cmd = objDBAccess.CreateCommand("dbo.USP_GetKVSSAuditorRegistration", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@ReportId", DBFactoryParameterType.Int, reportId);
+                objDBAccess.AddParameterToCommand("@UserId", DBFactoryParameterType.BigInt, userId);
+                return objDBAccess.GetDataSet();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity
+                {
+                    PageName = "Cooperative.Models.KVSSAuditActionModel",
+                    FunctionName = "USP_GetKVSSAuditorRegistration"
+                }, ex);
+                throw;
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
         }
 
         public int SaveRegistration(RegistrationRequest input,long userId)
@@ -200,11 +259,14 @@ namespace Cooperative.Models
                 }
                 licences.Rows.Add(l.LicenceId,l.OtherLicenceName,l.IsAvailable,l.LicenceNumber,issued,l.ValidityPeriod,l.RenewalStatus);
             }
-            return Run("USP_SaveKVSSAuditorRegistration",cmd=>{
-                cmd.Parameters.Add("@ReportId",SqlDbType.Int).Value=input.ReportId;
-                cmd.Parameters.Add("@TabId",SqlDbType.Int).Value=input.TabId;
-                cmd.Parameters.Add("@UserId",SqlDbType.BigInt).Value=userId;
-                cmd.Parameters.Add("@Revision",SqlDbType.Int).Value=input.Revision.Value;
+            try
+            {
+                objDBAccess.OpenConnection();
+                SqlCommand cmd = objDBAccess.CreateCommand("dbo.USP_SaveKVSSAuditorRegistration", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@ReportId", DBFactoryParameterType.Int, input.ReportId);
+                objDBAccess.AddParameterToCommand("@TabId", DBFactoryParameterType.Int, input.TabId);
+                objDBAccess.AddParameterToCommand("@UserId", DBFactoryParameterType.BigInt, userId);
+                objDBAccess.AddParameterToCommand("@Revision", DBFactoryParameterType.Int, input.Revision.Value);
                 cmd.Parameters.Add("@IsDraft",SqlDbType.Bit).Value=input.IsDraft.Value;
                 var q=cmd.Parameters.Add("@Answers",SqlDbType.Structured);
                 q.TypeName="dbo.KVSSAuditorAnswerRows";
@@ -217,7 +279,20 @@ namespace Cooperative.Models
                 cmd.ExecuteNonQuery();
                 if(output.Value==null || output.Value==DBNull.Value) throw new DataException("Missing registration revision.");
                 return Convert.ToInt32(output.Value);
-            });
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity
+                {
+                    PageName = "Cooperative.Models.KVSSAuditActionModel",
+                    FunctionName = "USP_SaveKVSSAuditorRegistration"
+                }, ex);
+                throw;
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
         }
         #endregion
     }

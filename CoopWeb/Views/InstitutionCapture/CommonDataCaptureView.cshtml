@@ -29,12 +29,20 @@
     .modal-title {
         color: #000;
     }
+    #icTrailModal .modal-dialog { width:94%;max-width:1120px;margin:5vh auto; }
+    #icTrailModal .modal-content { color:#173334;background:#fff; }
+    #icTrailModal .modal-body { max-height:68vh;overflow:auto; }
+    #icTrailModal table { min-width:880px;margin:0; }
+    #icTrailModal th { background:#00656a;color:white;white-space:nowrap; }
+    #icTrailModal td { vertical-align:top;white-space:normal;overflow-wrap:anywhere; }
+    #icTrailModal .trailNotes { min-width:180px;max-width:325px;white-space:pre-wrap; }
+    #icTrailModal .trailTime { white-space:nowrap; }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootbox.js/5.5.2/bootbox.min.js"></script>
 <script src="~/Scripts/AngularFramework/CommonDataCaptureView.js?v=@DateTime.Now.Ticks"></script>
 @*<script src="~/Scripts/AngularFramework/commonEsign.js?v=@DateTime.Now.Ticks"></script>*@
 <div ng-app="CommonDataCaptureViewModule" ng-cloak="">
-    <div ng-controller="CommonDataCaptureViewCont">
+    <div ng-controller="CommonDataCaptureViewCont" ic-workflow-trail>
         <div class="col-md-12">
             <h3 class="citizen-dash-head ng-binding" style="margin-top:20px;">Data Capture View</h3>
         </div>
@@ -140,9 +148,9 @@
                                     &nbsp;&nbsp;
                                     @*<a ng-show="item.IsEsignStage <= 0" ng-click="DeleteGodown(item.Applicationid)" title="Delete">  <i class="fa fa-trash text-danger"></i> </a>
                                     &nbsp;&nbsp;*@
-                                    <a ng-click="ViewTrail(item.Applicationid)" title="View Trail">
-                                        <i class="fa fa-history text-info"></i>
-                                    </a>&nbsp;&nbsp;
+                                    <button type="button" class="btn btn-link" style="padding:0" ng-click="openInstitutionTrail(item)" title="View Trail" aria-label="View Trail">
+                                        <i class="fa fa-history text-info" aria-hidden="true"></i>
+                                    </button>&nbsp;&nbsp;
                                     <a>
                                         <i class="fa fa-cog fa-lg text-primary"
                                            ng-show="item.ActionSelection == 1"
@@ -291,35 +299,33 @@
                 </div>
             </div>
 
-            <div class="modal fade" id="TrailModal">
-                <div class="modal-dialog modal-lg">
+            <div class="modal fade" id="icTrailModal" tabindex="-1" role="dialog" aria-labelledby="icTrailTitle"
+                 data-url="@Url.Action("GetInstitutionTrail", "InstitutionCapture")">
+                @Html.AntiForgeryToken()
+                <div class="modal-dialog modal-lg" role="document">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h4>Application Trail</h4>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">&times;</button>
+                            <h4 id="icTrailTitle" class="modal-title">Workflow Trail</h4>
+                            <div>{{icTrail.society}} &middot; {{icTrail.number}}</div>
                         </div>
-
                         <div class="modal-body">
-                            <table class="table table-bordered">
-                                <thead>
-                                    <tr>
-                                        <th>Action</th>
-                                        <th>Role</th>
-                                        <th>User</th>
-                                        <th>Remarks</th>
-                                        <th>Date</th>
-                                    </tr>
-                                </thead>
+                            <div role="status" ng-if="icTrail.busy">Loading workflow…</div>
+                            <div class="alert alert-danger" role="alert" ng-if="icTrail.error">{{icTrail.error}}</div>
+                            <div ng-if="!icTrail.busy && !icTrail.error && !icTrail.rows.length">No actions recorded.</div>
+                            <table class="table table-bordered table-striped" ng-if="icTrail.rows.length">
+                                <thead><tr><th>Sr. No.</th><th>Action</th><th>Remarks</th><th>Next Role</th><th>Next User</th><th>Action By</th><th>Action On (IST)</th></tr></thead>
                                 <tbody>
-                                    <tr ng-repeat="x in TrailList">
-                                        <td>{{x.ActionName}}</td>
-                                        <td>{{x.RoleName}}</td>
-                                        <td>{{x.ActionBy}}</td>
-                                        <td>{{x.Remarks}}</td>
-                                        <td>{{x.CreatedOn}}</td>
+                                    <tr ng-repeat="x in icTrail.rows track by $index">
+                                        <td>{{$index+1}}</td><td>{{x.ActionName}}</td>
+                                        <td class="trailNotes" ng-bind="x.Remarks || '—'"></td>
+                                        <td>{{x.NextRole}}</td><td>{{x.NextUser}}</td>
+                                        <td>{{x.ActionBy}}</td><td class="trailTime">{{x.ActionOn}}</td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
+                        <div class="modal-footer"><button type="button" class="btn btn-default" data-dismiss="modal">Close</button></div>
                     </div>
                 </div>
             </div>
@@ -370,4 +376,36 @@
             }
         });
     });
+</script>
+
+<script>
+angular.module("CommonDataCaptureViewModule").directive("icWorkflowTrail", ["$http", function ($http) {
+    return { restrict: "A", link: function (scope, element) {
+        var modal = jQuery(element[0]).find("#icTrailModal");
+        scope.openInstitutionTrail = function (item) {
+            var state = scope.icTrail = { rows: [], busy: true, error: "",
+                society: item.SocietyName, number: item.ApplicationNo };
+            modal.modal("show");
+            var id = item.Applicationid || item.CommonInstitutionId;
+            if (!/^[1-9][0-9]*$/.test(String(id))) {
+                state.busy = false;
+                state.error = "Missing institution ID.";
+                return;
+            }
+            $http.post(modal.attr("data-url"), jQuery.param({
+                commonInstitutionId: id,
+                __RequestVerificationToken: modal.find('input[name="__RequestVerificationToken"]').val()
+            }), { headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" } })
+            .then(function (response) {
+                var data = response.data;
+                state.busy = false;
+                if (data && data.Success === true && angular.isArray(data.Rows)) state.rows = data.Rows;
+                else state.error = (data && data.Message) || "Unable to load trail. Refresh and sign in again.";
+            }, function () {
+                state.busy = false;
+                state.error = "Unable to load trail. Check your session and try again.";
+            });
+        };
+    }};
+}]);
 </script>

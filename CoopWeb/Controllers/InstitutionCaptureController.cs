@@ -107,9 +107,41 @@ namespace Cooperative.Controllers
             }
             catch (Exception ex)
             {
-                new DBLogger().ErrorHandle(new ErrorLogEntity { PageName = "Cooperative.InstitutionCaptureController",
-                    FunctionName = "GetInstitutionCaptureViewData" }, ex);
-                return Json(new { Message = "Unable to open the saved institution." });
+                new DBLogger().ErrorHandle(new ErrorLogEntity
+                {
+                    PageName = "Cooperative.InstitutionCaptureController",
+                    FunctionName = "GetInstitutionCaptureViewData"
+                }, ex);
+
+                return Json(new
+                {
+                    Message = Request.IsLocal && HttpContext.IsDebuggingEnabled
+                        ? ex.GetBaseException().Message
+                        : "Unable to open the saved institution."
+                });
+            }
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult GetInstitutionTrail(long commonInstitutionId)
+        {
+            if (CurrentUserId <= 0) return new HttpUnauthorizedResult();
+            if (commonInstitutionId <= 0) return new HttpStatusCodeResult(400);
+            try
+            {
+                var rows = objInstitutionModel.GetInstitutionTrail(commonInstitutionId);
+                return Result(new { Success = true, Rows = rows });
+            }
+            catch (SqlException ex) when (ex.Number == 51042)
+            {
+                return Result(new { Success = false, Message = "Record unavailable or access denied." });
+            }
+            catch (Exception ex)
+            {
+                new DBLogger().ErrorHandle(new ErrorLogEntity {
+                    PageName = "Cooperative.InstitutionCaptureController",
+                    FunctionName = "GetInstitutionTrail" }, ex);
+                return Result(new { Success = false, Message = "Could not load the workflow trail." });
             }
         }
 
@@ -166,6 +198,20 @@ namespace Cooperative.Controllers
             bool databaseStarted = false;
             string institutionType = _Entity.InstitutionType;
             // Omitted field preserves the stored ID. An empty PACS selection clears it.
+            _Entity.OfficeLat = _Entity.OfficeLon = null;
+            string lat = Request.Form["OfficeLat"], lon = Request.Form["OfficeLon"];
+            if (lat != null || lon != null)
+            {
+                decimal y, x;
+                var style = System.Globalization.NumberStyles.AllowDecimalPoint | System.Globalization.NumberStyles.AllowLeadingSign;
+                var culture = System.Globalization.CultureInfo.InvariantCulture;
+                if (!decimal.TryParse(lat, style, culture, out y) ||
+                    !decimal.TryParse(lon, style, culture, out x) ||
+                    y < -90 || y > 90 || x < -180 || x > 180)
+                    return Result(new { Message = "Invalid office coordinates." });
+                _Entity.OfficeLat = y;
+                _Entity.OfficeLon = x;
+            }
             _Entity.CCB = null;
             if (String.Equals(institutionType, "PACS", StringComparison.OrdinalIgnoreCase)
                 && Request.Form.AllKeys.Contains("CCB"))

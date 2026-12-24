@@ -1,126 +1,504 @@
-﻿@model string
-@{
+﻿@{
     Layout = null;
     string angularPath = null;
     foreach (var path in new[] { "~/Scripts/angular.min.js", "~/Scripts/angular.js", "~/Scripts/AngularFramework/angular.min.js", "~/Scripts/AngularFramework/angular.js", "~/Scripts/angular/angular.min.js" })
     {
-        if (System.IO.File.Exists(Server.MapPath(path))) { angularPath = path; break; }
+        if (System.IO.File.Exists(Server.MapPath(path)))
+        {
+            angularPath = path;
+            break;
+        }
     }
 }
 <!DOCTYPE html>
-<html lang="hi" >
+<html lang="hi">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>लेखा परीक्षा प्रतिवेदन</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font:14px/1.45 "Nirmala UI",sans-serif;color:#203442}
-main{max-width:1350px;margin:auto;border:1px solid #ddd}header,th,button.primary,button.active{background:#005b5c;color:white}
-header{text-align:center;padding:14px;font-size:16px}h1{font-size:20px;margin:0 0 4px}
-nav,footer,aside{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;background:#f7f9fc}
-button,input{font:inherit;border:1px solid #c7d3d6;border-radius:4px;padding:5px 9px;background:white;color:inherit}
-button{cursor:pointer;color:#005b5c;font-weight:bold;font-size:13px}button:disabled{opacity:.6;cursor:wait}
-aside{justify-content:space-between;background:#dceeee;color:#005b5c;font-weight:bold;padding:8px 16px}
-section{padding:22px 2.4% 12px;overflow:auto}table{width:100%;border-collapse:collapse;table-layout:fixed;min-width:720px}
-td,th{border:1px solid #cbd6d8;padding:6px 9px;overflow-wrap:anywhere}tr:nth-child(even){background:#f8fafc}
-.info td:first-child{width:11%;text-align:center;color:#005b5c;font-weight:bold}.info td:nth-child(2){width:34%;font-weight:bold}
-input{width:100%;min-width:0;padding:4px 7px}input[readonly]{color:#52626c;background:#fafcfc}
-.members th:first-child{width:5%}.members th:nth-child(2){width:41%}.members td,.members input{text-align:center}.members td:nth-child(2){text-align:left}
-tfoot{background:#e4f3ef;font-weight:bold;color:#005b5c}footer{justify-content:flex-end;background:white;padding:12px 0}
-footer button{padding:8px 20px;background:#e6ebf0}button.primary{background:#08766e}
-[ng-cloak]{display:none}fieldset{border:0;margin:0;padding:0;min-width:0}.error{color:#a51d26}
-nav button.active,footer button.primary,.registration button.primary{background:#00625e;color:white}
-nav button{border-color:#accac5}nav{gap:6px}aside{margin-top:6px}
-.registration{font-size:14px;color:#183343}
-.reg-block{border:1px solid #c2d6d3;border-left:4px solid #00625e;border-radius:4px;margin-bottom:16px}
-.reg-heading,.reg-question,.other-name{display:flex;gap:10px;align-items:flex-start}
-.reg-heading{background:#edf6f4;padding:12px 14px;font-weight:600;line-height:1.5}
-.reg-heading strong{color:#00625e;min-width:32px}
-.reg-question{padding:12px;border-top:1px solid #d9e5e3;flex-wrap:wrap}
-.question-body{flex:1 1 380px}.question-body b{margin-right:6px}
-.reg-question label{font-size:12px;min-width:72px}
-.registration select,.registration textarea{display:block;width:100%;box-sizing:border-box;border:1px solid #bfcecc;border-radius:4px;background:white;padding:5px;font:inherit;font-size:13px}
-.registration textarea{margin-top:8px}.registration input:disabled{background:#f0f4f4;color:#677}
-.licences{padding:12px;color:#005b5c}.licences small{background:#edf7fa;color:#34637a;margin-left:10px}
-.reg-scroll{overflow-x:auto;margin:7px 0}.reg-scroll table{min-width:940px;font-size:13px}
-.reg-scroll td,.reg-scroll th{padding:6px}.reg-scroll td:first-child{text-align:center}
-.other-name{gap:4px}.other-name button{color:#9c2727}
-.reg-actions{justify-content:space-between;border-top:1px solid #c2d6d3}
-[role=status]:not(:empty){padding:10px;background:#f5f9f9;margin-bottom:8px}
-</style>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>लेखा परीक्षा प्रतिवेदन</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        [ng-cloak], .ng-hide {
+            display: none!important;
+        }
+
+        body {
+            margin: 0;
+            background: #f2f6f6;
+            color: #203442;
+            font: 14px/1.5 "Nirmala UI","Noto Sans Devanagari",sans-serif;
+        }
+
+        #reportStatus {
+            padding: 20px;
+        }
+
+        #report {
+            max-width: 1350px;
+            margin: 16px auto;
+            background: #fff;
+            border: 1px solid #cfdfde;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        header {
+            background: #005b5c;
+            color: white;
+            text-align: center;
+            padding: 14px 20px;
+            font-size: 16px;
+            overflow-wrap: anywhere;
+        }
+
+        h1 {
+            font-size: 21px;
+            line-height: 1.4;
+            margin: 0 0 4px;
+        }
+
+        nav,aside,footer {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        nav {
+            padding: 14px 18px;
+            background: #f8fafb;
+        }
+
+        button,input,select,textarea {
+            font: inherit;
+            border: 1px solid #bccfce;
+            border-radius: 5px;
+            padding: 6px 10px;
+            background: #fff;
+            color: inherit;
+        }
+
+        button {
+            font-weight: 600;
+            cursor: pointer;
+            color: #005b5c;
+            min-height: 36px;
+            overflow-wrap: anywhere;
+        }
+
+        button:hover:not(:disabled) {
+            background: #e9f4f2;
+        }
+
+        nav button.active,button.primary {
+            background: #00625e;
+            border-color: #00625e;
+            color: #fff;
+        }
+
+        nav button.active:hover,button.primary:hover:not(:disabled) {
+            background: #004e4b;
+        }
+
+        button:disabled {
+            opacity: .65;
+            cursor: wait;
+        }
+
+        button:focus-visible,input:focus,select:focus,textarea:focus {
+            outline: 2px solid #158579;
+            outline-offset: 1px;
+        }
+
+        aside {
+            justify-content: space-between;
+            background: #dfefec;
+            color: #005b5c;
+            font-weight: 700;
+            padding: 10px 18px;
+        }
+
+        section {
+            padding: 12px 18px 0;
+        }
+
+        section p {
+            margin: 0 0 12px;
+        }
+
+        .revision {
+            font-size: 13px;
+            color: #47635f;
+        }
+
+        [role=status]:not(:empty) {
+            padding: 9px 12px;
+            margin-bottom: 10px;
+            background: #edf8f4;
+            color: #005b5c;
+        }
+
+        .error,[role=status].error {
+            color: #a51d26;
+            background: #fff3f2;
+        }
+
+        fieldset {
+            border: 0;
+            margin: 0;
+            padding: 0;
+            min-width: 0;
+        }
+
+        .general-tables,.reg-scroll {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        td,th {
+            border: 1px solid #cfdddc;
+            padding: 7px 10px;
+            overflow-wrap: anywhere;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #005b5c;
+            color: white;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f8fbfb;
+        }
+
+        input,select,textarea {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            min-height: 35px;
+        }
+
+        input[readonly],input:disabled {
+            color: #405962;
+            background: #f1f5f5;
+            border-color: #dce7e6;
+        }
+
+        .info td:first-child,.members th:first-child {
+            width: 6%;
+            text-align: center;
+            color: #005b5c;
+            font-weight: 600;
+        }
+
+        .info td:nth-child(2) {
+            width: 33%;
+            font-weight: 600;
+        }
+
+        .members {
+            margin: 10px 0;
+            min-width: 740px;
+        }
+
+        .members th:first-child {
+            color: #fff;
+        }
+
+        .members th:nth-child(2) {
+            width: 30%;
+        }
+
+        .members td,.members input {
+            text-align: center;
+        }
+
+        .members td:nth-child(2) {
+            text-align: left;
+        }
+
+        .members td:last-child input,tfoot {
+            background: #e4f3ef;
+            font-weight: bold;
+            color: #005b5c;
+        }
+
+        footer {
+            justify-content: flex-end;
+            padding: 14px 0;
+        }
+
+        footer button {
+            padding: 8px 18px;
+        }
+
+        .reg-actions {
+            border-top: 1px solid #d3e2df;
+        }
+
+        .reg-actions button:first-child {
+            margin-right: auto;
+        }
+
+        .reg-block {
+            border: 1px solid #c2d6d3;
+            border-left: 4px solid #00625e;
+            border-radius: 5px;
+            margin-bottom: 16px;
+        }
+
+        .reg-heading,.reg-question,.other-name {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .reg-heading {
+            background: #edf6f4;
+            padding: 12px 14px;
+            font-weight: 600;
+        }
+
+        .reg-heading strong {
+            color: #00625e;
+            min-width: 32px;
+        }
+
+        .reg-question {
+            padding: 12px;
+            border-top: 1px solid #d9e5e3;
+            flex-wrap: wrap;
+        }
+
+        .question-body {
+            flex: 1 1 380px;
+            min-width: 0;
+        }
+
+        .question-body b {
+            margin-right: 6px;
+        }
+
+        .reg-question label {
+            font-size: 13px;
+            min-width: 82px;
+        }
+
+        .registration textarea {
+            margin-top: 8px;
+            resize: vertical;
+        }
+
+        .licences {
+            padding: 12px;
+            color: #005b5c;
+        }
+
+        .licences small {
+            display: inline-block;
+            color: #34637a;
+            margin: 4px 8px;
+        }
+
+        .reg-scroll {
+            margin: 8px 0;
+        }
+
+        .reg-scroll table {
+            min-width: 1000px;
+            font-size: 13px;
+        }
+
+        .reg-scroll td,.reg-scroll th {
+            padding: 6px;
+        }
+
+        .reg-scroll td:first-child {
+            text-align: center;
+        }
+
+        .other-name {
+            gap: 4px;
+        }
+
+        .other-name button {
+            color: #9c2727;
+        }
+
+        @@media (max-width: 780px) {
+            #report {
+                margin: 0;
+                border: 0;
+                border-radius: 0;
+            }
+
+            h1 {
+                font-size: 18px;
+            }
+
+            nav,aside {
+                padding: 10px;
+            }
+
+            section {
+                padding: 10px 10px 0;
+            }
+
+            .info td {
+                padding: 6px;
+            }
+
+            .info td:first-child {
+                width: 9%;
+            }
+
+            .info td:nth-child(2) {
+                width: 36%;
+            }
+
+            .members {
+                display: block;
+                min-width: 0;
+                overflow-x: auto;
+            }
+
+            .members th:first-child {
+                min-width: 52px;
+            }
+
+            .members th:nth-child(2) {
+                min-width: 194px;
+            }
+
+            .members th:nth-child(n+3) {
+                min-width: 128px;
+            }
+
+            footer button {
+                flex: 1 1 auto;
+                padding: 8px;
+            }
+
+            .reg-question label {
+                flex: 1 1 96px;
+            }
+
+            .reg-actions button:first-child {
+                margin-right: 0;
+            }
+        }
+    </style>
 </head>
 <body>
-<div id="reportStatus" role="alert" style="padding:20px">रिपोर्ट लोड हो रही है…</div>
-<div id="reportApp">
-<main ng-controller="ReportCtrl" ng-cloak data-save="@Url.Action("SaveGeneral","KVSSAuditAction")" id="report"
- data-reg-get="@Url.Action("GetRegistration","KVSSAuditAction")"
- data-reg-save="@Url.Action("SaveRegistration","KVSSAuditAction")">
-@Html.AntiForgeryToken()
-<header><h1 ng-bind="h.SocietyName"></h1>लेखा परीक्षा प्रतिवेदन वर्ष {{h.FinancialYear}}</header>
-<nav><button type="button" ng-repeat="t in tabs" ng-class="{active:t===tab}" ng-disabled="busy" ng-click="open(t)">{{t.Title}}</button></nav>
-<aside ng-if="!reg.selected()"><span>{{tab.Title}}</span><span ng-if="tab.Code==='General'">प्रारम्भिक जानकारी</span></aside>
-<aside ng-if="reg.selected()"><span>(1) पंजीयन एवं अन्य आवश्यक प्रपत्रादि</span><span>Step 1 of {{tabs.length-1}}</span></aside>
-<section>
-<p ng-if="reg.selected() && reg.ready">{{reg.revision ? (reg.draft ? 'ड्राफ्ट' : 'पूर्ण') : 'नई प्रविष्टि'}} · संस्करण {{reg.revision}}</p>
-<p ng-if="reg.selected() && reg.loading">पंजीयन विवरण लोड हो रहा है…</p>
-<p ng-if="reg.selected() && reg.error" class="error">{{reg.error}} <button type="button" ng-click="reg.load()">पुनः प्रयास करें</button></p>
-<p ng-if="tab.Code==='General'">{{h.Revision ? (h.IsDraft ? 'ड्राफ्ट' : 'पूर्ण') : 'नई प्रविष्टि'}} · संस्करण {{h.Revision}}</p>
-<div role="status" ng-class="{error:failed}">{{message}}</div>
-<form name="entry" novalidate ng-submit="save(entry,false)">
-<fieldset ng-disabled="busy">
-<div ng-if="canEdit()">
-<div>@Html.Partial("_General")</div>
-</div>
-<p ng-if="!canEdit() && !reg.selected() && !reg.loading && !reg.error">इस अनुभाग का फॉर्म अभी उपलब्ध नहीं है।</p>
-<footer ng-if="canEdit()">
-<button type="button" ng-click="reset()">Reset</button>
-<button type="button" ng-disabled="busy" ng-click="save(entry,true)">ड्राफ्ट सेव करें</button>
-<button type="submit" ng-disabled="busy" class="primary">{{busy ? 'Saving…' : 'Save & Next →'}}</button>
-</footer>
-<div ng-if="reg.selected() && reg.ready">@Html.Partial("_Registration")</div>
-<footer class="reg-actions" ng-if="reg.selected() && reg.ready">
-<button class="primary" type="button" ng-click="reg.previous()">← पिछला चरण (Previous)</button>
-<button class="primary" type="button" ng-click="reg.save(entry,true)">ड्राफ्ट सेव करें (Save Draft)</button>
-<button class="primary" type="submit">{{busy ? 'सेव हो रहा है…' : 'अगला चरण (Next) →'}}</button>
-</footer>
-</fieldset>
-</form>
-</section>
-</main>
-</div>
-<script type="application/json" id="initial">@Html.Raw(Model)</script>
-@if (angularPath != null)
-{
-    <script src="@Url.Content(angularPath)"></script>
-}
-<script src="@Url.Content("~/Scripts/AngularFramework/KVSSAuditActionAuditor.js")?v=34"></script>
-<script>
-(function () {
-    var status = document.getElementById('reportStatus');
-    if (!window.angular || !window.angular.bootstrap) {
-        status.textContent = 'AngularJS load failed. Check angularPath in GeneralInformation.cshtml against the script used by the listing page.';
-        return;
+    <div id="reportStatus" role="alert">रिपोर्ट लोड हो रही है…</div>
+
+    <div id="reportApp" ng-app="kvssReport">
+        <main id="report"
+              ng-controller="ReportCtrl"
+              ng-cloak
+              ng-show="loaded"
+              data-get="@Url.Action("GetGeneral", "KVSSAuditAction")"
+              data-save="@Url.Action("SaveGeneral", "KVSSAuditAction")"
+              data-reg-get="@Url.Action("GetRegistration", "KVSSAuditAction")"
+              data-reg-save="@Url.Action("SaveRegistration", "KVSSAuditAction")">
+
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="hdnReportId" value="@ViewBag.ReportId" />
+
+            <header>
+                <h1 ng-bind="h.SocietyName"></h1>
+                लेखा परीक्षा प्रतिवेदन वर्ष {{h.FinancialYear}}
+            </header>
+
+            <nav aria-label="लेखा परीक्षा अनुभाग">
+                <button type="button"
+                        ng-repeat="t in tabs"
+                        ng-class="{active:t===tab}"
+                        ng-disabled="busy"
+                        ng-click="open(t)">
+                    {{t.Title}}
+                </button>
+            </nav>
+
+            <aside ng-if="!reg.selected()">
+                <span>{{tab.Title}}</span>
+                <span ng-if="tab.Code==='General'">प्रारम्भिक जानकारी</span>
+            </aside>
+
+            <aside ng-if="reg.selected()">
+                <span>(1) पंजीयन एवं अन्य आवश्यक प्रपत्रादि</span>
+                <span>Step 1 of {{tabs.length-1}}</span>
+            </aside>
+
+            <section>
+                <p class="revision" ng-if="tab.Code==='General'">
+                    {{h.Revision ? (h.IsDraft ? 'ड्राफ्ट' : 'पूर्ण') : 'नई प्रविष्टि'}} · संस्करण {{h.Revision}}
+                </p>
+                <p class="revision" ng-if="reg.selected() && reg.ready">
+                    {{reg.revision ? (reg.draft ? 'ड्राफ्ट' : 'पूर्ण') : 'नई प्रविष्टि'}} · संस्करण {{reg.revision}}
+                </p>
+                <p ng-if="reg.selected() && reg.loading">पंजीयन विवरण लोड हो रहा है…</p>
+                <p ng-if="reg.selected() && reg.error" class="error">
+                    {{reg.error}}
+                    <button type="button" ng-click="reg.load()">पुनः प्रयास करें</button>
+                </p>
+                <div role="status" ng-class="{error:failed}">{{message}}</div>
+
+                <form name="entry" novalidate ng-submit="save(entry,false)">
+                    <fieldset ng-disabled="busy">
+                        <div ng-if="canEdit()" class="general-tables">
+                            @Html.Partial("_General")
+                        </div>
+
+                        <p ng-if="!canEdit() && !reg.selected() && !reg.loading && !reg.error">
+                            इस अनुभाग का फॉर्म अभी उपलब्ध नहीं है।
+                        </p>
+
+                        <footer ng-if="canEdit()">
+                            <button type="button" ng-click="reset()">Reset</button>
+                            <button type="button" ng-disabled="busy" ng-click="save(entry,true)">
+                                ड्राफ्ट सेव करें
+                            </button>
+                            <button type="submit" ng-disabled="busy" class="primary">
+                                {{busy ? 'Saving…' : 'Save & Next →'}}
+                            </button>
+                        </footer>
+
+                        <div ng-if="reg.selected() && reg.ready">
+                            @Html.Partial("_Registration")
+                        </div>
+
+                        <footer class="reg-actions" ng-if="reg.selected() && reg.ready">
+                            <button class="primary" type="button" ng-click="reg.previous()">
+                                ← पिछला चरण (Previous)
+                            </button>
+                            <button class="primary" type="button" ng-click="reg.save(entry,true)">
+                                ड्राफ्ट सेव करें (Save Draft)
+                            </button>
+                            <button class="primary" type="submit">
+                                {{busy ? 'सेव हो रहा है…' : 'अगला चरण (Next) →'}}
+                            </button>
+                        </footer>
+                    </fieldset>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    @if (angularPath != null)
+    {
+        <script src="@Url.Content(angularPath)"></script>
     }
-    try {
-        angular.module('kvssReport');
-    } catch (err) {
-        status.textContent = 'Report script unavailable. Check Scripts/AngularFramework/KVSSAuditActionAuditor.js.';
-        return;
-    }
-    try {
-        var app=document.getElementById('reportApp');
-        angular.bootstrap(app, ['kvssReport']);
-        if (document.getElementById('report').getAttribute('data-ready') === '1') {
-            status.style.display = 'none';
-        } else {
-            app.style.display='none';
-            status.textContent = document.getElementById('report').getAttribute('data-start-error') ||
-                'ReportCtrl did not start. Check the first AngularJS error in Console.';
-        }
-    } catch (err) {
-        status.textContent = 'Report initialization failed. Check the browser console.';
-        if (window.console) console.error(err);
-    }
-}());
-</script>
-</body></html>
+    <script src="@Url.Content("~/Scripts/AngularFramework/KVSSAuditActionAuditor.js")?v=@DateTime.Now.Ticks"></script>
+</body>
+</html>

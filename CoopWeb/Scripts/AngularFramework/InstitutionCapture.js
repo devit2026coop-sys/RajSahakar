@@ -2,9 +2,6 @@
 
 InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http, $window) {
 
-    // ==========================================
-    // 1. Initialization
-    // ==========================================
 
     var root = document.getElementById("icForm");
     var url = SiteUrl + "/InstitutionCapture/";
@@ -78,24 +75,24 @@ InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http,
     // ==========================================
 
     function collectActivities(finalSubmit, result) {
-        for (var i=0; i<$scope.ActivityList.length; i++) {
-            var a=$scope.ActivityList[i], selected=!!a.IsSelected;
+        for (var i = 0; i < $scope.ActivityList.length; i++) {
+            var a = $scope.ActivityList[i], selected = !!a.IsSelected;
             var since = null, other = null;
             if (selected && a.SinceRequired) {
                 var field = root.querySelector("#SinceDate_" + a.ActivityId);
                 if ((field && field.validity.badInput) || (finalSubmit && !a.SinceDate))
                     return invalid(field, "Enter the Since date for " + a.ActivityName);
                 if (a.SinceDate) {
-                    var d=a.SinceDate;
-                    since=("0000"+d.getFullYear()).slice(-4)+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+                    var d = a.SinceDate;
+                    since = ("0000" + d.getFullYear()).slice(-4) + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
                 }
             }
             if (selected && a.SpecifyLabel) {
                 other = textValue(a.OtherDetails) || null;
                 if (finalSubmit && !other)
-                    return invalid(root.querySelector("#OtherDetails_"+a.ActivityId), a.SpecifyLabel);
+                    return invalid(root.querySelector("#OtherDetails_" + a.ActivityId), a.SpecifyLabel);
             }
-            result.push({ActivityId:a.ActivityId,IsSelected:selected,SinceDate:since,OtherDetails:other});
+            result.push({ ActivityId: a.ActivityId, IsSelected: selected, SinceDate: since, OtherDetails: other });
         }
         return true;
     }
@@ -108,11 +105,11 @@ InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http,
         $scope.GodownActivity = null;
         angular.forEach(rows, function (a) {
             var key = Number(a.ActivityId);
-            if (a.InstitutionType !== type || !(key>0) || key%1 || seen[key]) return;
+            if (a.InstitutionType !== type || !(key > 0) || key % 1 || seen[key]) return;
             seen[key] = true;
             if (!groups[a.GroupCode]) {
                 groups[a.GroupCode] = {
-                    Code:a.GroupCode, Title:a.GroupTitle, Prompt:a.Prompt, Items:[]
+                    Code: a.GroupCode, Title: a.GroupTitle, Prompt: a.Prompt, Items: []
                 };
                 $scope.ActivityGroups.push(groups[a.GroupCode]);
             }
@@ -124,7 +121,7 @@ InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http,
             $scope.ActivityList.push(a);
             groups[a.GroupCode].Items.push(a);
         });
-        return Object.keys(seen).length === rows.length && (type !== "KVSS" || !!$scope.GodownActivity);
+        return Object.keys(seen).length === rows.length;
     }
 
     function reset() {
@@ -194,6 +191,11 @@ InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http,
     // 5. Add More Row
     // ==========================================
 
+    $scope.SetGodownCapacity = function (item) {
+        item.cap = item.capacityChoice && item.capacityChoice !== "other"
+            ? Number(item.capacityChoice) : null;
+    };
+
     $scope.AddMoreRow = function () {
         if ($scope.ViewOnly) return;
 
@@ -204,7 +206,7 @@ InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http,
             return;
         }
 
-        $scope.TblDetails.push({});
+        $scope.TblDetails.push($scope.InstitutionType === "KVSS" ? { ftype: "Godown" } : {});
 
         dirty = true;
     };
@@ -346,23 +348,25 @@ InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http,
     // 9. Get PACS List
     // ==========================================
 
+    function bindSavedPacs(header) {
+        if (!$scope.DirectId || $scope.InstitutionType !== "PACS" ||
+            String($scope.DirectId) !== String(currentId)) return false;
+        var name = textValue(header.SocietyName || header.PacsName).trim();
+        if (!name) return false;
+        $scope.PacsList = [{ SocietyId: String(currentId), PacsName: name }];
+        $scope.Selection.PacsId = String(currentId);
+        return true;
+    }
+
     $scope.GetPacsList = function () {
-
-        if ($scope.ViewOnly && $scope.DirectId) {
-
-            $scope.PacsList = [{
-                SocietyId: String($scope.DirectId),
-                PacsName: "(" + $scope.institution.c_reg_no + ") " +
-                    $scope.institution.c_soc_name
-            }];
-
-            $scope.Selection.PacsId = String($scope.DirectId);
-
-            return;
-        }
+        // The locked edit dropdown already has the authorized record.
+        if ($scope.DirectId && $scope.InstitutionType === "PACS" &&
+            $scope.PacsList.length === 1 &&
+            String($scope.PacsList[0].SocietyId) === String($scope.DirectId) &&
+            $scope.PacsList[0].PacsName) return;
 
         var type = $scope.InstitutionType;
-        $http.get(SiteUrl + "/InstitutionCapture/GetPacsList", {params: {institutionType: type}})
+        $http.get(SiteUrl + "/InstitutionCapture/GetPacsList", { params: { institutionType: type } })
             .then(function (response) {
 
                 var data = response.data;
@@ -373,6 +377,12 @@ InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http,
 
                 if ($scope.InstitutionType !== type) return;
                 $scope.PacsList = angular.isArray(data) ? data : [];
+                if (type === "PACS") {
+                    angular.forEach($scope.PacsList, function (row) {
+                        row.PacsName = row.PacsName || row.SocietyName;
+                        if (row.SocietyId == null) row.SocietyId = row.SocietyID;
+                    });
+                }
                 $scope.Selection.PacsId = $scope.DirectId || currentId || "0";
 
             }, function () {
@@ -423,7 +433,7 @@ InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http,
             $scope.CCBdataset = rows.slice();
             if (obj.CCB && !rows.some(function (r) { return String(r.CCBId) === obj.CCB; })) {
                 var label = "Saved CCB #" + obj.CCB + " (not listed)";
-                $scope.CCBdataset.push({CCBId: obj.CCB, CCBNameEn: label, CCBNameHi: label});
+                $scope.CCBdataset.push({ CCBId: obj.CCB, CCBNameEn: label, CCBNameHi: label });
             }
         }, failed);
     };
@@ -440,7 +450,7 @@ InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http,
             if (!rows) $scope.BranchError = "Could not load CCB branches.";
         }
         return $http.get(SiteUrl + "/Master/GetMasterData/", {
-            params: {MasterType: "CCB_BANK_LIST", MasterCode: obj.CCB}
+            params: { MasterType: "CCB_BANK_LIST", MasterCode: obj.CCB }
         }).then(done, function () { done(null); });
     };
     resetCcb();
@@ -491,6 +501,51 @@ InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http,
         "3": "c_liquidation"
     };
 
+    function initOfficeLocation() {
+        var model = $scope.institution, ticket = requestId;
+        $scope.GeoBusy = $scope.GeoNew = false;
+        $scope.GeoMessage = "";
+        $scope.GeoAllowed = !$scope.Locked && !$scope.ViewOnly &&
+            !textValue(model.Latitude) && !textValue(model.Longitude);
+        $scope.captureOffice = function () {
+            if (!$scope.GeoAllowed || $scope.GeoBusy || $scope.Saving ||
+                ticket !== requestId || $scope.Locked || !$scope.Loaded) return;
+            var gps = $window.navigator.geolocation;
+            if ($window.isSecureContext === false || !gps) {
+                $scope.GeoMessage = "Open this page over HTTPS in a location-enabled browser.";
+                return;
+            }
+            $scope.GeoBusy = true;
+            $scope.GeoMessage = "Getting this device's location…";
+            function finish(position, error) {
+                $scope.$evalAsync(function () {
+                    if (ticket !== requestId || model !== $scope.institution) return;
+                    $scope.GeoBusy = false;
+                    if ($scope.Locked || !$scope.Loaded) return;
+                    var c = position && position.coords;
+                    if (!c || typeof c.latitude !== "number" || typeof c.longitude !== "number" ||
+                        !isFinite(c.latitude) || !isFinite(c.longitude) ||
+                        Math.abs(c.latitude) > 90 || Math.abs(c.longitude) > 180) {
+                        $scope.GeoMessage = error && error.code === 1 ?
+                            "Allow location in browser settings, then retry." :
+                            "Location unavailable. Enable device location and retry.";
+                        return;
+                    }
+                    model.Latitude = c.latitude.toFixed(7);
+                    model.Longitude = c.longitude.toFixed(7);
+                    $scope.GeoNew = dirty = true;
+                    $scope.GeoMessage = "Device location captured. Save only at the registered office." +
+                        (typeof c.accuracy === "number" ? " Accuracy ±" + Math.ceil(c.accuracy) + " m." : "");
+                });
+            }
+            try {
+                gps.getCurrentPosition(function (p) { finish(p); }, function (e) { finish(null, e); },
+                    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+            } catch (e) { finish(null, e); }
+        };
+        if ($scope.GeoAllowed) $scope.captureOffice();
+    }
+
     function textValue(v) {
         return v == null ? "" : String(v).trim();
     }
@@ -504,8 +559,8 @@ InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http,
         var x = textValue(v).split(/[T ]/)[0].split(/[-\/]/);
         if (x.length !== 3) return null;
         if (x[0].length !== 4) x.reverse();
-        var dt = new Date(+x[0], +x[1]-1, +x[2]);
-        return dt.getFullYear() === +x[0] && dt.getMonth()+1 === +x[1] &&
+        var dt = new Date(+x[0], +x[1] - 1, +x[2]);
+        return dt.getFullYear() === +x[0] && dt.getMonth() + 1 === +x[1] &&
             dt.getDate() === +x[2] ? dt : null;
     }
     function matchName(options, name) {
@@ -518,7 +573,7 @@ InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http,
     function prefill(h) {
         var fy = textValue(h.lastauditfy);
         // A four-digit year represents the financial year ending in that year.
-        if (/^[0-9]{4}$/.test(fy)) fy = (Number(fy)-1) + "-" + fy.slice(-2);
+        if (/^[0-9]{4}$/.test(fy)) fy = (Number(fy) - 1) + "-" + fy.slice(-2);
         fy = fy.replace(/^(\d{4})[-/](?:\d{2})?(\d{2})$/, "$1-$2");
         var rural = flag(h.IsRural);
         var obj = {
@@ -538,19 +593,19 @@ InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http,
             c_addr_district: textValue(h.District),
             c_addr_city: textValue(h.City) === "0" ? "" : textValue(h.City),
             c_addr_ward: textValue(h.ward), c_addr_pin: textValue(h.pin),
-            c_charge: matchName(["Regular","Additional","Acting"],h.SecretaryCharge),
+            c_charge: matchName(["Regular", "Additional", "Acting"], h.SecretaryCharge),
             c_last_agm: localDate(h.datelastagm),
-            c_aud_fy: matchName($scope.FinancialYears,fy),
-            c_audit: matchName(["Completed","Pending"], h.auditstatus),
+            c_aud_fy: matchName($scope.FinancialYears, fy),
+            c_audit: matchName(["Completed", "Pending"], h.auditstatus),
             c_own_bldg: flag(h.Isownbuilding),
             Latitude: textValue(h.Latitude), Longitude: textValue(h.Longitude),
             statusId: textValue(h.functionalstatusid)
         };
         if (!obj.c_addr_district && !obj.Revision) obj.c_addr = h.OfficeAddress;
-        var label = textValue(h.FunctionalStatusName || obj.statusId).toLowerCase().replace(/[\s_-]/g,"");
+        var label = textValue(h.FunctionalStatusName || obj.statusId).toLowerCase().replace(/[\s_-]/g, "");
         var status = FunctionalStatusById[obj.statusId] ||
-            ({functional:"c_functional",nonfunctional:"c_nonfunctional",underliquidation:"c_liquidation"})[label];
-        if (["c_functional","c_nonfunctional","c_liquidation"].indexOf(status) >= 0) obj[status] = "Yes";
+            ({ functional: "c_functional", nonfunctional: "c_nonfunctional", underliquidation: "c_liquidation" })[label];
+        if (["c_functional", "c_nonfunctional", "c_liquidation"].indexOf(status) >= 0) obj[status] = "Yes";
         return obj;
     }
 
@@ -563,7 +618,7 @@ InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http,
         if (code) angular.forEach($scope.DistrictList, function (d) {
             if (String(d.DISTRICT_ID) === code) name = d.DISTRICT_ENG || name;
         });
-        obj.c_addr_district = matchName(Object.keys(districts),name) || name;
+        obj.c_addr_district = matchName(Object.keys(districts), name) || name;
         var city = obj.c_addr_city;
         var cityId = /^[1-9]\d*$/.test(city) ? city : "";
         if (cityId) obj.c_addr_city = "";
@@ -571,15 +626,15 @@ InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http,
         if (code && cityId) {
             var originalDistrict = obj.c_addr_district;
             $http.get(SiteUrl + "/Master/GetMasterData/", {
-                params:{ MasterType:"CITYLISTBY", MasterCode2:code }
+                params: { MasterType: "CITYLISTBY", MasterCode2: code }
             }).then(function (response) {
                 if ($scope.institution !== obj || obj.c_addr_district !== originalDistrict) return;
-                angular.forEach(response.data,function (c) {
-                    if (c.CITY_ENG && $scope.AddressLists.city.indexOf(c.CITY_ENG)<0)
+                angular.forEach(response.data, function (c) {
+                    if (c.CITY_ENG && $scope.AddressLists.city.indexOf(c.CITY_ENG) < 0)
                         $scope.AddressLists.city.push(c.CITY_ENG);
                     if (!obj.c_addr_city && String(c.CITY_ID) === cityId) obj.c_addr_city = c.CITY_ENG;
                 });
-            },function () {
+            }, function () {
                 if ($scope.institution === obj) $scope.Notice = "Select the registered office city.";
             });
         }
@@ -613,23 +668,6 @@ InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http,
             }
 
             var data = response.data;
-
-            if ($scope.ViewOnly && data && data.DataList) {
-                data = angular.isString(data.DataList)
-                    ? angular.fromJson(data.DataList)
-                    : data.DataList;
-            }
-
-            console.log("Institution Details", data);
-
-            if (!data || !data.Header) {
-                $scope.Notice = data && data.Message
-                    ? data.Message
-                    : "Unable to open this society.";
-                return;
-            }
-
-            
             if ($scope.ViewOnly && data && data.DataList) data = data.DataList;
 
 
@@ -682,18 +720,10 @@ InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http,
             if (h.InstitutionType === "PACS") {
 
                 $scope.Selection.PacsId = currentId;
+                bindSavedPacs(h);
             }
 
             $scope.institution = prefill(h);
-            if ($scope.ViewOnly && h.InstitutionType === "PACS") {
-
-                $scope.PacsList = [{
-                    SocietyId: String(h.SocietyId),
-                    PacsName: "(" + h.RegistrationNo + ") " + h.SocietyName
-                }];
-
-                $scope.Selection.PacsId = String(h.SocietyId);
-            }
             resetCcb();
             if (h.InstitutionType === "PACS") {
                 $scope.institution.CCB = Number(h.CCB) > 0 ? String(h.CCB) : "";
@@ -705,10 +735,10 @@ InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http,
             angular.forEach(data.Answers, function (a) {
                 count = Math.max(count, Number(a.RowNo) || 0);
             });
-            if (!count && (!$scope.institution.Revision || h.InstitutionType === "KVSS")) count = 1;
+            if (!count && !$scope.institution.Revision) count = 1;
             count = Math.min(100, count);
             if (data.Answers && data.Answers.some(function (a) {
-                return ["c_functional","c_nonfunctional","c_liquidation"].indexOf(a.FieldKey) >= 0;
+                return ["c_functional", "c_nonfunctional", "c_liquidation"].indexOf(a.FieldKey) >= 0;
             })) {
                 $scope.institution.c_functional = $scope.institution.c_nonfunctional =
                     $scope.institution.c_liquidation = "No";
@@ -757,6 +787,13 @@ InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http,
             });
 
 
+            if (h.InstitutionType === "KVSS") {
+                angular.forEach($scope.TblDetails, function (item) {
+                    if (!item.ftype) item.ftype = "Godown";
+                    item.capacityChoice = item.cap == null ? "" :
+                        ([100, 250, 500].indexOf(item.cap) >= 0 ? String(item.cap) : "other");
+                });
+            }
             bindAddress(h);
             // Bind Previously Uploaded Documents
 
@@ -778,6 +815,7 @@ InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http,
             $scope.Notice = "";
 
             dirty = false;
+            initOfficeLocation();
 
             if ($scope.DirectId &&
                 h.InstitutionType === "PACS") {
@@ -855,7 +893,7 @@ InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http,
 
         var radios = {};
         var form = $scope.institution;
-        if (form.c_addr) answers.push({RowNo:0, FieldKey:"c_addr", Answer:form.c_addr});
+        if (form.c_addr) answers.push({ RowNo: 0, FieldKey: "c_addr", Answer: form.c_addr });
 
         angular.forEach(
             root.querySelectorAll(".invalid"),
@@ -1037,6 +1075,7 @@ InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http,
             return;
         }
 
+        if ($scope.GeoBusy) { alert("Please wait for location capture."); return; }
         if ($scope.InstitutionType == "PACS" &&
             (!$scope.Selection.PacsId ||
                 $scope.Selection.PacsId == "0")) {
@@ -1115,6 +1154,10 @@ InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http,
 
         if ($scope.InstitutionType === "PACS") {
             formData.append("CCB", $scope.institution.CCB || "");
+        }
+        if ($scope.GeoNew) {
+            formData.append("OfficeLat", $scope.institution.Latitude);
+            formData.append("OfficeLon", $scope.institution.Longitude);
         }
         // Header Details
 
@@ -1211,6 +1254,10 @@ InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http,
             }
 
             $scope.institution.Revision = data.Revision;
+            if ($scope.GeoNew) {
+                $scope.GeoNew = $scope.GeoAllowed = false;
+                $scope.GeoMessage = "Location saved.";
+            }
 
             dirty = false;
 
@@ -1236,14 +1283,11 @@ InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http,
                 : "Draft saved successfully.";
 
 
-            if (finalSubmit) {
-                alert("Data submitted successfully.");
-            }
-            else {
-                alert("Data saved successfully.");
-            }
+            $window.alert(finalSubmit
+                ? "Data submitted successfully."
+                : "Data saved successfully.");
 
-            $window.location.href = SiteUrl + "/InstitutionCapture/CommonDataCaptureView";
+            $window.location.assign(url + "CommonDataCaptureView");
 
         }, function () {
 
@@ -1264,383 +1308,383 @@ InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http,
     // ==========================================
 
     var FieldTypes = {
-    "PACS": {
-        "0:c_functional": "yn",
-        "0:c_nonfunctional": "yn",
-        "0:c_liquidation": "yn",
-        "0:c_addr": "area",
-        "0:c_addr_ur": "radio",
-        "0:c_addr_house": "text",
-        "0:c_addr_street": "text",
-        "0:c_addr_locality": "text",
-        "0:c_addr_state": "text",
-        "0:c_addr_district": "text",
-        "0:c_addr_city": "text",
-        "0:c_addr_ward": "text",
-        "0:c_addr_pin": "text",
-        "0:c_president_name": "text",
-        "0:c_president_mobile": "tel",
-        "0:c_secretary_name": "text",
-        "0:c_secretary_mobile": "tel",
-        "0:c_charge": "radio",
-        "0:c_last_agm": "date",
-        "0:c_aud_fy": "fy",
-        "0:c_audit": "radio",
-        "0:c_own_bldg": "yn",
-        "0:PACS_agm_date": "date",
-        "0:PACS_agm_total": "num",
-        "0:PACS_agm_present": "num",
-        "1:cap_other": "num",
-        "1:cap": "sel"
-    },
-    "KVSS": {
-        "0:c_functional": "yn",
-        "0:c_nonfunctional": "yn",
-        "0:c_liquidation": "yn",
-        "0:c_addr": "area",
-        "0:c_addr_ur": "radio",
-        "0:c_addr_house": "text",
-        "0:c_addr_street": "text",
-        "0:c_addr_locality": "text",
-        "0:c_addr_state": "text",
-        "0:c_addr_district": "text",
-        "0:c_addr_city": "text",
-        "0:c_addr_ward": "text",
-        "0:c_addr_pin": "text",
-        "0:c_president_name": "text",
-        "0:c_president_mobile": "tel",
-        "0:c_secretary_name": "text",
-        "0:c_secretary_mobile": "tel",
-        "0:c_charge": "radio",
-        "0:c_last_agm": "date",
-        "0:c_aud_fy": "fy",
-        "0:c_audit": "radio",
-        "0:c_own_bldg": "yn",
-        "0:KVSS_op": "yn",
-        "0:KVSS_agm_date": "date",
-        "0:KVSS_agm_total": "num",
-        "0:KVSS_agm_present": "num",
-        "1:ftype": "sel",
-        "1:cap": "num"
-    },
-    "PLDB": {
-        "0:c_functional": "yn",
-        "0:c_nonfunctional": "yn",
-        "0:c_liquidation": "yn",
-        "0:c_addr": "area",
-        "0:c_addr_ur": "radio",
-        "0:c_addr_house": "text",
-        "0:c_addr_street": "text",
-        "0:c_addr_locality": "text",
-        "0:c_addr_state": "text",
-        "0:c_addr_district": "text",
-        "0:c_addr_city": "text",
-        "0:c_addr_ward": "text",
-        "0:c_addr_pin": "text",
-        "0:c_president_name": "text",
-        "0:c_president_mobile": "tel",
-        "0:c_secretary_name": "text",
-        "0:c_secretary_mobile": "tel",
-        "0:c_charge": "radio",
-        "0:c_last_agm": "date",
-        "0:c_aud_fy": "fy",
-        "0:c_audit": "radio",
-        "0:c_own_bldg": "yn",
-        "0:PLDB_branches": "num",
-        "0:PLDB_loans_nfs": "num",
-        "0:PLDB_loans_fs": "num",
-        "0:PLDB_loans_rh": "num",
-        "0:PLDB_outstanding": "num",
-        "0:PLDB_overdue": "num",
-        "0:PLDB_pl": "signed",
-        "0:PLDB_imb": "yn",
-        "0:PLDB_imb_amt": "num",
-        "1:name": "text",
-        "1:loans": "num",
-        "1:addr": "area",
-        "0:PLDB_agm_date": "date",
-        "0:PLDB_agm_total": "num",
-        "0:PLDB_agm_present": "num"
-    },
-    "CCB": {
-        "0:c_functional": "yn",
-        "0:c_nonfunctional": "yn",
-        "0:c_liquidation": "yn",
-        "0:c_addr": "area",
-        "0:c_addr_ur": "radio",
-        "0:c_addr_house": "text",
-        "0:c_addr_street": "text",
-        "0:c_addr_locality": "text",
-        "0:c_addr_state": "text",
-        "0:c_addr_district": "text",
-        "0:c_addr_city": "text",
-        "0:c_addr_ward": "text",
-        "0:c_addr_pin": "text",
-        "0:c_president_name": "text",
-        "0:c_president_mobile": "tel",
-        "0:c_secretary_name": "text",
-        "0:c_secretary_mobile": "tel",
-        "0:c_charge": "radio",
-        "0:c_last_agm": "date",
-        "0:c_aud_fy": "fy",
-        "0:c_audit": "radio",
-        "0:c_own_bldg": "yn",
-        "0:CCB_op": "yn",
-        "0:CCB_rbi": "text",
-        "0:CCB_ho": "area",
-        "0:CCB_branches": "num",
-        "0:CCB_pacs": "num",
-        "0:CCB_aud_fy": "fy",
-        "0:CCB_audit": "radio",
-        "1:name": "text",
-        "1:addr": "area",
-        "0:CCB_agm_date": "date",
-        "0:CCB_agm_total": "num",
-        "0:CCB_agm_present": "num"
-    },
-    "BHANDAR": {
-        "0:c_functional": "yn",
-        "0:c_nonfunctional": "yn",
-        "0:c_liquidation": "yn",
-        "0:c_addr": "area",
-        "0:c_addr_ur": "radio",
-        "0:c_addr_house": "text",
-        "0:c_addr_street": "text",
-        "0:c_addr_locality": "text",
-        "0:c_addr_state": "text",
-        "0:c_addr_district": "text",
-        "0:c_addr_city": "text",
-        "0:c_addr_ward": "text",
-        "0:c_addr_pin": "text",
-        "0:c_president_name": "text",
-        "0:c_president_mobile": "tel",
-        "0:c_secretary_name": "text",
-        "0:c_secretary_mobile": "tel",
-        "0:c_charge": "radio",
-        "0:c_last_agm": "date",
-        "0:c_aud_fy": "fy",
-        "0:c_audit": "radio",
-        "0:c_own_bldg": "yn",
-        "0:BHANDAR_op": "yn",
-        "0:BHANDAR_op_date": "date",
-        "0:BHANDAR_op_no": "yn",
-        "0:BHANDAR_outlets": "num",
-        "0:BHANDAR_agm_date": "date",
-        "0:BHANDAR_agm_total": "num",
-        "0:BHANDAR_agm_present": "num",
-        "1:name": "text",
-        "1:ftype_other": "text",
-        "1:ftype": "radio",
-        "1:addr": "area"
-    }
-};
+        "PACS": {
+            "0:c_functional": "yn",
+            "0:c_nonfunctional": "yn",
+            "0:c_liquidation": "yn",
+            "0:c_addr": "area",
+            "0:c_addr_ur": "radio",
+            "0:c_addr_house": "text",
+            "0:c_addr_street": "text",
+            "0:c_addr_locality": "text",
+            "0:c_addr_state": "text",
+            "0:c_addr_district": "text",
+            "0:c_addr_city": "text",
+            "0:c_addr_ward": "text",
+            "0:c_addr_pin": "text",
+            "0:c_president_name": "text",
+            "0:c_president_mobile": "tel",
+            "0:c_secretary_name": "text",
+            "0:c_secretary_mobile": "tel",
+            "0:c_charge": "radio",
+            "0:c_last_agm": "date",
+            "0:c_aud_fy": "fy",
+            "0:c_audit": "radio",
+            "0:c_own_bldg": "yn",
+            "0:PACS_agm_date": "date",
+            "0:PACS_agm_total": "num",
+            "0:PACS_agm_present": "num",
+            "1:cap_other": "num",
+            "1:cap": "sel"
+        },
+        "KVSS": {
+            "0:c_functional": "yn",
+            "0:c_nonfunctional": "yn",
+            "0:c_liquidation": "yn",
+            "0:c_addr": "area",
+            "0:c_addr_ur": "radio",
+            "0:c_addr_house": "text",
+            "0:c_addr_street": "text",
+            "0:c_addr_locality": "text",
+            "0:c_addr_state": "text",
+            "0:c_addr_district": "text",
+            "0:c_addr_city": "text",
+            "0:c_addr_ward": "text",
+            "0:c_addr_pin": "text",
+            "0:c_president_name": "text",
+            "0:c_president_mobile": "tel",
+            "0:c_secretary_name": "text",
+            "0:c_secretary_mobile": "tel",
+            "0:c_charge": "radio",
+            "0:c_last_agm": "date",
+            "0:c_aud_fy": "fy",
+            "0:c_audit": "radio",
+            "0:c_own_bldg": "yn",
+            "0:KVSS_op": "yn",
+            "0:KVSS_agm_date": "date",
+            "0:KVSS_agm_total": "num",
+            "0:KVSS_agm_present": "num",
+            "1:ftype": "sel",
+            "1:cap": "num"
+        },
+        "PLDB": {
+            "0:c_functional": "yn",
+            "0:c_nonfunctional": "yn",
+            "0:c_liquidation": "yn",
+            "0:c_addr": "area",
+            "0:c_addr_ur": "radio",
+            "0:c_addr_house": "text",
+            "0:c_addr_street": "text",
+            "0:c_addr_locality": "text",
+            "0:c_addr_state": "text",
+            "0:c_addr_district": "text",
+            "0:c_addr_city": "text",
+            "0:c_addr_ward": "text",
+            "0:c_addr_pin": "text",
+            "0:c_president_name": "text",
+            "0:c_president_mobile": "tel",
+            "0:c_secretary_name": "text",
+            "0:c_secretary_mobile": "tel",
+            "0:c_charge": "radio",
+            "0:c_last_agm": "date",
+            "0:c_aud_fy": "fy",
+            "0:c_audit": "radio",
+            "0:c_own_bldg": "yn",
+            "0:PLDB_branches": "num",
+            "0:PLDB_loans_nfs": "num",
+            "0:PLDB_loans_fs": "num",
+            "0:PLDB_loans_rh": "num",
+            "0:PLDB_outstanding": "num",
+            "0:PLDB_overdue": "num",
+            "0:PLDB_pl": "signed",
+            "0:PLDB_imb": "yn",
+            "0:PLDB_imb_amt": "num",
+            "1:name": "text",
+            "1:loans": "num",
+            "1:addr": "area",
+            "0:PLDB_agm_date": "date",
+            "0:PLDB_agm_total": "num",
+            "0:PLDB_agm_present": "num"
+        },
+        "CCB": {
+            "0:c_functional": "yn",
+            "0:c_nonfunctional": "yn",
+            "0:c_liquidation": "yn",
+            "0:c_addr": "area",
+            "0:c_addr_ur": "radio",
+            "0:c_addr_house": "text",
+            "0:c_addr_street": "text",
+            "0:c_addr_locality": "text",
+            "0:c_addr_state": "text",
+            "0:c_addr_district": "text",
+            "0:c_addr_city": "text",
+            "0:c_addr_ward": "text",
+            "0:c_addr_pin": "text",
+            "0:c_president_name": "text",
+            "0:c_president_mobile": "tel",
+            "0:c_secretary_name": "text",
+            "0:c_secretary_mobile": "tel",
+            "0:c_charge": "radio",
+            "0:c_last_agm": "date",
+            "0:c_aud_fy": "fy",
+            "0:c_audit": "radio",
+            "0:c_own_bldg": "yn",
+            "0:CCB_op": "yn",
+            "0:CCB_rbi": "text",
+            "0:CCB_ho": "area",
+            "0:CCB_branches": "num",
+            "0:CCB_pacs": "num",
+            "0:CCB_aud_fy": "fy",
+            "0:CCB_audit": "radio",
+            "1:name": "text",
+            "1:addr": "area",
+            "0:CCB_agm_date": "date",
+            "0:CCB_agm_total": "num",
+            "0:CCB_agm_present": "num"
+        },
+        "BHANDAR": {
+            "0:c_functional": "yn",
+            "0:c_nonfunctional": "yn",
+            "0:c_liquidation": "yn",
+            "0:c_addr": "area",
+            "0:c_addr_ur": "radio",
+            "0:c_addr_house": "text",
+            "0:c_addr_street": "text",
+            "0:c_addr_locality": "text",
+            "0:c_addr_state": "text",
+            "0:c_addr_district": "text",
+            "0:c_addr_city": "text",
+            "0:c_addr_ward": "text",
+            "0:c_addr_pin": "text",
+            "0:c_president_name": "text",
+            "0:c_president_mobile": "tel",
+            "0:c_secretary_name": "text",
+            "0:c_secretary_mobile": "tel",
+            "0:c_charge": "radio",
+            "0:c_last_agm": "date",
+            "0:c_aud_fy": "fy",
+            "0:c_audit": "radio",
+            "0:c_own_bldg": "yn",
+            "0:BHANDAR_op": "yn",
+            "0:BHANDAR_op_date": "date",
+            "0:BHANDAR_op_no": "yn",
+            "0:BHANDAR_outlets": "num",
+            "0:BHANDAR_agm_date": "date",
+            "0:BHANDAR_agm_total": "num",
+            "0:BHANDAR_agm_present": "num",
+            "1:name": "text",
+            "1:ftype_other": "text",
+            "1:ftype": "radio",
+            "1:addr": "area"
+        }
+    };
     // Address master from the supplied 21 December form, separate from login district.
     var addressMaster = {
-    "Rajasthan": {
-        "Ajmer": [
-            "Ajmer",
-            "Kishangarh",
-            "Pushkar"
-        ],
-        "Alwar": [
-            "Alwar",
-            "Rajgarh",
-            "Ramgarh"
-        ],
-        "Balotra": [
-            "Balotra",
-            "Pachpadra"
-        ],
-        "Banswara": [
-            "Banswara",
-            "Garhi"
-        ],
-        "Baran": [
-            "Baran",
-            "Chhabra",
-            "Atru"
-        ],
-        "Barmer": [
-            "Barmer",
-            "Chohtan"
-        ],
-        "Beawar": [
-            "Beawar",
-            "Masuda"
-        ],
-        "Bharatpur": [
-            "Bharatpur",
-            "Bayana",
-            "Nadbai"
-        ],
-        "Bhilwara": [
-            "Bhilwara",
-            "Gulabpura",
-            "Shahpura"
-        ],
-        "Bikaner": [
-            "Bikaner",
-            "Nokha",
-            "Deshnoke"
-        ],
-        "Bundi": [
-            "Bundi",
-            "Keshoraipatan",
-            "Hindoli"
-        ],
-        "Chittorgarh": [
-            "Chittorgarh",
-            "Nimbahera",
-            "Kapasan",
-            "Begun",
-            "Rawatbhata"
-        ],
-        "Churu": [
-            "Churu",
-            "Sardarshahar",
-            "Ratangarh",
-            "Sujangarh"
-        ],
-        "Dausa": [
-            "Dausa",
-            "Lalsot",
-            "Bandikui"
-        ],
-        "Deeg": [
-            "Deeg",
-            "Kaman",
-            "Nagar"
-        ],
-        "Dholpur": [
-            "Dholpur",
-            "Bari",
-            "Rajakhera"
-        ],
-        "Didwana-Kuchaman": [
-            "Didwana",
-            "Kuchaman City",
-            "Ladnun"
-        ],
-        "Dungarpur": [
-            "Dungarpur",
-            "Sagwara",
-            "Aspur"
-        ],
-        "Hanumangarh": [
-            "Hanumangarh",
-            "Nohar",
-            "Bhadra"
-        ],
-        "Jaipur": [
-            "Jaipur",
-            "Chomu",
-            "Amer"
-        ],
-        "Jaisalmer": [
-            "Jaisalmer",
-            "Pokaran"
-        ],
-        "Jalore": [
-            "Jalore",
-            "Bhinmal",
-            "Sanchore"
-        ],
-        "Jhalawar": [
-            "Jhalawar",
-            "Jhalrapatan",
-            "Bhawani Mandi"
-        ],
-        "Jhunjhunu": [
-            "Jhunjhunu",
-            "Nawalgarh",
-            "Khetri",
-            "Chirawa"
-        ],
-        "Jodhpur": [
-            "Jodhpur",
-            "Bilara",
-            "Bhopalgarh"
-        ],
-        "Karauli": [
-            "Karauli",
-            "Hindaun City",
-            "Sapotra"
-        ],
-        "Khairthal-Tijara": [
-            "Khairthal",
-            "Tijara",
-            "Bhiwadi"
-        ],
-        "Kota": [
-            "Kota",
-            "Ramganj Mandi",
-            "Sangod"
-        ],
-        "Kotputli-Behror": [
-            "Kotputli",
-            "Behror"
-        ],
-        "Nagaur": [
-            "Nagaur",
-            "Merta City"
-        ],
-        "Pali": [
-            "Pali",
-            "Sojat",
-            "Sumerpur"
-        ],
-        "Phalodi": [
-            "Phalodi"
-        ],
-        "Pratapgarh": [
-            "Pratapgarh",
-            "Dhariyawad",
-            "Arnod"
-        ],
-        "Rajsamand": [
-            "Rajsamand",
-            "Nathdwara",
-            "Kankroli"
-        ],
-        "Salumbar": [
-            "Salumbar",
-            "Sarada"
-        ],
-        "Sawai Madhopur": [
-            "Sawai Madhopur",
-            "Gangapur City",
-            "Bonli"
-        ],
-        "Sikar": [
-            "Sikar",
-            "Fatehpur",
-            "Neem Ka Thana",
-            "Lakshmangarh"
-        ],
-        "Sirohi": [
-            "Sirohi",
-            "Abu Road",
-            "Mount Abu"
-        ],
-        "Sri Ganganagar": [
-            "Sri Ganganagar",
-            "Suratgarh",
-            "Anupgarh",
-            "Padampur"
-        ],
-        "Tonk": [
-            "Tonk",
-            "Deoli",
-            "Malpura"
-        ],
-        "Udaipur": [
-            "Udaipur",
-            "Kherwara",
-            "Vallabhnagar"
-        ]
-    }
-};
-    $scope.AddressLists = {state: Object.keys(addressMaster), district: [], city: []};
+        "Rajasthan": {
+            "Ajmer": [
+                "Ajmer",
+                "Kishangarh",
+                "Pushkar"
+            ],
+            "Alwar": [
+                "Alwar",
+                "Rajgarh",
+                "Ramgarh"
+            ],
+            "Balotra": [
+                "Balotra",
+                "Pachpadra"
+            ],
+            "Banswara": [
+                "Banswara",
+                "Garhi"
+            ],
+            "Baran": [
+                "Baran",
+                "Chhabra",
+                "Atru"
+            ],
+            "Barmer": [
+                "Barmer",
+                "Chohtan"
+            ],
+            "Beawar": [
+                "Beawar",
+                "Masuda"
+            ],
+            "Bharatpur": [
+                "Bharatpur",
+                "Bayana",
+                "Nadbai"
+            ],
+            "Bhilwara": [
+                "Bhilwara",
+                "Gulabpura",
+                "Shahpura"
+            ],
+            "Bikaner": [
+                "Bikaner",
+                "Nokha",
+                "Deshnoke"
+            ],
+            "Bundi": [
+                "Bundi",
+                "Keshoraipatan",
+                "Hindoli"
+            ],
+            "Chittorgarh": [
+                "Chittorgarh",
+                "Nimbahera",
+                "Kapasan",
+                "Begun",
+                "Rawatbhata"
+            ],
+            "Churu": [
+                "Churu",
+                "Sardarshahar",
+                "Ratangarh",
+                "Sujangarh"
+            ],
+            "Dausa": [
+                "Dausa",
+                "Lalsot",
+                "Bandikui"
+            ],
+            "Deeg": [
+                "Deeg",
+                "Kaman",
+                "Nagar"
+            ],
+            "Dholpur": [
+                "Dholpur",
+                "Bari",
+                "Rajakhera"
+            ],
+            "Didwana-Kuchaman": [
+                "Didwana",
+                "Kuchaman City",
+                "Ladnun"
+            ],
+            "Dungarpur": [
+                "Dungarpur",
+                "Sagwara",
+                "Aspur"
+            ],
+            "Hanumangarh": [
+                "Hanumangarh",
+                "Nohar",
+                "Bhadra"
+            ],
+            "Jaipur": [
+                "Jaipur",
+                "Chomu",
+                "Amer"
+            ],
+            "Jaisalmer": [
+                "Jaisalmer",
+                "Pokaran"
+            ],
+            "Jalore": [
+                "Jalore",
+                "Bhinmal",
+                "Sanchore"
+            ],
+            "Jhalawar": [
+                "Jhalawar",
+                "Jhalrapatan",
+                "Bhawani Mandi"
+            ],
+            "Jhunjhunu": [
+                "Jhunjhunu",
+                "Nawalgarh",
+                "Khetri",
+                "Chirawa"
+            ],
+            "Jodhpur": [
+                "Jodhpur",
+                "Bilara",
+                "Bhopalgarh"
+            ],
+            "Karauli": [
+                "Karauli",
+                "Hindaun City",
+                "Sapotra"
+            ],
+            "Khairthal-Tijara": [
+                "Khairthal",
+                "Tijara",
+                "Bhiwadi"
+            ],
+            "Kota": [
+                "Kota",
+                "Ramganj Mandi",
+                "Sangod"
+            ],
+            "Kotputli-Behror": [
+                "Kotputli",
+                "Behror"
+            ],
+            "Nagaur": [
+                "Nagaur",
+                "Merta City"
+            ],
+            "Pali": [
+                "Pali",
+                "Sojat",
+                "Sumerpur"
+            ],
+            "Phalodi": [
+                "Phalodi"
+            ],
+            "Pratapgarh": [
+                "Pratapgarh",
+                "Dhariyawad",
+                "Arnod"
+            ],
+            "Rajsamand": [
+                "Rajsamand",
+                "Nathdwara",
+                "Kankroli"
+            ],
+            "Salumbar": [
+                "Salumbar",
+                "Sarada"
+            ],
+            "Sawai Madhopur": [
+                "Sawai Madhopur",
+                "Gangapur City",
+                "Bonli"
+            ],
+            "Sikar": [
+                "Sikar",
+                "Fatehpur",
+                "Neem Ka Thana",
+                "Lakshmangarh"
+            ],
+            "Sirohi": [
+                "Sirohi",
+                "Abu Road",
+                "Mount Abu"
+            ],
+            "Sri Ganganagar": [
+                "Sri Ganganagar",
+                "Suratgarh",
+                "Anupgarh",
+                "Padampur"
+            ],
+            "Tonk": [
+                "Tonk",
+                "Deoli",
+                "Malpura"
+            ],
+            "Udaipur": [
+                "Udaipur",
+                "Kherwara",
+                "Vallabhnagar"
+            ]
+        }
+    };
+    $scope.AddressLists = { state: Object.keys(addressMaster), district: [], city: [] };
     $scope.AddressChanged = function (level) {
         var obj = $scope.institution;
         if (level === "state") obj.c_addr_district = "";
@@ -1648,9 +1692,9 @@ InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http,
         var districts = addressMaster[obj.c_addr_state] || {};
         $scope.AddressLists.district = Object.keys(districts);
         $scope.AddressLists.city = (districts[obj.c_addr_district] || []).slice();
-        if (obj.c_addr_district && $scope.AddressLists.district.indexOf(obj.c_addr_district)<0)
+        if (obj.c_addr_district && $scope.AddressLists.district.indexOf(obj.c_addr_district) < 0)
             $scope.AddressLists.district.push(obj.c_addr_district);
-        if (obj.c_addr_city && $scope.AddressLists.city.indexOf(obj.c_addr_city)<0)
+        if (obj.c_addr_city && $scope.AddressLists.city.indexOf(obj.c_addr_city) < 0)
             $scope.AddressLists.city.push(obj.c_addr_city);
     };
 
