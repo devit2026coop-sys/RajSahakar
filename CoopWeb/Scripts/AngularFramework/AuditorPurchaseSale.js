@@ -168,7 +168,7 @@ MasterMod.controller("auditorPurchaseSaleCtrl", function ($scope, $http) {
 
         // Get Parent Items
         var parentItems = data.filter(function (item) {
-            return item.ParentItemId == null;
+            return (item.ParentItemId == null || item.ParentItemId == 0);
         });
 
         // Create Parent-Child Structure
@@ -251,7 +251,7 @@ MasterMod.controller("auditorPurchaseSaleCtrl", function ($scope, $http) {
 
     //    return total;
     //};
-     
+
     $scope.getColumnTotal = function (columnName) {
 
         var total = 0;

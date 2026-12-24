@@ -2488,40 +2488,19 @@ namespace Cooperative.Models
             try
             {
                 objDBAccess.OpenConnection();
-
-                SqlCommand cmd = objDBAccess.CreateCommand(
-                    "USP_GetAuditAccountHeaderMaster",
-                    DBFactoryCommandType.PROCEDURE_COMMAND);
-
-
-
-                objDBAccess.AddParameterToCommand(
-                    "@TabId",
-                    DBFactoryParameterType.Int,
-                    tabId.HasValue ? (object)tabId.Value : DBNull.Value);
-
-                objDBAccess.AddParameterToCommand(
-                    "@KVSSId",
-                    DBFactoryParameterType.Int,
-                    kvssId.HasValue ? (object)kvssId.Value : DBNull.Value);
-
-                objDBAccess.AddParameterToCommand(
-                    "@FinancialYear",
-                    DBFactoryParameterType.VARCHAR,
-                    string.IsNullOrEmpty(financialYear)
-                        ? (object)DBNull.Value
-                        : financialYear);
-
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_GetAuditAccountHeaderMaster", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@TabId", DBFactoryParameterType.Int, tabId.HasValue ? (object)tabId.Value : DBNull.Value);
+                objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.Int, kvssId.HasValue ? (object)kvssId.Value : DBNull.Value);
+                objDBAccess.AddParameterToCommand("@FinancialYear", DBFactoryParameterType.VARCHAR, string.IsNullOrEmpty(financialYear) ? (object)DBNull.Value : financialYear);
                 ds = objDBAccess.GetDataSet();
             }
             catch (Exception ex)
             {
-                objILogger.ErrorHandle(
-                    new ErrorLogEntity()
-                    {
-                        PageName = "Cooperative.Models.AuditorModel",
-                        FunctionName = "GetAuditAccountHeaderMasterData()"
-                    }, ex);
+                objILogger.ErrorHandle(new ErrorLogEntity()
+                {
+                    PageName = "Cooperative.Models.AuditorModel",
+                    FunctionName = "GetAuditAccountHeaderMasterData()"
+                }, ex);
             }
             finally
             {
@@ -3191,31 +3170,17 @@ namespace Cooperative.Models
         }
 
         // Other Provision 
-        public DataSet GetAuditOtherProvision(int kvssId,
-    string financialYear)
+        public DataSet GetAuditOtherProvision(int kvssId, string financialYear)
         {
             DataSet ds = new DataSet();
-
             DBFactoryMSSQL objDBAccess = new DBFactoryMSSQL();
 
             try
             {
                 objDBAccess.OpenConnection();
-
-                objDBAccess.CreateCommand(
-                    "USP_GetAuditOtherProvision",
-                    DBFactoryCommandType.PROCEDURE_COMMAND);
-
-                objDBAccess.AddParameterToCommand(
-                    "@KVSSId",
-                    DBFactoryParameterType.Int,
-                    kvssId);
-
-                objDBAccess.AddParameterToCommand(
-                    "@FinancialYear",
-                    DBFactoryParameterType.VARCHAR,
-                    financialYear);
-
+                objDBAccess.CreateCommand("USP_GetAuditOtherProvision", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.Int, kvssId);
+                objDBAccess.AddParameterToCommand("@FinancialYear", DBFactoryParameterType.VARCHAR, financialYear);
                 ds = objDBAccess.GetDataSet();
             }
             catch (Exception ex)
@@ -3238,62 +3203,20 @@ namespace Cooperative.Models
 
 
 
-        public DataTable SaveAuditOtherProvision(AuditorOtherProvisionSaveRequest request, long userId)
+        public DataSet SaveAuditOtherProvision(AuditorOtherProvisionSaveRequest model)
         {
-            DataTable dt = new DataTable();
+            DataSet ds = new DataSet();
             try
             {
                 objDBAccess.OpenConnection();
                 SqlCommand cmd = objDBAccess.CreateCommand("USP_Save_AuditOtherProvision", DBFactoryCommandType.PROCEDURE_COMMAND);
-                objDBAccess.AddParameterToCommand("@Id", DBFactoryParameterType.Int, request.Id);
-                objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.Int, request.KVSSId);
-                objDBAccess.AddParameterToCommand("@FinancialYear", DBFactoryParameterType.VARCHAR, request.FinancialYear);
-                objDBAccess.AddParameterToCommand("@HeaderId", DBFactoryParameterType.Int, request.HeaderId); objDBAccess.AddParameterToCommand(
-                    "@Provision",
-                    DBFactoryParameterType.Float,
-                    request.Provision);
-
-                objDBAccess.AddParameterToCommand(
-                    "@ProvisionForAuditFees",
-                    DBFactoryParameterType.Float,
-                    request.ProvisionForAuditFees);
-
-                objDBAccess.AddParameterToCommand(
-                    "@ProvisionForTaxes",
-                    DBFactoryParameterType.Float,
-                    request.ProvisionForTaxes);
-
-                objDBAccess.AddParameterToCommand(
-                    "@ProvisionForGratuity",
-                    DBFactoryParameterType.Float,
-                    request.ProvisionForGratuity);
-
-                objDBAccess.AddParameterToCommand(
-                    "@PLLeaveEncashmentProvision",
-                    DBFactoryParameterType.Float,
-                    request.PLLeaveEncashmentProvision);
-
-                objDBAccess.AddParameterToCommand(
-                    "@ProvisionForBadDebts",
-                    DBFactoryParameterType.Float,
-                    request.ProvisionForBadDebts);
-
-                objDBAccess.AddParameterToCommand(
-                    "@ProvisionForOverdueInterest",
-                    DBFactoryParameterType.Float,
-                    request.ProvisionForOverdueInterest);
-
-                objDBAccess.AddParameterToCommand(
-                    "@IsDraft",
-                    DBFactoryParameterType.Int,
-                    request.IsDraft ? 1 : 0);
-
-                objDBAccess.AddParameterToCommand(
-                    "@UserId",
-                    DBFactoryParameterType.BigInt,
-                    userId);
-
-                dt = objDBAccess.GetTable();
+                objDBAccess.AddParameterToCommand("@JsonData", DBFactoryParameterType.NVarchar, model.JsonData);
+                objDBAccess.AddParameterToCommand("@CreatedBy", DBFactoryParameterType.Float, _LoggedInUser.UserId);
+                objDBAccess.AddParameterToCommand("@IsPermanent", DBFactoryParameterType.Int, model.IsPermanent);
+                objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.BigInt, model.KVSSId);
+                objDBAccess.AddParameterToCommand("@FinYearId", DBFactoryParameterType.NVarchar, model.FinYearId);
+                objDBAccess.AddParameterToCommand("@TabNo", DBFactoryParameterType.NVarchar, model.TabNo);
+                ds = objDBAccess.GetDataSet();
             }
             catch (Exception ex)
             {
@@ -3309,7 +3232,7 @@ namespace Cooperative.Models
                 objDBAccess.CloseConnection();
             }
 
-            return dt;
+            return ds;
         }
         #region Added By Narpat Kumawat MPR Audit       
 

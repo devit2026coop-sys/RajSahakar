@@ -1124,7 +1124,11 @@ namespace Cooperative.Controllers
         }
         public ActionResult Auditorotherprovision(int TabId = 12)
         {
-            ViewBag.SelectedTabId = TabId;
+            if (Convert.ToInt32(Session["KVSSId"] ?? 0) == 0 && string.IsNullOrEmpty(Convert.ToString(Session["FinancialYear"])))
+            {
+                TempData["Message"] = "Please select KVSS and Financial Year first.";
+            }
+            TempData["TabNo"] = TabId;
             ViewBag.AccountTabs = _auditorService.GetAuditorTabsList("AUDITOR", "Auditorotherprovision", "Other Provision");
             return View();
         }
@@ -2185,176 +2189,233 @@ namespace Cooperative.Controllers
 
         // Other provision
 
-        public JsonResult GetAuditOtherProvision(int? kvssId, string financialYear)
+        public JsonResult GetAuditOtherProvision()
         {
+
+            var response = new APIResponce();
+
             try
             {
-                // =====================================
-                // 1. Get KVSSId from Session
-                // =====================================
-                if (Session["KVSSId"] == null &&
-                    kvssId.HasValue && kvssId.Value > 0)
-                {
-                    Session["KVSSId"] = kvssId.Value;
-                }
+                int KVSSId = Convert.ToInt32(Session["KVSSId"] ?? 0);
+                string FinancialYearName = Convert.ToString(Session["FinancialYear"]);
 
-                if (!kvssId.HasValue || kvssId.Value <= 0)
-                {
-                    kvssId = Session["KVSSId"] != null
-                        ? Convert.ToInt32(Session["KVSSId"])
-                        : (int?)null;
-                }
+                string AuditKVSSName = "";
+                string result = "[]";
 
-                if (!kvssId.HasValue || kvssId.Value <= 0)
+                if (KVSSId > 0 && !string.IsNullOrWhiteSpace(FinancialYearName))
                 {
-                    return Json(new
+                    var dt = _societyService.ServiceGetSocietyNameById(KVSSId);
+                    if (dt != null && dt.Rows.Count > 0)
                     {
-                        Status = 0,
-                        Message = "Please select KVSS society."
-                    }, JsonRequestBehavior.AllowGet);
-                }
-
-                // =====================================
-                // 2. Validate Financial Year
-                // =====================================
-                if (string.IsNullOrWhiteSpace(financialYear))
-                {
-                    return Json(new
+                        AuditKVSSName = Convert.ToString(dt.Rows[0]["SocietyName"]);
+                    }
+                    var ds = _auditorService.GetAuditOtherProvision(KVSSId, FinancialYearName);
+                    if (ds != null && ds.Tables.Count > 0)
                     {
-                        Status = 0,
-                        Message = "Financial Year is required."
-                    }, JsonRequestBehavior.AllowGet);
-                }
-
-                // =====================================
-                // 3. Get Other Provision Records
-                // =====================================
-                DataSet ds = new AuditorModel()
-                    .GetAuditOtherProvision(
-                        kvssId.Value,
-                        financialYear);
-
-                var provisionList = new List<object>();
-
-                // =====================================
-                // 4. Result Set: Other Provision Details
-                // =====================================
-                if (ds != null &&
-                    ds.Tables.Count > 0)
-                {
-                    DataTable dt = ds.Tables[0];
-
-                    foreach (DataRow row in dt.Rows)
-                    {
-                        provisionList.Add(new
-                        {
-                            HeaderId = Convert.ToInt32(row["HeaderId"]),
-
-                            ParentHeaderId = row["ParentHeaderId"] == DBNull.Value
-                                ? 0
-                                : Convert.ToInt32(row["ParentHeaderId"]),
-
-                            HeaderCode = Convert.ToString(row["HeaderCode"]),
-
-                            HeaderNameHindi = Convert.ToString(row["HeaderNameHindi"]),
-
-                            HeaderNameEnglish = Convert.ToString(row["HeaderNameEnglish"]),
-
-                            OtherProvisionId = Convert.ToInt64(row["Id"]),
-
-                            Provision = Convert.ToDecimal(row["Provision"]),
-
-                            ProvisionForAuditFees =
-                                Convert.ToDecimal(row["ProvisionForAuditFees"]),
-
-                            ProvisionForTaxes =
-                                Convert.ToDecimal(row["ProvisionForTaxes"]),
-
-                            ProvisionForGratuity =
-                                Convert.ToDecimal(row["ProvisionForGratuity"]),
-
-                            PLLeaveEncashmentProvision =
-                                Convert.ToDecimal(row["PLLeaveEncashmentProvision"]),
-
-                            OtherProvisions =
-                                Convert.ToDecimal(row["OtherProvisions"]),
-
-                            IsDraft = Convert.ToBoolean(row["IsDraft"]),
-
-                            HierarchyLevel = Convert.ToInt32(row["HierarchyLevel"])
-                        });
+                        result = COMMON_FUNCTION.DataTableToJSONString(ds.Tables[0]);
                     }
                 }
 
-                return Json(new
+                response.Data = new
                 {
-                    Status = 1,
-                    Message = "Other Provision records fetched successfully.",
-                    Data = provisionList
-                }, JsonRequestBehavior.AllowGet);
+                    societyDetail = new
+                    {
+                        AuditKVSSName,
+                        FinancialYearName,
+                        KVSSId
+                    },
+                    auditorData = result
+                };
+
+                response.Status = "200";
+                response.Message = "Success";
             }
             catch (Exception ex)
             {
-                // Log ex here if your project has a logging mechanism
-
-                return Json(new
-                {
-                    Status = 0,
-                    Message = "Unable to fetch Other Provision records."
-                }, JsonRequestBehavior.AllowGet);
+                response.Status = "500";
+                response.Message = "Internal Server Error.";
             }
+
+            return Json(new { Result = response }, JsonRequestBehavior.AllowGet);
+
+
+
+
+
+            //try
+            //{
+
+            //    int KVSSId = Convert.ToInt32(Session["KVSSId"] ?? 0);
+            //    string FinancialYearName = Convert.ToString(Session["FinancialYear"]);
+
+            //    if (Session["KVSSId"] == null && kvssId.HasValue && kvssId.Value > 0)
+            //    {
+            //        Session["KVSSId"] = kvssId.Value;
+            //    }
+
+            //    if (!kvssId.HasValue || kvssId.Value <= 0)
+            //    {
+            //        kvssId = Session["KVSSId"] != null
+            //            ? Convert.ToInt32(Session["KVSSId"])
+            //            : (int?)null;
+            //    }
+
+            //    if (!kvssId.HasValue || kvssId.Value <= 0)
+            //    {
+            //        return Json(new
+            //        {
+            //            Status = 0,
+            //            Message = "Please select KVSS society."
+            //        }, JsonRequestBehavior.AllowGet);
+            //    }
+
+            //    // =====================================
+            //    // 2. Validate Financial Year
+            //    // =====================================
+            //    if (string.IsNullOrWhiteSpace(financialYear))
+            //    {
+            //        return Json(new
+            //        {
+            //            Status = 0,
+            //            Message = "Financial Year is required."
+            //        }, JsonRequestBehavior.AllowGet);
+            //    }
+
+            //    // =====================================
+            //    // 3. Get Other Provision Records
+            //    // =====================================
+            //    DataSet ds = new AuditorModel().GetAuditOtherProvision(kvssId.Value, financialYear);
+            //    var provisionList = new List<object>();
+
+            //    // =====================================
+            //    // 4. Result Set: Other Provision Details
+            //    // =====================================
+            //    if (ds != null && ds.Tables.Count > 0)
+            //    {
+            //        DataTable dt = ds.Tables[0];
+            //        foreach (DataRow row in dt.Rows)
+            //        {
+            //            provisionList.Add(new
+            //            {
+            //                HeaderId = Convert.ToInt32(row["HeaderId"]),
+            //                ParentHeaderId = row["ParentHeaderId"] == DBNull.Value ? 0 : Convert.ToInt32(row["ParentHeaderId"]),
+            //                HeaderCode = Convert.ToString(row["HeaderCode"]),
+            //                HeaderNameHindi = Convert.ToString(row["HeaderNameHindi"]),
+            //                HeaderNameEnglish = Convert.ToString(row["HeaderNameEnglish"]),
+            //                OtherProvisionId = Convert.ToInt64(row["Id"]),
+            //                ProvisionAmt = Convert.ToDecimal(row["ProvisionAmt"]),
+            //                //ProvisionForAuditFees = Convert.ToDecimal(row["ProvisionForAuditFees"]),
+            //                //ProvisionForTaxes = Convert.ToDecimal(row["ProvisionForTaxes"]),
+            //                //ProvisionForGratuity = Convert.ToDecimal(row["ProvisionForGratuity"]),
+            //                //PLLeaveEncashmentProvision = Convert.ToDecimal(row["PLLeaveEncashmentProvision"]),
+            //                //OtherProvisions = Convert.ToDecimal(row["OtherProvisions"]),
+            //                //IsDraft = Convert.ToBoolean(row["IsDraft"]),
+            //                HierarchyLevel = Convert.ToInt32(row["HierarchyLevel"])
+            //            });
+            //        }
+            //    }
+
+            //    return Json(new
+            //    {
+            //        Status = 1,
+            //        Message = "Other Provision records fetched successfully.",
+            //        Data = provisionList
+            //    }, JsonRequestBehavior.AllowGet);
+            //}
+            //catch (Exception ex)
+            //{
+            //    // Log ex here if your project has a logging mechanism
+
+            //    return Json(new
+            //    {
+            //        Status = 0,
+            //        Message = "Unable to fetch Other Provision records."
+            //    }, JsonRequestBehavior.AllowGet);
+            //}
         }
+
+        //[HttpPost]
+        //public JsonResult SaveAuditOtherProvisionOld(AuditorOtherProvisionSaveRequest request)
+        //{
+        //    try
+        //    {
+        //        if (request == null || request.KVSSId <= 0 || request.HeaderId <= 0 || string.IsNullOrWhiteSpace(request.FinancialYear))
+        //        {
+        //            return Json(new
+        //            {
+        //                Status = 0,
+        //                Message = "Required information is missing."
+        //            });
+        //        }
+
+        //        long userId = Convert.ToInt64(Session["UserId"]);
+        //        AuditorModel objModel = new AuditorModel();
+        //        DataTable dt = objModel.SaveAuditOtherProvision(request);
+        //        if (dt != null && dt.Rows.Count > 0)
+        //        {
+        //            return Json(new
+        //            {
+        //                Status = Convert.ToInt32(dt.Rows[0]["Status"]),
+        //                Message = Convert.ToString(dt.Rows[0]["Message"]),
+        //                OtherProvisionId = Convert.ToInt32(dt.Rows[0]["OtherProvisionId"])
+        //            });
+        //        }
+
+        //        return Json(new
+        //        {
+        //            Status = 0,
+        //            Message = "Unable to save Other Provision."
+        //        });
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return Json(new
+        //        {
+        //            Status = 0,
+        //            Message = "Error while saving Other Provision."
+        //        });
+        //    }
+        //}
+
 
         [HttpPost]
-        public JsonResult SaveAuditOtherProvision(AuditorOtherProvisionSaveRequest request)
+        public JsonResult SaveAuditOtherProvision(AuditorOtherProvisionSaveRequest requestData)
         {
+            var response = new APIResponce();
+
             try
             {
-                if (request == null ||
-                    request.KVSSId <= 0 ||
-                    request.HeaderId <= 0 ||
-                    string.IsNullOrWhiteSpace(request.FinancialYear))
+                if (requestData == null)
                 {
-                    return Json(new
-                    {
-                        Status = 0,
-                        Message = "Required information is missing."
-                    });
+                    response.Status = "400";
+                    response.Message = "No data found.";
+                    return Json(new { Result = response });
                 }
 
-                long userId = Convert.ToInt64(Session["UserId"]);
-                AuditorModel objModel = new AuditorModel();
-                DataTable dt = objModel.SaveAuditOtherProvision(
-                    request,
-                    userId);
-
-                if (dt != null && dt.Rows.Count > 0)
+                var ds = _auditorService.SaveAuditOtherProvision(requestData);
+                if (ds != null && ds.Tables.Count > 0)
                 {
-                    return Json(new
+                    response.Data = new
                     {
-                        Status = Convert.ToInt32(dt.Rows[0]["Status"]),
-                        Message = Convert.ToString(dt.Rows[0]["Message"]),
-                        OtherProvisionId = Convert.ToInt32(
-                            dt.Rows[0]["OtherProvisionId"])
-                    });
+                        resData = COMMON_FUNCTION.DataTableToJSONString(ds.Tables[0])
+                    };
+                    response.Status = "200";
+                    response.Message = "Success";
                 }
-
-                return Json(new
+                else
                 {
-                    Status = 0,
-                    Message = "Unable to save Other Provision."
-                });
+                    response.Status = "500";
+                    response.Message = "Data not saved.";
+                }
             }
             catch (Exception ex)
             {
-                return Json(new
-                {
-                    Status = 0,
-                    Message = "Error while saving Other Provision."
-                });
+                response.Status = "500";
+                response.Message = ex.Message;
             }
-        }
 
+            return Json(new { Result = response });
+        }
 
         #region Added By Narpat Kumawat Audit MPR Pages
 
@@ -2874,7 +2935,7 @@ namespace Cooperative.Controllers
                     return Json(new { Result = response });
                 }
 
-                var ds = _auditorService.IsCheckAuditIncomeExpensesBalance(KVSSId,FinYear);
+                var ds = _auditorService.IsCheckAuditIncomeExpensesBalance(KVSSId, FinYear);
                 if (ds != null && ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0)
                 {
                     response.Data = new
