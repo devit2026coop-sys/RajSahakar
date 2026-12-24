@@ -20,29 +20,62 @@ app.controller('auditorotherprovisionCtrl', function ($scope, $http) {
 
         IsDraft: false
     };
-
     $scope.ProvisionList = [];
-    //$scope.SelectedTabId = 12;
-    // Initialize form
-    $scope.Initialize = function (kvssId, financialYear) {
 
-        $scope.ProvisionData.KVSSId = parseInt(kvssId) || 0;
-        $scope.ProvisionData.FinancialYear =
-            (financialYear || '').trim();
+    $scope.KVSSName = "";
+    $scope.FinYearName = "";
+    $scope.KVSSId = 0;
+    $scope.RedirectPage = "";
+    $scope.SelectedTabId = 0;
+    // on page load
+    $scope.OnPageLoad = function () {
+        $scope._language = 'en-us';
 
-        if (!$scope.ProvisionData.KVSSId ||
-            !$scope.ProvisionData.FinancialYear) {
+        if (_language == 'en-us') {
+            $http.get(SiteUrl + "/Translations/Translation_EN.json").success(function (data, status) {
+                $scope.translation = data;
+            }).error(function (data, status) {
+                alert("Error while translation");
+            });
+        }
+        else {
+            $http.get(SiteUrl + "/Translations/Translation_HI.json").success(function (data, status) {
+                $scope.translation = data;
+            }).error(function (data, status) {
+                alert("Error while translation");
+            });
 
-            alert('KVSS Society or Financial Year is missing.');
-            return;
+        }
+        $scope.SelectedTabId = $(".SelectedTabId").val();
+        $scope.RedirectPage = $("#hdnAlert").val();
+        if ($scope.RedirectPage != null && $scope.RedirectPage != "") {
+            ShowOkMessage("Warning", $scope.RedirectPage, function () {
+                setTimeout(function () {
+                    window.location.href = SiteUrl + 'Auditor/AuditorEquityLiabilities';
+                }, 5000);
+            });
         }
 
+        //$scope.GetMasterHeadingData();
         $scope.GetOtherProvision();
     };
 
+    // Initialize form
+    //$scope.Initialize = function (kvssId, financialYear) {
+    //    $scope.ProvisionData.KVSSId = parseInt(kvssId) || 0;
+    //    $scope.ProvisionData.FinancialYear = (financialYear || '').trim();
+
+    //    if (!$scope.ProvisionData.KVSSId || !$scope.ProvisionData.FinancialYear) {
+    //        alert('KVSS Society or Financial Year is missing.');
+    //        return;
+    //    }
+    //    $scope.SelectedTabId = $(".SelectedTabId").val();
+    //    $scope.GetOtherProvision();
+    //};
+
 
     // GET OTHER PROVISION
-    $scope.GetOtherProvision = function () {
+    $scope.GetOtherProvisionByMonojSir = function () {
 
         $('.se-pre-con').show();
 
@@ -144,15 +177,31 @@ app.controller('auditorotherprovisionCtrl', function ($scope, $http) {
             alert('Error while loading Other Provision records.');
         });
     };
-
-
-    // PREPARE SAVE DATA
+    $scope.GetOtherProvision = function () {
+        $('.se-pre-con').show();
+        $http.post(SiteUrl + 'Auditor/GetAuditOtherProvision').then(function (res) {
+            $('.se-pre-con').hide();
+            if (res.data.Result.Data && res.data.Result.Data.auditorData) {
+                $scope.ProvisionList = JSON.parse(res.data.Result.Data.auditorData);
+                if (res.data.Result.Data.societyDetail) {
+                    $scope.KVSSName = res.data.Result.Data.societyDetail.AuditKVSSName;
+                    $scope.FinYearName = res.data.Result.Data.societyDetail.FinancialYearName;
+                    $scope.KVSSId = res.data.Result.Data.societyDetail.KVSSId;
+                }
+            }
+            else {
+                $scope.ProvisionList = [];
+                alert(response.data.Message || 'Unable to fetch Other Provision records.');
+            }
+        }, function (error) {
+            $('.se-pre-con').hide();
+            console.log(error);
+            alert('Error while loading Other Provision records.');
+        });
+    };
     $scope.GetSaveData = function (isDraft) {
-
         var data = $scope.ProvisionData;
-
-        var auditFees =
-            parseFloat(data.ProvisionForAuditFees) || 0;
+        var auditFees = parseFloat(data.ProvisionForAuditFees) || 0;
 
         var taxes =
             parseFloat(data.ProvisionForTaxes) || 0;
@@ -190,10 +239,8 @@ app.controller('auditorotherprovisionCtrl', function ($scope, $http) {
         };
     };
 
-
     // SAVE OTHER PROVISION
-    $scope.SaveOtherProvision = function (isDraft) {
-
+    $scope.SaveOtherProvisionByManojSir = function (isDraft) {
         if (!$scope.ProvisionData.KVSSId ||
             !$scope.ProvisionData.FinancialYear ||
             !$scope.ProvisionData.HeaderId) {
@@ -244,6 +291,128 @@ app.controller('auditorotherprovisionCtrl', function ($scope, $http) {
         });
     };
 
+    $scope.SaveOtherProvision = function (IsPermanent) {
+        $scope.saveData = [];
+        //$scope.saveData = ($scope.ProvisionList || []).map(function (item) {
+        //    return {
+        //        HeaderId: item.ChildHeaderId ?? 0,
+        //        ChildHeaderId: item.HeaderId ?? 0,
+        //        ProvisionAmt: item.ProvisionAmt ?? 0,
+        //        TabId: $scope.SelectedTabId ?? 0
+        //    };
+        //});
+
+        $scope.saveData = $scope.ProvisionList;
+        var requestData = {
+            JsonData: angular.toJson($scope.saveData || []),
+            IsPermanent: IsPermanent,
+            KVSSId: $scope.KVSSId,
+            FinYearId: $scope.FinYearName,
+            TabNo: $scope.SelectedTabId
+        };
+        $http.post('/Auditor/SaveAuditOtherProvision', requestData).then(function (response) {
+            $(".se-pre-con").fadeOut("slow");
+            if (response.status == 200 && response.statusText == "OK") {
+                let res = JSON.parse(response.data.Result.Data.resData);
+                if (res != null && res.length > 0) {
+                    if (res[0].Status == "1") {
+                        ShowOkMessage("Success", res[0].Message, function () {
+                            //$scope.NextStep();
+                        });
+                    } else {
+                        ShowOkMessage("Warning", "Record not saved", function () { location.reload(); });
+                    }
+                }
+            }
+            else {
+                ShowOkMessage("Error", "Something went wrong. Please try again.", function () {
+                });
+            }
+        }, function () {
+            $(".se-pre-con").fadeOut("slow");
+            alert(_language == 'en-us' ? 'Some Error is Occured \n' : 'कुछ त्रुटि हुई है \n');
+            location.reload();
+        });
+    };
+
+
+
+    $scope.SaveOtherProvision1111 = function (IsPermanent) {
+
+        $scope.saveData = [];
+
+        console.log('ProvisionList:', $scope.ProvisionList);
+
+        $scope.saveData = ($scope.ProvisionList || []).filter(function (item) {
+            return Number(item.ParentHeaderId) !== 0;
+        })
+            .map(function (item) {
+
+                return {
+                    HeaderId: Number(item.ParentHeaderId),
+                    ChildHeaderId: Number(item.HeaderId),
+                    KVSSId: Number($scope.ProvisionData.KVSSId),
+                    FinYear: $scope.ProvisionData.FinancialYear,
+                    ProvisionAmt: Number(item.ProvisionAmt) || 0,
+                    TabNo: Number($scope.SelectedTabId) || 1,
+                    IsActive: true
+                };
+            });
+
+        console.log('Save Data:', $scope.saveData);
+
+        var requestData = {
+            JsonData: angular.toJson($scope.saveData),
+            IsPermanent: IsPermanent,
+            KVSSId: $scope.ProvisionData.KVSSId,
+            FinYearId: $scope.ProvisionData.FinancialYear
+        };
+
+        $http.post(
+            '/Auditor/SaveAuditOtherProvision',
+            requestData
+        ).then(function (response) {
+
+            $(".se-pre-con").fadeOut("slow");
+
+            if (response.status == 200 && response.statusText == "OK") {
+
+                let res = JSON.parse(response.data.Result.Data.resData);
+
+                if (res != null && res.length > 0) {
+
+                    if (res[0].Status == "1") {
+
+                        ShowOkMessage("Success", res[0].Message, function () {
+                            $scope.NextStep();
+                        });
+
+                    } else {
+
+                        ShowOkMessage("Warning", "Record not saved", function () {
+                            location.reload();
+                        });
+                    }
+                }
+            }
+            else {
+
+                ShowOkMessage("Error", "Something went wrong. Please try again.", function () { });
+            }
+
+        }, function () {
+
+            $(".se-pre-con").fadeOut("slow");
+
+            alert(_language == 'en-us'
+                ? 'Some Error is Occured \n'
+                : 'कुछ त्रुटि हुई है \n');
+
+            location.reload();
+        });
+    };
+
+
 
     // SAVE AS DRAFT
     $scope.SaveDraft = function () {
@@ -252,9 +421,9 @@ app.controller('auditorotherprovisionCtrl', function ($scope, $http) {
 
 
     // SAVE AND NEXT
-    $scope.NextStep = function () {
-        $scope.SaveOtherProvision(false);
-        window.location.href = '/Auditor/AuditorAppropriation';
+    $scope.NextStep = function (isDrfat) {
+        $scope.SaveOtherProvision(isDrfat);
+        //window.location.href = '/Auditor/AuditorAppropriation';
     };
 
 
@@ -266,5 +435,32 @@ app.controller('auditorotherprovisionCtrl', function ($scope, $http) {
 
     $scope.SelectAccountTab = function (tabId, pageKey, actionUrl) {
         CommonData.AuditorActiveTab(tabId, pageKey, actionUrl, $scope);
+    };
+
+    $scope.OnPageLoad();
+});
+app.directive('decimalOnly', function () {
+    return {
+        require: 'ngModel',
+        link: function (scope, element, attrs, ngModel) {
+            element.on('input', function () {
+                var value = this.value;
+                value = value.replace(/[^0-9.]/g, '');
+                var parts = value.split('.');
+                if (parts.length > 2) {
+                    value = parts[0] + '.' + parts.slice(1).join('');
+                }
+
+                if (parts.length > 1) {
+                    value = parts[0] + '.' + parts[1].substring(0, 2);
+                }
+
+                if (value !== this.value) {
+                    this.value = value;
+                    ngModel.$setViewValue(value);
+                    ngModel.$render();
+                }
+            });
+        }
     };
 });

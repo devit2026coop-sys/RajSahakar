@@ -5247,6 +5247,13 @@ namespace Cooperative.Models
         public decimal ProvisionForOverdueInterest { get; set; }
 
         public bool IsDraft { get; set; }
+
+        public string JsonData { get; set; }
+        public int IsPermanent { get; set; }
+        public string FinYearId { get; set; }
+        public int TabNo { get; set; }
+
+
     }
 
 
