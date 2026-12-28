@@ -423,6 +423,7 @@ MasterMod.controller("auditorliabilityAndIncomeCtrl", function ($scope, $http) {
         $http.get(SiteUrl + "/Auditor/GetAuditorliabilityIncomeData").success(function (data) {
             if (data.Result.Data && data.Result.Data.auditorData) {
                 $scope.AuditorliabilityData = JSON.parse(data.Result.Data.auditorData);
+                console.log('main data', $scope.AuditorliabilityData);
                 if (data.Result.Data.societyDetail) {
                     $scope.KVSSName = data.Result.Data.societyDetail.AuditKVSSName;
                     $scope.FinYearName = data.Result.Data.societyDetail.FinancialYearName;
