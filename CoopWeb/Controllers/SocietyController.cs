@@ -13291,7 +13291,7 @@ namespace Cooperative.Controllers
         }
 
         [HttpGet]
-        [ActionName("GetRAKPIDetails")]
+        [ActionName("GetRAKPIDetails")]        
         public string GetRAKPIDetails()
         {
             DataTable dt = new SocietyModel().GetRAKPIDetails();
@@ -13937,6 +13937,7 @@ public class KPIResultModel
     public decimal ShareCapitalDifference { get; set; }
     public int TotalLoaneeMember { get; set; }
     public int DCCCBId { get; set; }
+    public int CCBBranchId { get; set; }
     public decimal ProgressPercentage { get; set; }
     public decimal WeightedMarks { get; set; }
     public decimal MarksObtained { get; set; }

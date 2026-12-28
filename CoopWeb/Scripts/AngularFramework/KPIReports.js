@@ -143,7 +143,7 @@ MasterMod.controller("SocietKPIReportECont", function ($scope, $rootScope, $http
             return;
         }
 
-        if ($scope.KPIFor == 'RAO' || $scope.KPIFor == 'SA' || $scope.KPIFor == 'UpbhoktaBhandars' || $scope.KPIFor == 'PACS' || $scope.KPIFor == "PLDB" || $scope.KPIFor == "UnitOffice" || $scope.KPIFor == "DCCB") {
+        if ($scope.KPIFor == 'RAO' || $scope.KPIFor == 'SA' || $scope.KPIFor == 'UpbhoktaBhandars' || $scope.KPIFor == 'PACS' || $scope.KPIFor == "PLDB" || $scope.KPIFor == "UnitOffice" || $scope.KPIFor == "DCCB" || $scope.KPIFor == "DCCBBranch") {
             $scope.GetKPIOffices($scope.KPIFor, $scope.Month, $scope.FinYear);
         }
     };
@@ -200,16 +200,12 @@ MasterMod.controller("SocietKPIReportECont", function ($scope, $rootScope, $http
         return item.KPIIndicatorsId == indicatorId;
     };
 
-    $scope.GetKPIReport = function (officeId, financialYearId, month, kpiFor, DistrictId, divisionId, UnitResionId, ActId, DCCBId) {
-        var formData = { OfficeId: officeId, FY: financialYearId, Month: month, KPIFor: kpiFor, DistrictId: DistrictId, DivisionId: divisionId, UnitResionId: UnitResionId, ActId: ActId, DCCBId: DCCBId };
+    $scope.GetKPIReport = function (officeId, financialYearId, month, kpiFor, DistrictId, divisionId, UnitResionId, ActId, DCCBId, CCBBranchId) {
+        var formData = { OfficeId: officeId, FY: financialYearId, Month: month, KPIFor: kpiFor, DistrictId: DistrictId, DivisionId: divisionId, UnitResionId: UnitResionId, ActId: ActId, DCCBId: DCCBId, DCCBBranchId: CCBBranchId };
         $http({ method: "POST", url: '/MIS/GetKPIReport', data: JSON.stringify(formData) }).then(function (response) {
             $scope.ReportData = response.data;
-            console.log('$scope.ReportData', $scope.ReportData);
-
             if (kpiFor == 'DCCB' && $scope.ReportData.length > 0) {
                 var first = $scope.ReportData[0];
-                console.log('DCCB first ', first);
-                //DCCB Heading
                 var financialYearStart = parseInt(first.FY, 10);
                 $scope.ReportCalendarYear = parseInt($scope.Month, 10) >= 4 ? financialYearStart : financialYearStart + 1;
                 $scope.DCCBDistrictName = first.DISTRICT_ENG;
@@ -218,6 +214,19 @@ MasterMod.controller("SocietKPIReportECont", function ($scope, $rootScope, $http
             }
             else {
                 $scope.DCCBReportGroups = [];
+            }
+
+            if (kpiFor == 'DCCBBranch' && $scope.ReportData.length > 0) {
+                var first = $scope.ReportData[0];
+                var financialYearStart = parseInt(first.FY, 10);
+                $scope.ReportCalendarYear = parseInt($scope.Month, 10) >= 4 ? financialYearStart : financialYearStart + 1;
+                $scope.DCCBMDName = first.CCBNameShort;
+                $scope.DCCBBranchName = first.BranchNameEn;
+                $scope.DCCBOfficerNameEn = first.OfficerNameEn;
+                $scope.PrepareDCCBBranchReport($scope.ReportData);
+            }
+            else {
+                $scope.DCCBBranchReportGroups = [];
             }
 
             if ($scope.ReportData.length > 0) {
@@ -242,9 +251,7 @@ MasterMod.controller("SocietKPIReportECont", function ($scope, $rootScope, $http
                         break;
 
                     case "UnitOffice":
-                        // UnitOffice Report Heading
                         if (first.KPIFor == "UnitOffice") {
-
                             $scope.UnitOfficeReportHeading = {
                                 Department: "Government of Rajasthan",
                                 SubDepartment: "Cooperative Department",
@@ -265,21 +272,16 @@ MasterMod.controller("SocietKPIReportECont", function ($scope, $rootScope, $http
                         break;
                 }
             }
-
         });
     };
 
     $scope.LoadMaster = function () {
-
         return $http.get(SiteUrl + "/pldb/LoadMaster")
             .then(function (response) {
                 $scope.PLDBList = JSON.parse(response.data.DataList).PLDB || [];
-
                 var districtid = $('#hdnDistrictId').val();
                 var LoginPldbId = $('#hdnPldbId').val();
-
                 if (LoginPldbId && LoginPldbId !== '0') {
-
                     $scope.$evalAsync(function () {
                         $scope.PLDB = $scope.PLDB || {};
                         $scope.PLDB.PldbId = LoginPldbId.toString();
@@ -294,29 +296,21 @@ MasterMod.controller("SocietKPIReportECont", function ($scope, $rootScope, $http
     $scope.LoadMaster();
 
     $scope.getPLDBKPINumber = function (kpiAreaId, index) {
-
         var number = 0;
         var previousAreaId = null;
-
         for (var i = 0; i <= index; i++) {
-
             var currentAreaId = $scope.PLDBReportData[i].KPIAreaId;
-
             if (String(currentAreaId) !== String(previousAreaId)) {
                 number++;
                 previousAreaId = currentAreaId;
             }
         }
-
         return number;
     };
 
     $scope.getPLDBKPIAreaRowSpan = function (kpiAreaId, index) {
-
         var count = 0;
-
         for (var i = index; i < $scope.PLDBReportData.length; i++) {
-
             if (String($scope.PLDBReportData[i].KPIAreaId) === String(kpiAreaId)) {
                 count++;
             }
@@ -364,36 +358,27 @@ MasterMod.controller("SocietKPIReportECont", function ($scope, $rootScope, $http
         $timeout(function () {
             window.scrollTo(0, 0);
             var scrollingElement = document.scrollingElement || document.documentElement;
-
             scrollingElement.scrollTop = 0
-
             var element = document.getElementById("KPIReportExport");
 
             while (element && element !== document.body) {
-
                 if (element.scrollHeight > element.clientHeight) {
                     element.scrollTop = 0;
                 }
-
                 element = element.parentElement;
             }
 
             document.body.scrollTop = 0;
-
         }, 300);
-
     };
 
     $scope.getKPIAreaRowSpan = function (kpiAreaId, index) {
-
         if (!$scope.ReportData || !$scope.ReportData.length) {
             return 1;
         }
 
         var count = 1;
-
         for (var i = index + 1; i < $scope.ReportData.length; i++) {
-
             if ($scope.ReportData[i].KPIAreaId == kpiAreaId) {
                 count++;
             } else {
@@ -405,7 +390,6 @@ MasterMod.controller("SocietKPIReportECont", function ($scope, $rootScope, $http
     };
 
     $scope.getKPINumber = function (kpiAreaId, index) {
-
         var number = 0;
         var previousKPIAreaId = null;
 
@@ -420,9 +404,9 @@ MasterMod.controller("SocietKPIReportECont", function ($scope, $rootScope, $http
         return number;
     };
 
-    $scope.GetKPIOverallRating = function (officeId, districtid, divisionId, resionId, unitresionid, actid, dccbid) {
+    $scope.GetKPIOverallRating = function (officeId, districtid, divisionId, resionId, unitresionid, actid, dccbid, dccbbranchid) {
         $http.get(SiteUrl + "/MIS/GetKPIOverallRating", {
-            params: { KPIFor: $scope.KPIFor, OfficeId: officeId, FY: $scope.FinYear || "", Month: $scope.Month || 0, DistrictId: districtid || 0, DivisionId: divisionId || 0, ResionId: resionId || 0, UnitResionId: unitresionid || "", ActId: actid || "", DCCBId: dccbid || 0 }
+            params: { KPIFor: $scope.KPIFor, OfficeId: officeId, FY: $scope.FinYear || "", Month: $scope.Month || 0, DistrictId: districtid || 0, DivisionId: divisionId || 0, ResionId: resionId || 0, UnitResionId: unitresionid || "", ActId: actid || "", DCCBId: dccbid || 0, DCCBBranchId: dccbbranchid || 0 }
         }).then(function (response) {
             $scope.OverallRating = response.data[0];
         }, function (error) {
@@ -470,8 +454,8 @@ MasterMod.controller("SocietKPIReportECont", function ($scope, $rootScope, $http
     $scope.ViewReport = function (item) {
         $scope.ShowSummary = false;
         $scope.ShowDetails = true;
-        $scope.GetKPIReport(item.OfficeId, $scope.FinYear, $scope.Month, $scope.KPIFor, item.districtId, item.DivisionId, item.UnitResionId, item.ActId, item.CCBId);
-        $scope.GetKPIOverallRating(item.OfficeId, item.districtId, item.DivisionId, item.ResionId, item.UnitResionId, item.ActId, item.CCBId);
+        $scope.GetKPIReport(item.OfficeId, $scope.FinYear, $scope.Month, $scope.KPIFor, item.districtId, item.DivisionId, item.UnitResionId, item.ActId, item.CCBId, item.CCBBranchId);
+        $scope.GetKPIOverallRating(item.OfficeId, item.districtId, item.DivisionId, item.ResionId, item.UnitResionId, item.ActId, item.CCBId, item.CCBBranchId);
         $scope.GetKPI_PerformanceCriteria($scope.KPIFor);
     };
 
@@ -665,6 +649,70 @@ MasterMod.controller("SocietKPIReportECont", function ($scope, $rootScope, $http
 
     $scope.isBlankIndicator = function (id) {
         var blankIds = [1226, 1227, 1240, 1251, 1255, 1256, 1257, 1264, 1265, 1273];
+        return blankIds.indexOf(parseInt(id)) !== -1;
+    };
+
+    $scope.DCCBBranchReportGroups = [];
+
+    $scope.PrepareDCCBBranchReport = function (data) {
+        $scope.DCCBBranchReportGroups = [];
+
+        $scope.DCCBBranchTotalWeightedMarks = 0;
+        $scope.DCCBBranchTotalMarksObtained = 0;
+
+        if (!data || !data.length) {
+            return;
+        }
+
+        angular.forEach(data, function (item) {
+
+            var heading = $scope.DCCBBranchReportGroups.find(function (x) {
+                return x.DCCBHeading === item.DCCBHeading;
+            });
+
+            if (!heading) {
+                heading = { DCCBHeading: item.DCCBHeading, Areas: [], TotalWeightedMarks: 0, TotalMarksObtained: 0 };
+                $scope.DCCBBranchReportGroups.push(heading);
+            }
+
+            var area = heading.Areas.find(function (x) {
+                return String(x.KPIAreaId) === String(item.KPIAreaId);
+            });
+
+            if (!area) {
+                area = {
+                    KPIAreaId: item.KPIAreaId,
+                    KPIArea: item.KPIArea,
+                    Indicators: [],
+                    TotalWeightedMarks: 0,
+                    TotalMarksObtained: 0
+                };
+
+                heading.Areas.push(area);
+            }
+
+            area.Indicators.push(item);
+            var weightedMarks = parseFloat(item.WeightedMarks) || 0;
+            var marksObtained = parseFloat(item.MarksObtained) || 0;
+            area.TotalWeightedMarks += weightedMarks;
+            area.TotalMarksObtained += marksObtained;
+            heading.TotalWeightedMarks += weightedMarks;
+            heading.TotalMarksObtained += marksObtained;
+            $scope.DCCBBranchTotalWeightedMarks  += weightedMarks;
+            $scope.DCCBBranchTotalMarksObtained += marksObtained;
+        });
+    };
+
+    $scope.getDCCBBranchHeadingNumber = function (index) {
+        return String.fromCharCode(65 + index);
+    };
+
+    $scope.getDCCBBranchAreaNumber = function (headingIndex, areaIndex) {
+        return areaIndex + 1;
+    };
+
+    $scope.isBlankDCCBBranchIndicator = function (id) {
+        var blankIds = [1307, 1322, 1328, 1333];
         return blankIds.indexOf(parseInt(id)) !== -1;
     };
 
