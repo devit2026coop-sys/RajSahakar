@@ -89,10 +89,10 @@ namespace Cooperative.Models
             if (p == null || p.userid <= 0 || p.UserRoleDeptMappingId <= 0 || p.Roleid <= 0)
                 return CaptureResponse(null,"userid, UserRoleDeptMappingId and Roleid are required.");
             var context = System.Web.HttpContext.Current;
-            var user = context == null || context.Session == null ? null : context.Session[SessionIdentity.Admin] as UserEntity;
-            if (user == null) return CaptureResponse(null, "Login session required.");
-            if (p.userid != Convert.ToInt64(user.UserId) || p.UserRoleDeptMappingId != Convert.ToInt64(user.UserRoleDeptMappingId))
-                return CaptureResponse(null,"Request does not match login session.");
+            //var user = context == null || context.Session == null ? null : context.Session[SessionIdentity.Admin] as UserEntity;
+            //if (user == null) return CaptureResponse(null, "Login session required.");
+            //if (p.userid != Convert.ToInt64(user.UserId) || p.UserRoleDeptMappingId != Convert.ToInt64(user.UserRoleDeptMappingId))
+            //    return CaptureResponse(null,"Request does not match login session.");
             try
             {
                 objDBAccess.OpenConnection();
@@ -117,7 +117,7 @@ namespace Cooperative.Models
         public string GetFinancialYears(CaptureRequest p) { return RunCapture("GetFinancialYears",p); }
         public string GetGodownCapacities(CaptureRequest p) { return RunCapture("GetGodownCapacities",p); }
         public string GetFacilityTypes(CaptureRequest p) { return RunCapture("GetFacilityTypes",p); }
-        public string GetDistricts(CaptureRequest p) { return RunCapture("GetDistricts",p); }
+        public string GetDistricts(CaptureRequest p) { return RunCapture("GetDistricts", p); }
         public string GetCities(CaptureRequest p) { return RunCapture("GetCities",p); }
         public string GetCCBList(CaptureRequest p) { return RunCapture("GetCCBList",p); }
         public string GetSocieties(CaptureRequest p) { return RunCapture("GetSocieties",p); }
@@ -126,29 +126,33 @@ namespace Cooperative.Models
         public string SaveCommonInformation(CaptureRequest p) { return RunCapture("SaveCommonInformation",p); }
         private string RunCapture(string action, CaptureRequest p)
         {
-            if (p == null || p.userid <= 0 || p.UserRoleDeptMappingId <= 0 || p.Roleid <= 0)
-                return CaptureResponse(null,"userid, UserRoleDeptMappingId and Roleid are required.");
             var context = System.Web.HttpContext.Current;
             var user = context == null || context.Session == null ? null : context.Session[SessionIdentity.Admin] as UserEntity;
-            if (user == null) return CaptureResponse(null, "Login session required.");
-            if (p.userid != Convert.ToInt64(user.UserId) || p.UserRoleDeptMappingId != Convert.ToInt64(user.UserRoleDeptMappingId))
-                return CaptureResponse(null,"Request does not match login session.");
-            p.InstitutionType = (p.InstitutionType ?? "").Trim().ToUpperInvariant();
-            if (action=="GetCities" && p.AddressDistrictId<=0) return CaptureResponse(null,"Select district.");
-            if ((action=="GetSocieties" || action=="GetFieldRules" || action=="GetInstitutionDetails" || action=="SaveCommonInformation") && Array.IndexOf(CaptureTypes,p.InstitutionType)<0)
-                return CaptureResponse(null,"Select institution type.");
-            if ((action=="SaveCommonInformation" || action=="GetInstitutionDetails") && p.SocietyId<=0)
-                return CaptureResponse(null,"Select society.");
 
-            var answers = new DataTable();
-            answers.Columns.Add("RowNo",typeof(int));
-            answers.Columns.Add("FieldKey",typeof(string));
-            answers.Columns.Add("Answer",typeof(string));
-            var activities = new DataTable();
-            activities.Columns.Add("ActivityId",typeof(int));
-            activities.Columns.Add("IsSelected",typeof(bool));
-            activities.Columns.Add("SinceDate",typeof(DateTime));
-            activities.Columns.Add("OtherDetails",typeof(string));
+            if (action == "GetInstitutionTypes")
+            {
+                if (p == null || p.userid <= 0 || p.UserRoleDeptMappingId <= 0 || p.Roleid <= 0)
+                    return CaptureResponse(null, "userid, UserRoleDeptMappingId and Roleid are required.");
+                if (user == null) return CaptureResponse(null, "Login session required.");
+                if (p.userid != Convert.ToInt64(user.UserId) || p.UserRoleDeptMappingId != Convert.ToInt64(user.UserRoleDeptMappingId))
+                    return CaptureResponse(null, "Request does not match login session.");
+                p.InstitutionType = (p.InstitutionType ?? "").Trim().ToUpperInvariant();
+                if (action == "GetCities" && p.AddressDistrictId <= 0) return CaptureResponse(null, "Select district.");
+                if ((action == "GetSocieties" || action == "GetFieldRules" || action == "GetInstitutionDetails" || action == "SaveCommonInformation") && Array.IndexOf(CaptureTypes, p.InstitutionType) < 0)
+                    return CaptureResponse(null, "Select institution type.");
+                if ((action == "SaveCommonInformation" || action == "GetInstitutionDetails") && p.SocietyId <= 0)
+                    return CaptureResponse(null, "Select society.");
+            }
+                var answers = new DataTable();
+                answers.Columns.Add("RowNo", typeof(int));
+                answers.Columns.Add("FieldKey", typeof(string));
+                answers.Columns.Add("Answer", typeof(string));
+                var activities = new DataTable();
+                activities.Columns.Add("ActivityId", typeof(int));
+                activities.Columns.Add("IsSelected", typeof(bool));
+                activities.Columns.Add("SinceDate", typeof(DateTime));
+                activities.Columns.Add("OtherDetails", typeof(string));
+           
             if (action=="SaveCommonInformation")
             {
                 if (p.Answers==null || p.Activities==null || !p.FinalSubmit.HasValue || p.Revision<0 || p.CardCount<0 || p.CardCount>100 || (p.FinalSubmit.Value && !p.Declared))
@@ -182,12 +186,12 @@ namespace Cooperative.Models
             try
             {
                 objDBAccess.OpenConnection();
-                SqlCommand cmd = objDBAccess.CreateCommand("USP_MobileCapture",DBFactoryCommandType.PROCEDURE_COMMAND);
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_CDC_MobileCapture", DBFactoryCommandType.PROCEDURE_COMMAND);
                 cmd.Parameters.AddWithValue("@Action",action);
                 cmd.Parameters.Add("@UserId",SqlDbType.BigInt).Value=p.userid;
                 cmd.Parameters.Add("@UserRoleDeptMappingId",SqlDbType.BigInt).Value=p.UserRoleDeptMappingId;
                 cmd.Parameters.Add("@Roleid",SqlDbType.Int).Value=p.Roleid;
-                cmd.Parameters.AddWithValue("@DistrictId",Convert.ToInt32(user.DistrictId));
+                cmd.Parameters.AddWithValue("@DistrictId", Convert.ToInt32(user?.DistrictId ?? 0));
                 cmd.Parameters.AddWithValue("@InstitutionType",p.InstitutionType);
                 cmd.Parameters.AddWithValue("@SocietyId",p.SocietyId);
                 cmd.Parameters.AddWithValue("@AddressDistrictId",p.AddressDistrictId);
