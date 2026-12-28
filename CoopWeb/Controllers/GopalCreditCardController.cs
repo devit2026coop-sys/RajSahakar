@@ -37,6 +37,8 @@ namespace Cooperative.Controllers
         [CustomAuthentication]
         public ActionResult GopalApplicationForm()
         {
+
+             SendSms(4,"8209787721","",0);
             UserModel OBJUser = new UserModel(new FileLogger());
             bool Result = OBJUser.IsUserAuthenticate(_LoggedInUser.UserId, _LoggedInUser.RoleId);
 
@@ -2109,7 +2111,7 @@ namespace Cooperative.Controllers
 
                     if (Request.Url.Host.Contains("localhost") || Request.Url.Host.Contains("devitsandbox") || Request.Url.Host.Contains("Devitsandbox"))
                     {
-                        MobileNo = "7568622727";
+                        MobileNo = "8209787721";  // "7568622727";
                     }
 
                     if (statusId == 16 || statusId == 17)

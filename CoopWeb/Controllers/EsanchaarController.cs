@@ -103,6 +103,7 @@ namespace Cooperative.Controllers
                 string esanchaaruniqueid = Dt.Rows[0]["OFFICECODE"].ToString();
                 string esanchaarserviceName = Dt.Rows[0]["SERVICENAME"].ToString();
                 string esanchaarurl = Dt.Rows[0]["REDIRECTURL"].ToString();
+                string entityID=  Dt.Rows[0]["EntityId"].ToString();
                 ServicePointManager.ServerCertificateValidationCallback = delegate (
                 Object obj, System.Security.Cryptography.X509Certificates.X509Certificate certificate, System.Security.Cryptography.X509Certificates.X509Chain chain,
                 System.Net.Security.SslPolicyErrors errors)
@@ -118,7 +119,16 @@ namespace Cooperative.Controllers
                 mobilelist += "\"" + MobNo.Replace(",", "\",\"") + "" + "\",";
 
 
-                string inputparams = "{\"UniqueID\":\"" + esanchaaruniqueid + "\",\"serviceName\":\"" + esanchaarserviceName + "\",\"language\":\"" + language + "\",\"templateID\":\"" + templateID + "\",\"message\":\"" + Message + "\",\"mobileNo\": [" + mobilelist.Substring(0, mobilelist.Length - 1) + "]}";
+                // old string inputparams = "{\"UniqueID\":\"" + esanchaaruniqueid + "\",\"serviceName\":\"" + esanchaarserviceName + "\",\"language\":\"" + language + "\",\"templateID\":\"" + templateID + "\",\"message\":\"" + Message + "\",\"mobileNo\": [" + mobilelist.Substring(0, mobilelist.Length - 1) + "]}";
+
+                string inputparams = "{\"UniqueID\":\"" + esanchaaruniqueid +
+                     "\",\"serviceName\":\"" + esanchaarserviceName +
+                     "\",\"language\":\"" + language +
+                     "\",\"message\":\"" + Message +
+                     "\",\"mobileNo\": [" + mobilelist.Substring(0, mobilelist.Length - 1) +
+                     "],\"entityID\":\"" + entityID +
+                     "\",\"templateID\":\"" + templateID + "\"}";
+
                 string status = WebRequestinJson(esanchaarurl, inputparams, "application/json", username, password);
 
                 JObject root = (JObject)JObject.Parse(status);
