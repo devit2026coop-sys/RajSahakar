@@ -36,6 +36,13 @@ namespace Cooperative.Controllers
         }
 
         [HttpGet]
+        public string GetInstitutionTypes()
+        {
+            if (CurrentUserId <= 0) throw new System.Web.HttpException(401, "Session expired.");
+            return COMMON_FUNCTION.DataTableToJSONWithJSONNet(objInstitutionModel.GetInstitutionTypes());
+        }
+
+        [HttpGet]
         public string GetPacsList(string institutionType = "PACS")
         {
             if (CurrentUserId <= 0) throw new System.Web.HttpException(401, "Session expired.");

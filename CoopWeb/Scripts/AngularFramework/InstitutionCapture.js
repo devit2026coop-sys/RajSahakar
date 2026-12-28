@@ -23,6 +23,20 @@ InstitutionCaptureRole.controller("InstitutionCapture", function ($scope, $http,
 
     $scope.InstitutionType = "";
 
+    $scope.InstitutionTypes = [];
+    $scope.TypeWarning = "";
+    $scope.GetInstitutionTypes = function () {
+        $http.get(url + "GetInstitutionTypes").then(function (response) {
+            var rows = angular.isString(response.data) ? JSON.parse(response.data) : response.data;
+            if (!angular.isArray(rows)) throw new Error("Invalid response");
+            $scope.InstitutionTypes = rows;
+            $scope.TypeWarning = rows.length ? "" : "No institution types available.";
+        }).catch(function () {
+            $scope.TypeWarning = "Unable to load institution types.";
+        });
+    };
+    $scope.GetInstitutionTypes();
+
     $scope.PacsList = [];
 
     $scope.DistrictList = [];

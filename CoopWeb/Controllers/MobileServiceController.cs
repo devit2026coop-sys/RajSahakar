@@ -44,13 +44,35 @@ namespace Cooperative.Controllers
             {
 
                 CoopMobileService objcall = new CoopMobileService();
-                MobileServiceEntity objMSEntity = Newtonsoft.Json.JsonConvert.DeserializeObject<MobileServiceEntity>(obj.srvparam);
+                MobileServiceEntity objMSEntity = obj.srvnm == "caturecommoninformation" ? null : Newtonsoft.Json.JsonConvert.DeserializeObject<MobileServiceEntity>(obj.srvparam);
                 if (obj.usrnm == "cooperative" && (obj.psw == "cooperative@123"))
                 {
                     try
                     {
                         switch (obj.srvnm)
                         {
+                            case "caturecommoninformation":
+                                var capture = JsonConvert.DeserializeObject<CoopMobileService.CaptureRequest>(
+                                    String.IsNullOrWhiteSpace(obj.srvparam) ? "{}" : obj.srvparam)
+                                    ?? new CoopMobileService.CaptureRequest();
+                                switch (obj.srvmethodnm)
+                                {
+                                    case "GetInstitutionTypes": json = objcall.GetInstitutionTypes(capture); break;
+                                    case "GetStates": json = objcall.GetStates(capture); break;
+                                    case "GetFinancialYears": json = objcall.GetFinancialYears(capture); break;
+                                    case "GetGodownCapacities": json = objcall.GetGodownCapacities(capture); break;
+                                    case "GetFacilityTypes": json = objcall.GetFacilityTypes(capture); break;
+                                    case "GetDistricts": json = objcall.GetDistricts(capture); break;
+                                    case "GetCities": json = objcall.GetCities(capture); break;
+                                    case "GetCCBList": json = objcall.GetCCBList(capture); break;
+                                    case "GetSocieties": json = objcall.GetSocieties(capture); break;
+                                    case "GetInstitutionDetails": json = objcall.GetInstitutionDetails(capture); break;
+                                    case "GetFieldRules": json = objcall.GetFieldRules(capture); break;
+                                    case "SaveCommonInformation": json = objcall.SaveCommonInformation(capture); break;
+                                    default: json = CoopMobileService.CaptureResponse(null, "Invalid capture method."); break;
+                                }
+                                break;
+
                             case "SoceityAudit":
 
 

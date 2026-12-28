@@ -54,7 +54,53 @@ namespace Cooperative.Models
             objILogger = logger;
             objDBAccess = new DBFactoryMSSQL();
         }
+        public DataTable GetInstitutionTypes()
+        {
+            try
+            {
+                objDBAccess.OpenConnection();
 
+                SqlCommand cmd = objDBAccess.CreateCommand(
+                    "USP_CDC_MobileCapture",
+                    DBFactoryCommandType.PROCEDURE_COMMAND);
+
+                objDBAccess.AddParameterToCommand(
+                    "@Action",
+                    DBFactoryParameterType.NVarchar,
+                    "GetInstitutionTypes");
+
+                objDBAccess.AddParameterToCommand(
+                    "@UserId",
+                    DBFactoryParameterType.BigInt,
+                    _LoggedInUser.UserId);
+
+                objDBAccess.AddParameterToCommand(
+                    "@UserRoleDeptMappingId",
+                    DBFactoryParameterType.BigInt,
+                    _LoggedInUser.UserRoleDeptMappingId);
+
+                objDBAccess.AddParameterToCommand(
+                    "@Roleid",
+                    DBFactoryParameterType.Int,
+                    Convert.ToInt32(_LoggedInUser.RoleId));
+
+                return objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity
+                {
+                    PageName = "Cooperative.Models.InstitutionCaptureModel",
+                    FunctionName = "GetInstitutionTypes()"
+                }, ex);
+
+                throw;
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+        }
         public DataTable GetPacsList(string institutionType = "PACS")
         {
             try
