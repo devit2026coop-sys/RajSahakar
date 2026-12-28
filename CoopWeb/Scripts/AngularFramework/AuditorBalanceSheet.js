@@ -115,7 +115,7 @@ MasterMod.controller("auditorBalanceSheetCtrl", function ($scope, $http) {
         return $scope.HeaderList.filter(function (item) {
 
             return item.TabId == tabId &&
-                (item.ParentHeaderId == null ||
+                (item.ParentHeaderId == null || item.ParentHeaderId == 0 ||
                     item.ParentHeaderId == undefined);
 
         });

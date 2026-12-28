@@ -2189,7 +2189,7 @@ namespace Cooperative.Controllers
 
         // Other provision
 
-        public JsonResult GetAuditOtherProvision()
+        public JsonResult GetAuditOtherProvision(int HeaderId = 0)
         {
 
             var response = new APIResponce();
@@ -2209,7 +2209,7 @@ namespace Cooperative.Controllers
                     {
                         AuditKVSSName = Convert.ToString(dt.Rows[0]["SocietyName"]);
                     }
-                    var ds = _auditorService.GetAuditOtherProvision(KVSSId, FinancialYearName);
+                    var ds = _auditorService.GetAuditOtherProvision(KVSSId, FinancialYearName, HeaderId);
                     if (ds != null && ds.Tables.Count > 0)
                     {
                         result = COMMON_FUNCTION.DataTableToJSONString(ds.Tables[0]);

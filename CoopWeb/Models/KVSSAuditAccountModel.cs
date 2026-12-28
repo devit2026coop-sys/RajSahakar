@@ -276,13 +276,9 @@ namespace Cooperative.Models
             public decimal Sales { get; set; }
         }
 
-        public DataTable SaveDepreciationSchedule( 
-    int SocietyId,
-    string FinancialYear,
-    List<KVSSDepreciationSaveRow> Rows)
+        public DataTable SaveDepreciationSchedule(int SocietyId, string FinancialYear, List<KVSSDepreciationSaveRow> Rows)
         {
-            UserEntity _LoggedInUser = (UserEntity)
-                System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
+            UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
 
             if (_LoggedInUser == null)
             {
@@ -299,7 +295,6 @@ namespace Cooperative.Models
                 // Prepare DataTable for Table Valued Parameter
 
                 DataTable dtRows = new DataTable();
-
                 dtRows.Columns.Add("AssetId", typeof(int));
                 dtRows.Columns.Add("OpeningWDV", typeof(decimal));
                 dtRows.Columns.Add("AdditionsFull", typeof(decimal));
@@ -308,52 +303,19 @@ namespace Cooperative.Models
 
                 foreach (var item in Rows)
                 {
-                    dtRows.Rows.Add(
-                        item.AssetId,
-                        item.OpeningWDV,
-                        item.AdditionsFull,
-                        item.AdditionsHalf,
-                        item.Sales
-                    );
+                    dtRows.Rows.Add(item.AssetId, item.OpeningWDV, item.AdditionsFull, item.AdditionsHalf, item.Sales);
                 }
 
                 objDBAccess.OpenConnection();
-
-                SqlCommand cmd = objDBAccess.CreateCommand(
-                    "USP_SaveKVSSDepreciationSchedule",
-                    DBFactoryCommandType.PROCEDURE_COMMAND
-                );
-
-                objDBAccess.AddParameterToCommand(
-                    "@SocietyId",
-                    DBFactoryParameterType.Int,
-                    SocietyId
-                );
-
-                objDBAccess.AddParameterToCommand(
-                    "@FinancialYear",
-                    DBFactoryParameterType.NVarchar,
-                    FinancialYear
-                );
-
-                objDBAccess.AddParameterToCommand(
-                    "@CreatedBy",
-                    DBFactoryParameterType.Int,
-                    _LoggedInUser.UserId
-                );
-
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_SaveKVSSDepreciationSchedule", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@SocietyId", DBFactoryParameterType.Int, SocietyId);
+                objDBAccess.AddParameterToCommand("@FinancialYear", DBFactoryParameterType.NVarchar, FinancialYear);
+                objDBAccess.AddParameterToCommand("@CreatedBy", DBFactoryParameterType.Int, _LoggedInUser.UserId);
                 // Pass Table Valued Parameter
 
-                SqlParameter rowsParameter = cmd.Parameters.Add(
-                    "@Rows",
-                    SqlDbType.Structured
-                );
-
-                rowsParameter.TypeName =
-                    "dbo.KVSSDepreciationScheduleRows";
-
+                SqlParameter rowsParameter = cmd.Parameters.Add("@Rows", SqlDbType.Structured);
+                rowsParameter.TypeName = "dbo.KVSSDepreciationScheduleRows";
                 rowsParameter.Value = dtRows;
-
                 return objDBAccess.GetTable();
             }
             catch (Exception ex)

@@ -3170,7 +3170,7 @@ namespace Cooperative.Models
         }
 
         // Other Provision 
-        public DataSet GetAuditOtherProvision(int kvssId, string financialYear)
+        public DataSet GetAuditOtherProvision(int kvssId, string financialYear, int parentHeaderId = 0)
         {
             DataSet ds = new DataSet();
             DBFactoryMSSQL objDBAccess = new DBFactoryMSSQL();
@@ -3181,6 +3181,7 @@ namespace Cooperative.Models
                 objDBAccess.CreateCommand("USP_GetAuditOtherProvision", DBFactoryCommandType.PROCEDURE_COMMAND);
                 objDBAccess.AddParameterToCommand("@KVSSId", DBFactoryParameterType.Int, kvssId);
                 objDBAccess.AddParameterToCommand("@FinancialYear", DBFactoryParameterType.VARCHAR, financialYear);
+                objDBAccess.AddParameterToCommand("@ParentHeaderId", DBFactoryParameterType.Int, parentHeaderId);
                 ds = objDBAccess.GetDataSet();
             }
             catch (Exception ex)

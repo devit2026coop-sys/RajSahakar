@@ -179,7 +179,7 @@ app.controller('auditorotherprovisionCtrl', function ($scope, $http) {
     };
     $scope.GetOtherProvision = function () {
         $('.se-pre-con').show();
-        $http.post(SiteUrl + 'Auditor/GetAuditOtherProvision').then(function (res) {
+        $http.post(SiteUrl + "Auditor/GetAuditOtherProvision?HeaderId=" + 23).then(function (res) {
             $('.se-pre-con').hide();
             if (res.data.Result.Data && res.data.Result.Data.auditorData) {
                 $scope.ProvisionList = JSON.parse(res.data.Result.Data.auditorData);
@@ -199,7 +199,7 @@ app.controller('auditorotherprovisionCtrl', function ($scope, $http) {
             alert('Error while loading Other Provision records.');
         });
     };
-    $scope.GetSaveData = function (isDraft) {
+    $scope.GetSaveDataNOTUSE = function (isDraft) {
         var data = $scope.ProvisionData;
         var auditFees = parseFloat(data.ProvisionForAuditFees) || 0;
 
@@ -302,7 +302,7 @@ app.controller('auditorotherprovisionCtrl', function ($scope, $http) {
         //    };
         //});
 
-        $scope.saveData = $scope.ProvisionList;
+        $scope.saveData = $scope.ProvisionList.map(item);
         var requestData = {
             JsonData: angular.toJson($scope.saveData || []),
             IsPermanent: IsPermanent,
