@@ -75,6 +75,12 @@ namespace Cooperative.Controllers
             return View();
         }
 
+        [HttpGet]
+        public ActionResult DCCBBranchFormForKPI()
+        {
+            return View();
+        }
+
         //old (running Live)
         //[HttpPost]
         //public int SaveKPIResult(List<KPIResultModel> model)
@@ -119,7 +125,6 @@ namespace Cooperative.Controllers
             DataTable dt = new KPIModel().GetPLDBKPIDetails();
             return COMMON_FUNCTION.DataTableToJSONString(dt);
         }
-
 
 
         [HttpPost]
@@ -169,10 +174,10 @@ namespace Cooperative.Controllers
 
         [HttpGet]
         [ActionName("GetKPIDetails")]
-        public string GetSAKPIDetails(string FY = "", int officeId = 0, int? pldbId = 0, int month = 0, string kpiFor = "", int DistrictId = 0, int resionId = 0, string UnitResionId = "", int LoanBankId = 0)
+        public string GetSAKPIDetails(string FY = "" ,int officeId = 0, int? pldbId = 0, int month = 0, string kpiFor ="" , int DistrictId = 0, int resionId = 0, string UnitResionId = "" , int LoanBankId = 0 , int CCBBranchId = 0)
         {
             bool isLocal = Request.Url.Host.Contains("localhost");
-            DataTable dt = new KPIModel().GetKPIAllDetails(FY, officeId, pldbId, month, kpiFor, DistrictId, isLocal, resionId, UnitResionId, LoanBankId);
+            DataTable dt = new KPIModel().GetKPIAllDetails(FY ,officeId, pldbId, month, kpiFor, DistrictId, isLocal, resionId, UnitResionId, LoanBankId , CCBBranchId);
             return COMMON_FUNCTION.DataTableToJSONString(dt);
         }
 
@@ -190,7 +195,6 @@ namespace Cooperative.Controllers
         public string GetUserDetailsBySSO()
         {
             DataTable dt = new KPIModel().GetUserDetailsBySSO();
-
             return COMMON_FUNCTION.DataTableToJSONString(dt);
         }
 
@@ -201,7 +205,6 @@ namespace Cooperative.Controllers
             DataTable dt = new KPIModel().GetDivisionKPIStatus();
             return COMMON_FUNCTION.DataTableToJSONString(dt);
         }
-
 
 
         [HttpGet]
@@ -293,7 +296,6 @@ namespace Cooperative.Controllers
         public string GetUnitOfficeKPIReport(int month, string fy, int kpiAreaId)
         {
             DataTable dt = new KPIModel().GetUnitOfficeKPIReport(month, fy, kpiAreaId);
-
             return COMMON_FUNCTION.DataTableToJSONString(dt);
         }
 
@@ -376,7 +378,6 @@ namespace Cooperative.Controllers
         public string ApproveKPI(int pacsId, int branchId, int month)
         {
             DataTable dt = new KPIModel().ApprovePacsKPI(pacsId, branchId, month);
-
             return COMMON_FUNCTION.DataTableToJSONString(dt);
         }
 
@@ -386,7 +387,6 @@ namespace Cooperative.Controllers
         public string RevertKPI(int pacsId, int branchId, int month, string revertRemark)
         {
             DataTable dt = new KPIModel().RevertPacsKPI(pacsId, branchId, month, revertRemark);
-
             return COMMON_FUNCTION.DataTableToJSONString(dt);
         }
 
@@ -395,6 +395,22 @@ namespace Cooperative.Controllers
         public string GetDCCBKPIDetails()
         {
             DataTable dt = new KPIModel().GetDCCBKPIDetails();
+            return COMMON_FUNCTION.DataTableToJSONString(dt);
+        }
+
+        [HttpGet]
+        [ActionName("GetDCCBBranchKPIDetails")]
+        public string GetDCCBBranchKPIDetails()
+        {
+            DataTable dt = new KPIModel().GetDCCBBranchKPIDetails();
+            return COMMON_FUNCTION.DataTableToJSONString(dt);
+        }
+
+        [HttpGet]
+        [ActionName("GetBranchListByMD")]
+        public string GetBranchListByMD(int CCBId = 0)
+        {
+            DataTable dt = new KPIModel().GetBranchListByMD(CCBId);
             return COMMON_FUNCTION.DataTableToJSONString(dt);
         }
 

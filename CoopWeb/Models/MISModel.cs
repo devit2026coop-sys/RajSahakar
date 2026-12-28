@@ -9063,7 +9063,7 @@ namespace Cooperative.Models
             return Result;
         }
 
-        public DataTable GetKPIReport(string KPIFor, int Month, string FY, int OfficeId, int DistrictId, int ResionId = 0, int DivisionId = 0, string UnitResionId = "", string ActId = "", int DCCBId = 0)
+        public DataTable GetKPIReport(string KPIFor, int Month, string FY, int OfficeId, int DistrictId, int ResionId = 0, int DivisionId = 0, string UnitResionId = "", string ActId = "", int DCCBId = 0, int DCCBBranchId = 0)
         {
             DataTable dt = new DataTable();
             UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
@@ -9081,6 +9081,7 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@UnitResionId", DBFactoryParameterType.NVarchar, UnitResionId);
                 objDBAccess.AddParameterToCommand("@ActId", DBFactoryParameterType.NVarchar, ActId);
                 objDBAccess.AddParameterToCommand("@DCCBId", DBFactoryParameterType.Int, DCCBId);
+                objDBAccess.AddParameterToCommand("@DCCBBranchId", DBFactoryParameterType.Int, DCCBBranchId);
 
                 dt = objDBAccess.GetTable();
             }
@@ -9111,8 +9112,14 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@FinancialYearId", DBFactoryParameterType.VARCHAR, FinancialYearId);
                 objDBAccess.AddParameterToCommand("@RoleId", DBFactoryParameterType.Int, _LoggedInUser.RoleId);
                 objDBAccess.AddParameterToCommand("@DivisionId", DBFactoryParameterType.Int, _LoggedInUser.DivisionId);
-
-
+                if (_LoggedInUser.RoleId == 10224)
+                {
+                    objDBAccess.AddParameterToCommand("@CCBId", DBFactoryParameterType.Int, _LoggedInUser.GccId);
+                }
+                else if (_LoggedInUser.RoleId == 10226)
+                {
+                    objDBAccess.AddParameterToCommand("@CCBBranchId", DBFactoryParameterType.Int, _LoggedInUser.GccId);
+                }                 
                 dt = objDBAccess.GetTable();
             }
             catch (Exception ex)
@@ -9127,7 +9134,7 @@ namespace Cooperative.Models
             return dt;
         }
 
-        public DataTable GetKPIOverallRating(string KPIFor, int Month, string FY, int OfficeId, int DistrictId = 0, int DivisionId = 0, int ResionId = 0, string UnitResionId = "", string ActId = "", int DCCBId = 0)
+        public DataTable GetKPIOverallRating(string KPIFor, int Month, string FY, int OfficeId, int DistrictId = 0, int DivisionId = 0, int ResionId = 0, string UnitResionId = "", string ActId = "", int DCCBId = 0, int DCCBBranchId = 0)
         {
             DataTable dt = new DataTable();
 
@@ -9146,6 +9153,7 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@UnitResionId", DBFactoryParameterType.NVarchar, UnitResionId);
                 objDBAccess.AddParameterToCommand("@ActId", DBFactoryParameterType.NVarchar, ActId);
                 objDBAccess.AddParameterToCommand("@DCCBId", DBFactoryParameterType.NVarchar, DCCBId);
+                objDBAccess.AddParameterToCommand("@DCCBBranchId", DBFactoryParameterType.NVarchar, DCCBBranchId);
 
                 dt = objDBAccess.GetTable();
 
@@ -9921,7 +9929,7 @@ namespace Cooperative.Models
             {
                 objDBAccess.OpenConnection();
 
-                SqlCommand cmd = objDBAccess.CreateCommand("USP_GetDCCBDeltaProgressReport", DBFactoryCommandType.PROCEDURE_COMMAND);                
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_GetDCCBDeltaProgressReport", DBFactoryCommandType.PROCEDURE_COMMAND);
                 objDBAccess.AddParameterToCommand("@FinancialYear", DBFactoryParameterType.Int, FinancialYearId);
                 objDBAccess.AddParameterToCommand("@Month", DBFactoryParameterType.Int, Month);
 
@@ -9930,6 +9938,37 @@ namespace Cooperative.Models
             catch (Exception ex)
             {
                 objILogger.ErrorHandle(new ErrorLogEntity() { PageName = "Cooperative.Models.MISModel", FunctionName = "GetDCCBDeltaProgressReport()" }, ex);
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return dt;
+        }
+
+        public DataTable GetDCCBBranchDeltaProgressReport(int FinancialYearId, int Month = 0 , int ccbId = 0)
+        {
+            DataTable dt = new DataTable();
+
+            UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
+
+            try
+            {
+                objDBAccess.OpenConnection();
+
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_GetDCCBBranchDeltaProgressReport", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@FinancialYear", DBFactoryParameterType.Int, FinancialYearId);
+                objDBAccess.AddParameterToCommand("@Month", DBFactoryParameterType.Int, Month);
+                objDBAccess.AddParameterToCommand("@RoleId", DBFactoryParameterType.Int, _LoggedInUser.RoleId);
+                objDBAccess.AddParameterToCommand("@LoggedInUserRoleMappingId", DBFactoryParameterType.Int, _LoggedInUser.UserRoleDeptMappingId);
+                objDBAccess.AddParameterToCommand("@SelectedCCBId", DBFactoryParameterType.Int, _LoggedInUser.RoleId == 10228 ? ccbId : _LoggedInUser.GccId);
+
+                dt = objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity() { PageName = "Cooperative.Models.MISModel", FunctionName = "GetDCCBBranchDeltaProgressReport()" }, ex);
             }
             finally
             {

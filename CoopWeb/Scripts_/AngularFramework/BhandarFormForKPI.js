@@ -268,29 +268,23 @@ CooperativeSocietyFormModule.controller("CooperativeBhandarKPIFormCont", functio
         }).success(function (data) {
 
             if (data && data.length > 0) {
-
                 $scope.IsUpdate = true;
-
             } else {
 
                 $scope.IsUpdate = false;
 
                 angular.forEach($scope.KPIAreas, function (area) {
-
                     angular.forEach(area.Indicators, function (indicator) {
-
                         indicator.Target = "";
                         indicator.Achievement = "";
                         indicator.Progress = "";
                         indicator.MarksObtained = "";
                         indicator.SelectedOption = "";
-
                     });
                 });
             }
 
             angular.forEach($scope.KPIAreas, function (area) {
-
                 angular.forEach(area.Indicators, function (indicator) {
 
                     var dbItem = data.find(function (x) {
@@ -309,7 +303,6 @@ CooperativeSocietyFormModule.controller("CooperativeBhandarKPIFormCont", functio
                         indicator.SelectedOption = dbItem.Packs_KPI_MarksId;
                     }
                 });
-
             });
             $scope.$applyAsync();
 
@@ -318,11 +311,6 @@ CooperativeSocietyFormModule.controller("CooperativeBhandarKPIFormCont", functio
         });
 
     };
-
-
-    //$scope.OfficeChanged = function () {
-    //    $scope.GetKPIResult();
-    //};
 
     $scope.Calculate = function (indicator) {
         var selected = null;
@@ -343,7 +331,6 @@ CooperativeSocietyFormModule.controller("CooperativeBhandarKPIFormCont", functio
     };
 
     $scope.Calculates = function (item) {
-        debugger;
 
         var target = parseFloat(item.Target) || 0;
         var achievement = parseFloat(item.Achievement) || 0;
@@ -387,132 +374,6 @@ CooperativeSocietyFormModule.controller("CooperativeBhandarKPIFormCont", functio
             $scope.PreviousMonthId = months[currentMonth - 1].Id;
             $scope.PreviousMonth = months[currentMonth - 1].Name;
         }
-    };
-
-    //$scope.SaveKPIResult = function () {
-    //    var SaveData = [];
-    //    var isValid = true;
-
-    //    angular.forEach($scope.KPIAreas, function (area) {
-
-    //        angular.forEach(area.Indicators, function (item) {
-    //            console.log('area.Indicators', area.Indicators);
-
-    //            SaveData.push({
-    //                FY: $scope.FY,
-    //                Month: $scope.PreviousMonthId,
-    //                KPIFor: "UpbhoktaBhandars",
-    //                OfficeId: $scope.OfficeId,
-    //                CCBId: $scope.CCBId || 0,
-    //                KPIIndicatorsId: item.KPIIndicatorsId,
-    //                KPI_MarksId: item.SelectedOption,
-    //                KPIIndicatorsTarget: item.Target || 0,
-    //                KPIIndicatorsAchievement: item.Achievement || 0,
-    //                ProgressPercentage: item.Progress || 0,
-    //                WeightedMarks: item.WeightedMarks || 0,
-    //                MarksObtained: item.MarksObtained || 0
-    //            });
-    //        });
-
-    //        if (!isValid)
-    //            return false;
-    //    });
-
-    //    if (!isValid)
-    //        return;
-
-    //    $(".se-pre-con").fadeIn("slow");
-
-    //    $http.post(SiteUrl + "/KPI/SaveKPIResult", SaveData)
-    //        .success(function (data) {
-    //            $(".se-pre-con").fadeOut("slow");
-    //            if (data > 0) {
-    //                alert("Record Saved Successfully.");
-    //                window.location.reload();
-    //            }
-    //            else {
-    //                alert("Unable to save.");
-    //                window.location.reload();
-    //            }
-    //        })
-    //        .error(function () {
-    //            $(".se-pre-con").fadeOut("slow");
-    //            alert("Error while saving.");
-
-    //        });
-    //};
-
-    $scope.SaveKPIResultWorking = function () {
-        debugger;
-
-        $scope.SaveData = [];
-
-        var isValid = true;
-
-        angular.forEach($scope.KPIAreas, function (area) {
-
-            angular.forEach(area.Indicators, function (item) {
-                console.log('item', item);
-
-
-                // validation
-                if (!item.Target && item.Target !== 0) {
-                    alert("Please enter Target for: " + item.KPIIndicators);
-                    isValid = false;
-                    return;
-                }
-
-                if (!item.Achievement && item.Achievement !== 0) {
-                    alert("Please enter Achievement for: " + item.KPIIndicators);
-                    isValid = false;
-                    return;
-                }
-
-                // Add data
-                $scope.SaveData.push({
-                    FY: $scope.FY,
-                    Month: $scope.PreviousMonthId,
-                    KPIFor: "UpbhoktaBhandars",
-                    OfficeId: $scope.OfficeId,
-                    CCBId: $scope.CCBId || 0,
-                    KPIIndicatorsId: item.KPIIndicatorsId,
-                    KPI_MarksId: item.SelectedOption,
-                    KPIIndicatorsTarget: item.Target || 0,
-                    KPIIndicatorsAchievement: item.Achievement || 0,
-                    ProgressPercentage: item.Progress || 0,
-                    WeightedMarks: item.WeightedMarks || 0,
-                    MarksObtained: item.MarksObtained || 0
-                });
-
-            });
-
-            if (!isValid) {
-                return false;
-            }
-        });
-
-        if (!isValid) {
-            return;
-        }
-
-        console.log("SaveData before API:", $scope.SaveData);
-        return;
-        $(".se-pre-con").fadeIn("slow");
-        $http.post(SiteUrl + "/KPI/SaveKPIResult", $scope.SaveData)
-            .success(function (data) {
-                $(".se-pre-con").fadeOut("slow");
-                if (data > 0) {
-                    alert("Record Saved Successfully.");
-                    //window.location.reload();
-                }
-                else {
-                    alert("Unable to save.");
-                }
-            }).error(function () {
-                $(".se-pre-con").fadeOut("slow");
-                alert("Error while saving.");
-
-            });
     };
 
     $scope.SaveKPIResult = function () {

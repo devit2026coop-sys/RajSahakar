@@ -210,6 +210,7 @@ namespace Cooperative.Models
                     objDBAccess.AddParameterToCommand("@ShareCapitalDifference", DBFactoryParameterType.Float, item.ShareCapitalDifference);
                     objDBAccess.AddParameterToCommand("@TotalLoaneeMember", DBFactoryParameterType.Int, item.TotalLoaneeMember);
                     objDBAccess.AddParameterToCommand("@DCCCBId", DBFactoryParameterType.Int, _LoggedInUser.RoleId == 10228 ? item.DCCCBId : _LoggedInUser.RoleId == 10224 ? _LoggedInUser.GccId : 0);
+                    objDBAccess.AddParameterToCommand("@CCBBranchId", DBFactoryParameterType.Int, _LoggedInUser.RoleId == 10224 ? item.CCBBranchId : _LoggedInUser.RoleId == 10226 ? _LoggedInUser.GccId : 0);
                     objDBAccess.AddParameterToCommand("@IsApplicable", DBFactoryParameterType.Bit, item.IsApplicable);
 
 
@@ -343,7 +344,7 @@ namespace Cooperative.Models
 
         }
 
-        public DataTable GetKPIAllDetails(string FY = "", int officeId = 0, int? pldbId = 0, int month = 0, string kpiFor = "", int DistrictId = 0, bool isDevelopment = false, int resionId = 0, string UnitResionId = "", int LoanBankId = 0)
+        public DataTable GetKPIAllDetails(string FY = "", int officeId = 0, int? pldbId = 0, int month = 0, string kpiFor = "", int DistrictId = 0, bool isDevelopment = false, int resionId = 0, string UnitResionId = "", int LoanBankId = 0 , int CCBBranchId = 0)
         {
             DataTable dt = new DataTable();
             UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
@@ -366,6 +367,7 @@ namespace Cooperative.Models
                 objDBAccess.AddParameterToCommand("@DivisionId", DBFactoryParameterType.NVarchar, _LoggedInUser.DivisionId);
                 objDBAccess.AddParameterToCommand("@UserId", DBFactoryParameterType.NVarchar, _LoggedInUser.UserId);
                 objDBAccess.AddParameterToCommand("@CCBId", DBFactoryParameterType.Int, _LoggedInUser.RoleId == 10228 ? LoanBankId : _LoggedInUser.RoleId == 10224 ? _LoggedInUser.GccId : 0);
+                objDBAccess.AddParameterToCommand("@DCCBBranchId", DBFactoryParameterType.Int, _LoggedInUser.RoleId == 10224 ? CCBBranchId : _LoggedInUser.RoleId == 10226 ? _LoggedInUser.GccId : 0);
 
                 dt = objDBAccess.GetTable();
             }
@@ -856,7 +858,52 @@ namespace Cooperative.Models
             return dt;
         }
 
+        public DataTable GetDCCBBranchKPIDetails()
+        {
+            DataTable dt = new DataTable();
 
+            try
+            {
+                objDBAccess.OpenConnection();
+
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_GetDCCBBranchTable", DBFactoryCommandType.PROCEDURE_COMMAND);
+                dt = objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity() { PageName = "Cooperative.Models.KPIModel", FunctionName = "GetDCCBBranchKPIDetails()" }, ex);
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return dt;
+        }
+
+        public DataTable GetBranchListByMD(int CCBId = 0)
+        {
+            DataTable dt = new DataTable();
+
+            try
+            {
+                objDBAccess.OpenConnection();
+                SqlCommand cmd = objDBAccess.CreateCommand("GetBranchListMD", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@CCBId", DBFactoryParameterType.Int, CCBId);
+
+                dt = objDBAccess.GetTable();
+            }
+            catch (Exception ex)
+            {
+                objILogger.ErrorHandle(new ErrorLogEntity() { PageName = "Cooperative.Models.KPIModel", FunctionName = "GetPacsKPIDetails()" }, ex);
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+
+            return dt;
+        }
 
     }
 }

@@ -3245,6 +3245,15 @@
                                             <option value="RAO">RAO KPI</option>
                                             <option value="SA">SAO KPI</option>
                                         }
+                                        else if (Convert.ToInt32(((Cooperative.Models.UserEntity)System.Web.HttpContext.Current.Session[Cooperative.Controllers.SessionIdentity.Admin]).RoleId) == 10224)
+                                        {
+                                            <option value="DCCB">KPI For DCCB</option>
+                                            <option value="DCCBBranch">KPI For DCCB Branch</option>
+                                        }
+                                        else if (Convert.ToInt32(((Cooperative.Models.UserEntity)System.Web.HttpContext.Current.Session[Cooperative.Controllers.SessionIdentity.Admin]).RoleId) == 10226)
+                                        {                                        
+                                            <option value="DCCBBranch">KPI For DCCB Branch</option>
+                                        }
                                         else
                                         {
                                             <option value="RAO">RAO KPI</option>
@@ -3254,6 +3263,7 @@
                                             <option value="PLDB">KPI For PLDB</option>
                                             <option value="UnitOffice">KPI For Unit Office</option>
                                             <option value="DCCB">KPI For DCCB</option>
+                                            <option value="DCCBBranch">KPI For DCCB Branch</option>
                                         }
                                     </select>
                                 </div>
@@ -3279,8 +3289,9 @@
                                     <th style="background: #6f31a1;" ng-if="KPIFor  == 'UpbhoktaBhandars'">District</th>
                                     <th style="background: #6f31a1;" ng-if="KPIFor  == 'PACS'">Pacs Name</th>
                                     <th style="background: #6f31a1;" ng-if="KPIFor  == 'PLDB'">PLDB Name</th>
-                                    <th style="background: #6f31a1;" ng-if="KPIFor  != 'UpbhoktaBhandars' && KPIFor  != 'PACS' && KPIFor  != 'PLDB' && KPIFor  != 'DCCB' ">Office</th>
-                                    <th style="background: #6f31a1;" ng-if="KPIFor  != 'UpbhoktaBhandars' && KPIFor  != 'PACS' && KPIFor  != 'PLDB' ">CCB Name</th>
+                                    <th style="background: #6f31a1;" ng-if="KPIFor  != 'UpbhoktaBhandars' && KPIFor  != 'PACS' && KPIFor  != 'PLDB' && KPIFor  != 'DCCB' && KPIFor != 'DCCBBranch'">Office</th>
+                                    <th style="background: #6f31a1;" ng-if="KPIFor  != 'UpbhoktaBhandars' && KPIFor  != 'PACS' && KPIFor  != 'PLDB' && KPIFor != 'DCCBBranch' && KPIFor != 'UnitOffice' ">CCB Name</th>
+                                    <th style="background: #6f31a1;" ng-if="KPIFor == 'DCCBBranch'">CCB Branch Name</th>
                                     <th style="background: #6f31a1;">Total Weight Marks</th>
                                     <th style="background: #6f31a1;">Total Marks Obtained</th>
                                     <th style="background: #6f31a1;">Percentage</th>
@@ -3297,8 +3308,9 @@
                                     <th ng-if="KPIFor  == 'UpbhoktaBhandars'">{{item.DistrictName}}</th>
                                     <th ng-if="KPIFor  == 'PACS'">{{item.PACSNameEn}}</th>
                                     <th ng-if="KPIFor  == 'PLDB'">{{item.PLDBName}}</th>
-                                    <td ng-if="KPIFor  != 'UpbhoktaBhandars' && KPIFor  != 'PACS' && KPIFor  != 'PLDB' && KPIFor  != 'DCCB' ">{{item.OfficeNameEn}}</td>
-                                    <td ng-if="KPIFor  != 'UpbhoktaBhandars' && KPIFor  != 'PACS' && KPIFor  != 'PLDB' ">{{item.CCBNameEn}}</td>
+                                    <td ng-if="KPIFor  != 'UpbhoktaBhandars' && KPIFor  != 'PACS' && KPIFor  != 'PLDB' && KPIFor  != 'DCCB' && KPIFor != 'DCCBBranch' ">{{item.OfficeNameEn}}</td>
+                                    <td ng-if="KPIFor  != 'UpbhoktaBhandars' && KPIFor  != 'PACS' && KPIFor  != 'PLDB' && KPIFor != 'DCCBBranch' && KPIFor != 'UnitOffice' ">{{item.CCBNameEn}} ({{item.OfficerNameEn}}) </td>
+                                    <td ng-if="KPIFor == 'DCCBBranch' ">{{item.BranchNameEn}} ({{ item.OfficerNameEn }})</td>
                                     <td>{{item.TotalWeightedMarks}}</td>
                                     <td>{{item.TotalMarksObtained}}</td>
                                     <td>{{item.TotalPercentage}}</td>
@@ -3359,7 +3371,7 @@
                             </div>
                         </div>
 
-                        <table class="table devtable kpi-detail-table mt-4" id="KPIDetailTable" ng-if="KPIFor != 'DCCB'">
+                        <table class="table devtable kpi-detail-table mt-4" id="KPIDetailTable" ng-if="KPIFor != 'DCCB' && KPIFor != 'DCCBBranch'">
                             <thead>
                                 <tr>
                                     <th>Sr.No</th>
@@ -3368,8 +3380,7 @@
                                     <th ng-if="KPIFor != 'PACS' && KPIFor != 'UpbhoktaBhandars'">Target</th>
                                     <th ng-if="KPIFor != 'PACS' && KPIFor != 'UpbhoktaBhandars'">Achievement</th>
                                     <th ng-if="KPIFor != 'PACS' && KPIFor != 'UpbhoktaBhandars'">Progress</th>
-                                    <!-- For PACS & Upbhokta -->
-                                    <th ng-if="KPIFor == 'PACS' || KPIFor == 'UpbhoktaBhandars'">  Instructions to fill Indicators </th>
+                                    <th ng-if="KPIFor == 'PACS' || KPIFor == 'UpbhoktaBhandars'"> Instructions to fill Indicators </th>
                                     <th>Weighted Marks</th>
                                     <th>Marks Obtained</th>
                                 </tr>
@@ -3562,6 +3573,136 @@
                                     </td>
                                     <td class="text-right">
                                         {{DCCBTotalMarksObtained | number:2}}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+
+                        @*DCCBBranch*@
+                        <table ng-if="KPIFor == 'DCCBBranch'" class="table table-bordered devtable" id="KPIDetailTable">
+                            <thead>
+                                <tr>
+                                    <th colspan="7" class="text-center" style="font-size:18px; color:#000; background:#fff;">
+                                        Government of Rajasthan
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th colspan="7" class="text-center" style="font-size:16px; color:#000; background:#fff;">
+                                        Cooperative Department
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th colspan="7" class="text-center" style="font-size:16px; color:#000; background:#fff;">
+                                        MONTHLY PROGRESS REPORT CARD (DCCB Branch)
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th colspan="7" class="text-center" style="font-size:14px; color:#000; background:#fff;">
+                                        Based on Work Performance (KPI)
+                                    </th>
+                                </tr>
+                                <tr style="background:#fff; color:#000;">
+                                    <th colspan="4" class="text-left">
+                                        DCCB: {{DCCBMDName}} , Branch: {{DCCBBranchName}}
+                                    </th>
+                                    <th colspan="3" class="text-right">
+                                        Month: {{MonthName}}, {{ReportCalendarYear}}
+                                    </th>
+                                </tr>
+                                <tr style="background:#fff; color:#000;">
+                                    <th colspan="7" class="text-left">
+                                        BM Name: {{DCCBOfficerNameEn}}
+                                    </th>
+                                </tr>
+                                <tr style="background:#FCE4D6;color:#000;">
+                                    <th>S. NO.</th>
+                                    <th>MEASURABLE KEY PERFORMANCE INDICATORS/INSTRUCTIONS TO FILL INDICATORS</th>
+                                    <th>TARGET FOR THE YEAR</th>
+                                    <th>ACHIEVEMENT</th>
+                                    <th>% ACH.</th>
+                                    <th>WEIGHTED MARKS</th>
+                                    <th>OBTAINED MARKS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr ng-repeat-start="heading in DCCBBranchReportGroups" style="background:#C5D99A;font-weight:bold;">
+                                    <td>
+                                        ({{getDCCBHeadingNumber($index)}})
+                                    </td>
+                                    <td>
+                                        {{heading.DCCBHeading}}
+                                    </td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td class="text-right">
+                                        {{heading.TotalWeightedMarks | number:2}}
+                                    </td>
+                                    <td class="text-right">
+                                        {{heading.TotalMarksObtained | number:2}}
+                                    </td>
+                                </tr>
+                                <tr ng-repeat-start="area in heading.Areas" style="background:#FFF2CC;font-weight:bold;">
+                                    <td>
+                                        {{getDCCBBranchAreaNumber($parent.$index,$index)}}
+                                    </td>
+                                    <td>{{area.KPIArea}}</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td class="text-right">
+                                        {{area.TotalWeightedMarks | number:2}}
+                                    </td>
+                                    <td class="text-right">
+                                        {{area.TotalMarksObtained | number:2}}
+                                    </td>
+                                </tr>
+                                <tr ng-repeat="item in area.Indicators">
+                                    <td>
+                                        {{getDCCBBranchAreaNumber($parent.$parent.$index,$parent.$index)}}.{{$index + 1}}
+                                    </td>
+                                    <td>{{item.KPIIndicators}}</td>
+
+                                    <td>
+                                        <span ng-if="isBlankDCCBBranchIndicator(item.KPIIndicatorsId)">
+                                            {{item.IsApplicable}}
+                                        </span>
+
+                                        <span ng-if="!isBlankDCCBBranchIndicator(item.KPIIndicatorsId)">
+                                            {{item.Target}}
+                                        </span>
+                                    </td>
+                                    <td class="text-right">
+                                        <span ng-if="isBlankDCCBBranchIndicator(item.KPIIndicatorsId)">
+                                            {{item.inputtype}}
+                                        </span>
+
+                                        <span ng-if="!isBlankDCCBBranchIndicator(item.KPIIndicatorsId)">
+                                            {{item.Achievement}}
+                                        </span>
+                                    </td>
+                                    <td class="text-right">
+                                        {{item.Progress}}%
+                                    </td>
+                                    <td class="text-right">
+                                        {{item.WeightedMarks | number:2}}
+                                    </td>
+                                    <td class="text-right">
+                                        {{item.MarksObtained | number:2}}
+                                    </td>
+                                </tr>
+                                <tr ng-repeat-end></tr>
+                                <tr ng-repeat-end></tr>
+                                <tr style="background:#D9EAD3; font-weight:bold; border-top:2px solid #333;">
+                                    <td colspan="5" class="text-right">
+                                        TOTAL
+                                    </td>
+                                    <td class="text-right">
+                                        {{DCCBBranchTotalWeightedMarks | number:2}}
+                                    </td>
+                                    <td class="text-right">
+                                        {{DCCBBranchTotalMarksObtained | number:2}}
                                     </td>
                                 </tr>
                             </tbody>

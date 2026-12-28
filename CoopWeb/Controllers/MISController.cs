@@ -7187,11 +7187,17 @@ namespace Cooperative.Controllers
             return View();
         }
 
+        [HttpGet]
+        public ActionResult DCCBBranchKPIDeltaReport()
+        {
+            return View();
+        }
+
         [HttpPost]
         [ActionName("GetKPIReport")]
-        public string GetKPIReport(string KPIFor, int Month, string FY, int OfficeId, int DistrictId, int ResionId = 0, int DivisionId = 0 , string UnitResionId = "" , string ActId = "" , int DCCBId = 0)
+        public string GetKPIReport(string KPIFor, int Month, string FY, int OfficeId, int DistrictId, int ResionId = 0, int DivisionId = 0 , string UnitResionId = "" , string ActId = "" , int DCCBId = 0 , int DCCBBranchId = 0)
         {
-            DataTable dt = new MISModel().GetKPIReport(KPIFor, Month, FY, OfficeId, DistrictId, ResionId, DivisionId, UnitResionId , ActId, DCCBId);
+            DataTable dt = new MISModel().GetKPIReport(KPIFor, Month, FY, OfficeId, DistrictId, ResionId, DivisionId, UnitResionId , ActId, DCCBId , DCCBBranchId);
 
             return COMMON_FUNCTION.DataTableToJSONString(dt);
         }
@@ -7207,12 +7213,13 @@ namespace Cooperative.Controllers
 
         [HttpGet]
         [ActionName("GetKPIOverallRating")]
-        public string GetKPIOverallRating(string KPIFor, int Month, string FY, int OfficeId = 0, int DistrictId = 0, int DivisionId = 0, int ResionId = 0 , string UnitResionId = "" , string ActId = "" , int DCCBId = 0)
+        public string GetKPIOverallRating(string KPIFor, int Month, string FY, int OfficeId = 0, int DistrictId = 0, int DivisionId = 0, int ResionId = 0 , string UnitResionId = "" , string ActId = "" , int DCCBId = 0 , int DCCBBranchId = 0)
         {
-            DataTable dt = new MISModel().GetKPIOverallRating(KPIFor, Month, FY, OfficeId, DistrictId, DivisionId, ResionId , UnitResionId , ActId , DCCBId);
+            DataTable dt = new MISModel().GetKPIOverallRating(KPIFor, Month, FY, OfficeId, DistrictId, DivisionId, ResionId , UnitResionId , ActId , DCCBId , DCCBBranchId);
 
             return COMMON_FUNCTION.DataTableToJSONString(dt);
         }
+
 
         #region SocietyLocationReportList
 
@@ -7547,6 +7554,15 @@ namespace Cooperative.Controllers
         public string GetDCCBDeltaProgressReport(int FinancialYearId, int Month = 0)
         {
             DataTable dt = new MISModel().GetDCCBDeltaProgressReport(FinancialYearId, Month);
+
+            return COMMON_FUNCTION.DataTableToJSONString(dt);
+        }
+
+        [HttpGet]
+        [ActionName("GetDCCBBranchDeltaProgressReport")]
+        public string GetDCCBBranchDeltaProgressReport(int FinancialYearId, int Month = 0 , int ccbId = 0 )
+        {
+            DataTable dt = new MISModel().GetDCCBBranchDeltaProgressReport(FinancialYearId, Month , ccbId);
 
             return COMMON_FUNCTION.DataTableToJSONString(dt);
         }

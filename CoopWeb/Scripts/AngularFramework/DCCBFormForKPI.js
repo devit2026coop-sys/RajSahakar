@@ -323,7 +323,9 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
             return;
         }
 
+        // Progress maximum 100%
         var progress = (achievement / target) * 100;
+        progress = Math.min(Math.max(progress, 0), 100);
         item.Progress = progress.toFixed(2);
         var calculatedMarks = (progress * weightedMarks) / 100;
         calculatedMarks = Math.min(calculatedMarks, weightedMarks);
@@ -443,9 +445,7 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
         //console.log("DCCCBId:", dcccbId);
 
         angular.forEach($scope.KPIAreas, function (area) {
-
             angular.forEach(area.Indicators, function (item) {
-
                 SaveData.push({
                     FY: $scope.FY,
                     Month: $scope.PreviousMonthId,
