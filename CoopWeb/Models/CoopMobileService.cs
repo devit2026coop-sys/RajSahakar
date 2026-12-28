@@ -43,6 +43,197 @@ namespace Cooperative.Models
 
         }
 
+        public sealed class CaptureRequest
+        {
+            public long userid { get; set; }
+            public long UserRoleDeptMappingId { get; set; }
+            public int Roleid { get; set; }
+            public string InstitutionType { get; set; }
+            public long SocietyId { get; set; }
+            public int AddressDistrictId { get; set; }
+            public int Revision { get; set; }
+            public int CardCount { get; set; }
+            public bool Declared { get; set; }
+            public bool? FinalSubmit { get; set; }
+            public int? CCB { get; set; }
+            public decimal? OfficeLat { get; set; }
+            public decimal? OfficeLon { get; set; }
+            public string PhotoAgm { get; set; }
+            public string PhotoNewspaper { get; set; }
+            public string Remarks { get; set; }
+            public List<MobileAnswer> Answers { get; set; }
+            public List<MobileActivity> Activities { get; set; }
+        }
+        public sealed class MobileAnswer
+        {
+            public int RowNo { get; set; }
+            public string FieldKey { get; set; }
+            public string Answer { get; set; }
+        }
+        public sealed class MobileActivity
+        {
+            public int ActivityId { get; set; }
+            public bool? IsSelected { get; set; }
+            public string SinceDate { get; set; }
+            public string OtherDetails { get; set; }
+        }
+
+        public static string CaptureResponse(object rows, string error = null)
+        {
+            return JsonConvert.SerializeObject(new[] { new { message = error ?? "success", status = error == null ? 0 : 1, data = rows ?? new object[0] } });
+        }
+
+        private static readonly string[] CaptureTypes = { "PACS", "KVSS", "PLDB", "CCB", "BHANDAR" };
+        public string GetInstitutionTypes(CaptureRequest p)
+        {
+            if (p == null || p.userid <= 0 || p.UserRoleDeptMappingId <= 0 || p.Roleid <= 0)
+                return CaptureResponse(null,"userid, UserRoleDeptMappingId and Roleid are required.");
+            var context = System.Web.HttpContext.Current;
+            var user = context == null || context.Session == null ? null : context.Session[SessionIdentity.Admin] as UserEntity;
+            if (user == null) return CaptureResponse(null, "Login session required.");
+            if (p.userid != Convert.ToInt64(user.UserId) || p.UserRoleDeptMappingId != Convert.ToInt64(user.UserRoleDeptMappingId))
+                return CaptureResponse(null,"Request does not match login session.");
+            try
+            {
+                objDBAccess.OpenConnection();
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_CDC_MobileCapture", DBFactoryCommandType.PROCEDURE_COMMAND);
+                objDBAccess.AddParameterToCommand("@Action", DBFactoryParameterType.NVarchar, "GetInstitutionTypes");
+                objDBAccess.AddParameterToCommand("@UserId", DBFactoryParameterType.BigInt, p.userid);
+                objDBAccess.AddParameterToCommand("@UserRoleDeptMappingId", DBFactoryParameterType.BigInt, p.UserRoleDeptMappingId);
+                objDBAccess.AddParameterToCommand("@Roleid", DBFactoryParameterType.Int, p.Roleid);
+                return CaptureResponse(objDBAccess.GetTable());
+            }
+            catch (SqlException ex)
+            {
+                if (ex.Number == 51000) return CaptureResponse(null, "Invalid login mapping.");
+                throw;
+            }
+            finally
+            {
+                objDBAccess.CloseConnection();
+            }
+        }
+        public string GetStates(CaptureRequest p) { return RunCapture("GetStates",p); }
+        public string GetFinancialYears(CaptureRequest p) { return RunCapture("GetFinancialYears",p); }
+        public string GetGodownCapacities(CaptureRequest p) { return RunCapture("GetGodownCapacities",p); }
+        public string GetFacilityTypes(CaptureRequest p) { return RunCapture("GetFacilityTypes",p); }
+        public string GetDistricts(CaptureRequest p) { return RunCapture("GetDistricts",p); }
+        public string GetCities(CaptureRequest p) { return RunCapture("GetCities",p); }
+        public string GetCCBList(CaptureRequest p) { return RunCapture("GetCCBList",p); }
+        public string GetSocieties(CaptureRequest p) { return RunCapture("GetSocieties",p); }
+        public string GetInstitutionDetails(CaptureRequest p) { return RunCapture("GetInstitutionDetails",p); }
+        public string GetFieldRules(CaptureRequest p) { return RunCapture("GetFieldRules",p); }
+        public string SaveCommonInformation(CaptureRequest p) { return RunCapture("SaveCommonInformation",p); }
+        private string RunCapture(string action, CaptureRequest p)
+        {
+            if (p == null || p.userid <= 0 || p.UserRoleDeptMappingId <= 0 || p.Roleid <= 0)
+                return CaptureResponse(null,"userid, UserRoleDeptMappingId and Roleid are required.");
+            var context = System.Web.HttpContext.Current;
+            var user = context == null || context.Session == null ? null : context.Session[SessionIdentity.Admin] as UserEntity;
+            if (user == null) return CaptureResponse(null, "Login session required.");
+            if (p.userid != Convert.ToInt64(user.UserId) || p.UserRoleDeptMappingId != Convert.ToInt64(user.UserRoleDeptMappingId))
+                return CaptureResponse(null,"Request does not match login session.");
+            p.InstitutionType = (p.InstitutionType ?? "").Trim().ToUpperInvariant();
+            if (action=="GetCities" && p.AddressDistrictId<=0) return CaptureResponse(null,"Select district.");
+            if ((action=="GetSocieties" || action=="GetFieldRules" || action=="GetInstitutionDetails" || action=="SaveCommonInformation") && Array.IndexOf(CaptureTypes,p.InstitutionType)<0)
+                return CaptureResponse(null,"Select institution type.");
+            if ((action=="SaveCommonInformation" || action=="GetInstitutionDetails") && p.SocietyId<=0)
+                return CaptureResponse(null,"Select society.");
+
+            var answers = new DataTable();
+            answers.Columns.Add("RowNo",typeof(int));
+            answers.Columns.Add("FieldKey",typeof(string));
+            answers.Columns.Add("Answer",typeof(string));
+            var activities = new DataTable();
+            activities.Columns.Add("ActivityId",typeof(int));
+            activities.Columns.Add("IsSelected",typeof(bool));
+            activities.Columns.Add("SinceDate",typeof(DateTime));
+            activities.Columns.Add("OtherDetails",typeof(string));
+            if (action=="SaveCommonInformation")
+            {
+                if (p.Answers==null || p.Activities==null || !p.FinalSubmit.HasValue || p.Revision<0 || p.CardCount<0 || p.CardCount>100 || (p.FinalSubmit.Value && !p.Declared))
+                    return CaptureResponse(null,"Check answers, activities, revision, card count and declaration.");
+                if (p.OfficeLat.HasValue!=p.OfficeLon.HasValue || p.OfficeLat>90 || p.OfficeLat< -90 || p.OfficeLon>180 || p.OfficeLon< -180)
+                    return CaptureResponse(null,"Invalid office coordinates.");
+                if ((p.Remarks??"").Length>2000 || (p.PhotoAgm??"").Length>512 || (p.PhotoNewspaper??"").Length>512)
+                    return CaptureResponse(null,"Remarks or document link too long.");
+                var keys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach(var a in p.Answers)
+                {
+                    if(a==null || a.RowNo<0 || a.RowNo>p.CardCount || String.IsNullOrWhiteSpace(a.FieldKey) || String.IsNullOrWhiteSpace(a.Answer)
+                        || !keys.Add(a.RowNo+"|"+a.FieldKey.Trim())) return CaptureResponse(null,"Invalid or duplicate answer.");
+                    answers.Rows.Add(a.RowNo,a.FieldKey.Trim(),a.Answer.Trim());
+                }
+                var ids = new HashSet<int>();
+                foreach(var a in p.Activities)
+                {
+                    if(a==null || !a.IsSelected.HasValue || a.ActivityId<=0 || !ids.Add(a.ActivityId)) return CaptureResponse(null,"Invalid or duplicate activity.");
+                    object since = DBNull.Value;
+                    if(!String.IsNullOrWhiteSpace(a.SinceDate))
+                    {
+                        DateTime date;
+                        if(!DateTime.TryParseExact(a.SinceDate,"yyyy-MM-dd",System.Globalization.CultureInfo.InvariantCulture,System.Globalization.DateTimeStyles.None,out date))
+                            return CaptureResponse(null,"Use yyyy-MM-dd for SinceDate.");
+                        since=date;
+                    }
+                    activities.Rows.Add(a.ActivityId,a.IsSelected.Value,since,CaptureText(a.OtherDetails));
+                }
+            }
+            try
+            {
+                objDBAccess.OpenConnection();
+                SqlCommand cmd = objDBAccess.CreateCommand("USP_MobileCapture",DBFactoryCommandType.PROCEDURE_COMMAND);
+                cmd.Parameters.AddWithValue("@Action",action);
+                cmd.Parameters.Add("@UserId",SqlDbType.BigInt).Value=p.userid;
+                cmd.Parameters.Add("@UserRoleDeptMappingId",SqlDbType.BigInt).Value=p.UserRoleDeptMappingId;
+                cmd.Parameters.Add("@Roleid",SqlDbType.Int).Value=p.Roleid;
+                cmd.Parameters.AddWithValue("@DistrictId",Convert.ToInt32(user.DistrictId));
+                cmd.Parameters.AddWithValue("@InstitutionType",p.InstitutionType);
+                cmd.Parameters.AddWithValue("@SocietyId",p.SocietyId);
+                cmd.Parameters.AddWithValue("@AddressDistrictId",p.AddressDistrictId);
+                cmd.Parameters.AddWithValue("@Revision",p.Revision);
+                cmd.Parameters.AddWithValue("@CardCount",p.CardCount);
+                cmd.Parameters.AddWithValue("@Declared",p.Declared);
+                cmd.Parameters.AddWithValue("@FinalSubmit",p.FinalSubmit.GetValueOrDefault());
+                cmd.Parameters.AddWithValue("@CCB",(object)p.CCB ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("@OfficeLat",(object)p.OfficeLat ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("@OfficeLon",(object)p.OfficeLon ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("@PhotoAgm",CaptureText(p.PhotoAgm));
+                cmd.Parameters.AddWithValue("@PhotoNewspaper",CaptureText(p.PhotoNewspaper));
+                cmd.Parameters.AddWithValue("@Remarks",CaptureText(p.Remarks));
+                var values = cmd.Parameters.Add("@Answers",SqlDbType.Structured);
+                values.TypeName="dbo.CaptureAnswerType";
+                values.Value=answers;
+                var selected = cmd.Parameters.Add("@ActivityDetails",SqlDbType.Structured);
+                selected.TypeName="dbo.CaptureActivityIdType";
+                selected.Value=activities;
+                DataSet ds=objDBAccess.GetDataSet();
+                if(ds==null || ds.Tables.Count==0) return CaptureResponse(null,"No database response.");
+                if(action=="GetInstitutionDetails")
+                {
+                    if(ds.Tables.Count!=4 || ds.Tables[0].Rows.Count==0) return CaptureResponse(null,"Incomplete institution details.");
+                    return CaptureResponse(new[] { new { Header=ds.Tables[0], Answers=ds.Tables[1], Documents=ds.Tables[2], Activities=ds.Tables[3] } });
+                }
+                if(action=="SaveCommonInformation")
+                {
+                    DataTable result=ds.Tables[ds.Tables.Count-1];
+                    if(result.Rows.Count!=1 || !result.Columns.Contains("Revision")) return CaptureResponse(null,"Reload to verify save.");
+                    return CaptureResponse(result);
+                }
+                return CaptureResponse(ds.Tables[0]);
+            }
+            catch(SqlException ex)
+            {
+                if(ex.Number==51000) return CaptureResponse(null,ex.Message);
+                throw;
+            }
+            finally { objDBAccess.CloseConnection(); }
+        }
+        private static object CaptureText(string value)
+        {
+            return String.IsNullOrWhiteSpace(value) ? (object)DBNull.Value : value.Trim();
+        }
+
         public string GetAuditCounts(MobileServiceEntity obj)
         {
             string json = string.Empty;
