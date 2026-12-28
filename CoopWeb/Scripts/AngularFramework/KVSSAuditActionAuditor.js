@@ -121,6 +121,7 @@ KVSSAuditActionAuditorModule.controller("ReportCtrl", ["$rootScope", "$scope", "
             $scope.reset();
             $scope.tab = tab;
             $scope.reg.enter();
+            console.log($scope.tab);
         };
 
         $scope.save = function (form, draft) {
