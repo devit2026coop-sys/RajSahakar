@@ -7195,9 +7195,9 @@ namespace Cooperative.Controllers
 
         [HttpPost]
         [ActionName("GetKPIReport")]
-        public string GetKPIReport(string KPIFor, int Month, string FY, int OfficeId, int DistrictId, int ResionId = 0, int DivisionId = 0 , string UnitResionId = "" , string ActId = "" , int DCCBId = 0 , int DCCBBranchId = 0)
+        public string GetKPIReport(string KPIFor, int Month, string FY, int OfficeId = 0, int DistrictId = 0, int ResionId = 0, int DivisionId = 0, string UnitResionId = "", string ActId = "", int DCCBId = 0, int DCCBBranchId = 0)
         {
-            DataTable dt = new MISModel().GetKPIReport(KPIFor, Month, FY, OfficeId, DistrictId, ResionId, DivisionId, UnitResionId , ActId, DCCBId , DCCBBranchId);
+            DataTable dt = new MISModel().GetKPIReport(KPIFor, Month, FY, OfficeId, DistrictId, ResionId, DivisionId, UnitResionId, ActId, DCCBId, DCCBBranchId);
 
             return COMMON_FUNCTION.DataTableToJSONString(dt);
         }
