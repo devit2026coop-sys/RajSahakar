@@ -9063,7 +9063,7 @@ namespace Cooperative.Models
             return Result;
         }
 
-        public DataTable GetKPIReport(string KPIFor, int Month, string FY, int OfficeId, int DistrictId, int ResionId = 0, int DivisionId = 0, string UnitResionId = "", string ActId = "", int DCCBId = 0, int DCCBBranchId = 0)
+        public DataTable GetKPIReport(string KPIFor, int Month, string FY, int OfficeId = 0, int DistrictId = 0, int ResionId = 0, int DivisionId = 0, string UnitResionId = "", string ActId = "", int DCCBId = 0, int DCCBBranchId = 0)
         {
             DataTable dt = new DataTable();
             UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];

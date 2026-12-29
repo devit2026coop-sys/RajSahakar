@@ -30,12 +30,8 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
         };
 
         var officeId = $('#hdnOfficeId').val();
-        console.log('officeId', officeId);
-
         var ccbid = $('#hdnGccId').val();
         $scope.DCCBkpiModel.LoanBankID = ccbid;
-        console.log('DCCBkpiModel.LoanBankID', $scope.DCCBkpiModel.LoanBankID);
-
         $scope.SetCurrentFY();
         $scope.SetPreviousMonth();
 
@@ -388,7 +384,7 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
                     }
                 }
                 else if (item.KPIIndicatorsId) {
-                    if (item.Target === undefined || item.Target === null || String(item.Target).trim() === "" ) {
+                    if (item.Target === undefined || item.Target === null || String(item.Target).trim() === "") {
                         toastr.error("Please enter a valid Achievement for: " + item.KPIIndicators);
                         isValid = false;
                         return;
@@ -692,6 +688,29 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
         $scope.Calculates(item);
     };
 
+    $scope.LimitDecimal = function (item, field) {
+        if (item[field] === null || item[field] === undefined) return;
+
+        var value = item[field].toString();
+
+        // Allow only numbers and one decimal point
+        value = value.replace(/[^0-9.]/g, '');
+
+        var parts = value.split('.');
+
+        // Remove additional decimal points
+        if (parts.length > 2) {
+            value = parts[0] + '.' + parts.slice(1).join('');
+            parts = value.split('.');
+        }
+
+        // Restrict to two decimal places
+        if (parts.length === 2) {
+            value = parts[0] + '.' + parts[1].substring(0, 2);
+        }
+
+        item[field] = value === '' ? null : value;
+    };
 
     $scope.OnPageLoad();
 

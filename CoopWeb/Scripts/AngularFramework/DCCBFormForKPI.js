@@ -108,7 +108,6 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
         $http.get(SiteUrl + "/KPI/GetDCCBKPIDetails")
             .success(function (data) {
                 $scope.KPIData = data;
-                console.log('$scope.KPIData', $scope.KPIData);
                 $scope.KPIAreas = [];
 
                 angular.forEach($scope.KPIData, function (item) {
@@ -146,9 +145,7 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
                             Achievement: item.KPIIndicatorsAchievement,
                             Progress: item.ProgressPercentage || "",
                             MarksObtained: item.MarksObtained || "",
-                            // New dropdown: Default Yes
                             IsApplicable: "true",
-                            // Existing marks dropdown                         
                             Options: []
                         };
 
@@ -177,12 +174,11 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
 
 
     $scope.GetKPIResult = function () {
-        debugger;
 
         $http.get(SiteUrl + "/KPI/GetKPIDetails", {
             params: { FY: $scope.FY, officeId: 0, month: $scope.PreviousMonthId, kpiFor: "DCCB", DistrictId: 0, LoanBankId: $scope.DCCBkpiModel.LoanBankID }
         }).success(function (data) {
-            // Ensure API response is an array
+
             var resultData = [];
 
             if (Array.isArray(data)) {
@@ -195,10 +191,8 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
                 resultData = data.data;
             }
 
-            console.log('resultData', resultData);
-
-            if ($scope.RoleId == 10228) {
-                // Always show Save for RoleId 10228
+            if ($scope.RoleId == 10228 || $scope.RoleId == 10256 || $scope.RoleId == 10258) {
+                // Always show Save for RoleId 10228 , 10256 , 10258
                 $scope.IsUpdate = false;
             }
             else if ($scope.RoleId == 10224) {
@@ -226,7 +220,6 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
                         }
                     });
 
-
                     if (dbItem) {
                         indicator.Target = parseFloat(dbItem.KPIIndicatorsTarget);
                         indicator.Achievement = parseFloat(dbItem.KPIIndicatorsAchivement);
@@ -237,16 +230,9 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
                             indicator.SelectedOption = Number(dbItem.Packs_KPI_MarksId);
                         }
 
-                        if (dbItem.IsApplicable !== null &&
-                            dbItem.IsApplicable !== undefined &&
-                            dbItem.IsApplicable !== "") {
-
+                        if (dbItem.IsApplicable !== null && dbItem.IsApplicable !== undefined && dbItem.IsApplicable !== "") {
                             var applicableValue = String(dbItem.IsApplicable).toLowerCase();
-
-                            indicator.IsApplicable =
-                                (applicableValue === "true" ||
-                                    applicableValue === "1" ||
-                                    applicableValue === "yes") ? "true" : "false";
+                            indicator.IsApplicable = (applicableValue === "true" || applicableValue === "1" || applicableValue === "yes") ? "true" : "false";
 
                         }
                         else {
@@ -258,7 +244,6 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
                         indicator.IsApplicable = "true";
                     }
 
-                    // ADD THIS LINE HERE
                     $scope.SetDefaultTarget(indicator);
                 });
             });
@@ -272,8 +257,6 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
     };
 
     $scope.Calculate = function (indicator) {
-
-        debugger;
         var selected = null;
 
         angular.forEach(indicator.Options, function (item) {
@@ -323,7 +306,6 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
             return;
         }
 
-        // Progress maximum 100%
         var progress = (achievement / target) * 100;
         progress = Math.min(Math.max(progress, 0), 100);
         item.Progress = progress.toFixed(2);
@@ -509,23 +491,19 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
 
         $http.get(SiteUrl + "/Society/GetUserDetailsBySSO")
             .success(function (data) {
-
                 $scope.UserDetails = data[0];
-
                 $scope.OfficeId = data[0].OfficeId;
                 $scope.OfficeNameEn = data[0].OfficeNameEn;
                 $scope.DistrictId = data[0].DistrictId;
                 $scope.DistrictName = data[0].DISTRICT_ENG;
                 $scope.CCBId = data[0].CCBId;
-
-                console.log('$scope.CCBId', $scope.CCBId);
-                console.log('$scope.UserDetails', $scope.UserDetails);
-
                 // Role ID
                 $scope.RoleId = Number(data[0].RoleId);
+                console.log('$scope.RoleId', $scope.RoleId);
 
-                $scope.IsApexBank = $scope.RoleId === 10228;
-                $scope.IsCCBMD = $scope.RoleId === 10224;
+                // 10228 - MD Apex Bank , 10256 - DGM Apex Bank , 10258 - SR Manager Apex
+                $scope.IsApexBank = $scope.RoleId === 10228 || $scope.RoleId === 10256 || $scope.RoleId === 10258;
+                $scope.IsCCBMD = $scope.RoleId === 10224; // 10224 - Managing Director  
 
                 if ($scope.IsApexBank) {
                     $scope.LoanBankList();
@@ -600,24 +578,14 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
         // Default target for KPI 1258
         if (Number(item.KPIIndicatorsId) === 1258) {
 
-            if (item.Target === null ||
-                item.Target === undefined ||
-                item.Target === "" ||
-                isNaN(parseFloat(item.Target)) ||
-                Number(item.Target) === 0) {
-
+            if (item.Target === null || item.Target === undefined || item.Target === "" || isNaN(parseFloat(item.Target)) || Number(item.Target) === 0) {
                 item.Target = 18;
             }
         }
 
-        // IMPORTANT: Dropdown KPIs should not use normal calculation
         if ($scope.IsDropdownKPI(item.KPIIndicatorsId)) {
 
-            // Preserve existing GET MarksObtained.
-            // Recalculate only when a saved option exists.
-            if (item.SelectedOption !== null &&
-                item.SelectedOption !== undefined &&
-                item.SelectedOption !== "") {
+            if (item.SelectedOption !== null && item.SelectedOption !== undefined && item.SelectedOption !== "") {
 
                 var selected = null;
 
@@ -635,7 +603,6 @@ CooperativeSocietyFormModule.controller("CooperativeDCCBKPIFormCont", function (
             return;
         }
 
-        // Normal Target/Achievement KPIs
         $scope.Calculates(item);
     };
 

@@ -218,11 +218,12 @@ MasterMod.controller("SocietKPIReportECont", function ($scope, $rootScope, $http
 
             if (kpiFor == 'DCCBBranch' && $scope.ReportData.length > 0) {
                 var first = $scope.ReportData[0];
+                console.log('first', first);
                 var financialYearStart = parseInt(first.FY, 10);
                 $scope.ReportCalendarYear = parseInt($scope.Month, 10) >= 4 ? financialYearStart : financialYearStart + 1;
                 $scope.DCCBMDName = first.CCBNameShort;
                 $scope.DCCBBranchName = first.BranchNameEn;
-                $scope.DCCBOfficerNameEn = first.OfficerNameEn;
+                $scope.DCCBBranchOfficerNameEn = first.OfficerNameEn;
                 $scope.PrepareDCCBBranchReport($scope.ReportData);
             }
             else {
@@ -275,7 +276,9 @@ MasterMod.controller("SocietKPIReportECont", function ($scope, $rootScope, $http
         });
     };
 
-    $scope.LoadMaster = function () {
+
+
+       $scope.LoadMaster = function () {
         return $http.get(SiteUrl + "/pldb/LoadMaster")
             .then(function (response) {
                 $scope.PLDBList = JSON.parse(response.data.DataList).PLDB || [];
@@ -452,6 +455,7 @@ MasterMod.controller("SocietKPIReportECont", function ($scope, $rootScope, $http
 
 
     $scope.ViewReport = function (item) {
+        debugger;
         $scope.ShowSummary = false;
         $scope.ShowDetails = true;
         $scope.GetKPIReport(item.OfficeId, $scope.FinYear, $scope.Month, $scope.KPIFor, item.districtId, item.DivisionId, item.UnitResionId, item.ActId, item.CCBId, item.CCBBranchId);
