@@ -26,8 +26,8 @@ namespace Cooperative.Controllers
                 cookie.Expires = DateTime.Now.AddYears(1);
             }
             Response.Cookies.Add(cookie);
-            if(returnURL!=null)
-               return Redirect(returnURL);
+            if (!string.IsNullOrWhiteSpace(returnURL) &&  Url.IsLocalUrl(returnURL))
+                return Redirect(returnURL);
             else
                 return Redirect(String.Format("/Error/General"));
         }
