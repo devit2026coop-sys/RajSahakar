@@ -1,5 +1,6 @@
 ﻿using Cooperative.Filters;
 using System;
+using System.Linq;
 using System.Web;
 using System.Web.Mvc;
 
@@ -13,6 +14,15 @@ namespace Cooperative.Controllers
         [HttpGet]
         public ActionResult ChangeLanguage(string id, string returnURL)
         {
+            // Validate language ID
+            string[] allowedCultures = { "hi-IN", "en-US" };
+
+            if (string.IsNullOrWhiteSpace(id) ||
+                !allowedCultures.Contains(id, StringComparer.OrdinalIgnoreCase))
+            {
+                id = "en-US";
+            }
+
             id = CultureHelper.GetImplementedCulture(id);
 
             HttpCookie cookie = Request.Cookies[SessionIdentity.Culture];

@@ -1548,8 +1548,18 @@ namespace Cooperative.Controllers
         [HttpPost]
         public JsonResult _BankDetailList(DataPagingModel Details, int? SocietyType)
         {
-              
-            
+
+            if (SocietyType.HasValue && (SocietyType.Value < 1 || SocietyType.Value > 20))
+            {
+                return Json(new
+                {
+                    DataList = new List<object>(),
+                    DataPaging = Details
+                }, JsonRequestBehavior.AllowGet);
+            }
+
+
+
             BankDetailsMasterModel objBankDetailsMasterModel = new BankDetailsMasterModel(new FileLogger());
             List<BankDetailsMasterModel> objBankDetailsList = new List<BankDetailsMasterModel>();
             BankDetailsViewModel bankDetailsVM = new BankDetailsViewModel();

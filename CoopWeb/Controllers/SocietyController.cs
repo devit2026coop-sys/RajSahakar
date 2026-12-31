@@ -15,6 +15,7 @@ using System.Data.SqlClient;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Runtime.InteropServices;
 using System.Runtime.Remoting;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -469,6 +470,10 @@ namespace Cooperative.Controllers
         [ActionName("SaveSocietyProfiling")]
         public string SaveSocietyProfiling(SocietyRegistrationEntity _Entity)//, SocietyRegisteredOfficeDetailsEntity RegisteredOfficeDetailsEntity
         {
+             
+            // Sanitize all string properties
+            csCommon common = new csCommon();
+            common.SanitizeObject(_Entity);
 
 
             _Entity.CreatedBy = _Entity.UpdatedBy = _LoggedInUser.UserId;
@@ -845,6 +850,11 @@ namespace Cooperative.Controllers
         [ActionName("SaveSocietyRegisteredOfficeDetails")]
         public string SaveSocietyRegisteredOfficeDetail(SocietyRegisteredOfficeDetailsEntity _Entity)
         {
+            // Sanitize all string properties
+            csCommon common = new csCommon();
+            common.SanitizeObject(_Entity);
+
+
             string Result = "-1";
 
             string ReturnJSON = "";
@@ -10389,6 +10399,12 @@ namespace Cooperative.Controllers
         [HttpPost]
         public string insertCCSSurveySubmit(CCSSurveySubmitForm _Entity)
         {
+
+
+            // Sanitize all string properties
+            csCommon common = new csCommon();
+            common.SanitizeObject(_Entity);
+
             //UserEntity userName1 = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin]; , UserEntity userName  ,, userName
 
             System.Web.Script.Serialization.JavaScriptSerializer s = new System.Web.Script.Serialization.JavaScriptSerializer();
@@ -10541,6 +10557,9 @@ namespace Cooperative.Controllers
         [HttpPost]
         public string ActiononCCSSurvey(CCSSurveySubmitForm _Entity)
         {
+
+            csCommon common = new csCommon();
+            common.SanitizeObject(_Entity);
             //UserEntity userName1 = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin]; , UserEntity userName  ,, userName           
             SocietyModel objSocietyModel = new SocietyModel(new DBLogger());
             return objSocietyModel.InsertActiononCCSSurvey(_Entity).ToString();
@@ -10564,6 +10583,8 @@ namespace Cooperative.Controllers
         // public JsonResult insertObjectedSocieties(string Remark = "", int societyId = 0, string AmendmentIds = "", object doc = null , objecedSocietyEntity _entity=null)
         public JsonResult insertObjectedSocieties(objecedSocietyEntity _entity = null)
         {
+            csCommon common = new csCommon();
+            common.SanitizeObject(_entity);
             SocietyModel objSocietyModel = new SocietyModel(new DBLogger());
 
 
@@ -10737,6 +10758,7 @@ namespace Cooperative.Controllers
         [ActionName("UpdatePDCSDetails")]
         public string UpdatePDCSDetails(PdcsModel pdcs)
         {
+
             string ReturnJSON = "";
             if (pdcs.SocietyTypeId == 10)
             {

@@ -122,7 +122,7 @@ namespace Cooperative.Controllers
         }
 
         public ActionResult SocietyAuditReportByCitizen()
-        {
+        {   
             List<SocietyRegistrationEntity> _SocietyRegistrationData = new List<SocietyRegistrationEntity>();
             //CitizenModel objMenuActionModel = new CitizenModel(new FileLogger());
             //SocietyRegistrationEntity objSocietyRegistrationEntity = new SocietyRegistrationEntity();
@@ -1997,6 +1997,14 @@ namespace Cooperative.Controllers
         [ActionName("SaveCaseRegistraion")]
         public JsonResult InsertCaseRegistraion(CaseRegistraion _Modal)
         {
+            if (_Modal == null)
+                return Json(new { Success = false, Message = "Invalid request." });
+
+            // Sanitize all string properties
+            csCommon common = new csCommon();
+            common.SanitizeObject(_Modal);
+            
+
             _Modal.SSOID = _LoggedInUser.SSOID;
             if (_LoggedInUser.UserType == "C")
             { _Modal.UserId = 0; }

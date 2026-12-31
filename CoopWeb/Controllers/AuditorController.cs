@@ -12,6 +12,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Web;
 using System.Web.Caching;
@@ -315,6 +316,15 @@ namespace Cooperative.Controllers
         [ActionName("AuditorUploadAuditFile")]
         public int AuditorUploadAuditFile(SocietyAuditorAssigmentEntity _Model)
         {
+
+            if (_Model == null)
+                return 0;
+
+            // Sanitize all string properties
+            csCommon common = new csCommon();
+            common.SanitizeObject(_Model);
+
+
             SocietyModel objSocietyModel = new SocietyModel(new DBLogger());
             AuditorModel AuditorModel = new AuditorModel(new DBLogger());
 

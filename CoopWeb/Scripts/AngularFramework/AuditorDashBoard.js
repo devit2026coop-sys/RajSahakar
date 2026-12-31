@@ -126,14 +126,37 @@ MasterMod.controller("AuditorCont", function ($scope, $http) {
 
     $scope.DashboardCountSocietyAuditprogrss = [];
     $scope.GetDashboardCountSocietyAuditprogrss = function () {
-        $http.get(SiteUrl + "/User/GetDashboardCountSocietyAuditprogrss?FYearID=" + $scope.FYearId + "&MonthId=" + $scope.MonthId).
-            success(function (data, status) {
-                $scope.DashboardCountSocietyAuditprogrss = data;
-            }).
-            error(function (data1, status) {
 
-            });
-    }
+        // Validate parameters before sending request
+        if (!$scope.FYearId || !$scope.MonthId ||
+            $scope.FYearId === "undefined" ||
+            $scope.MonthId === "undefined") {
+            return;
+        }
+
+        var token = $('input[name="__RequestVerificationToken"]').val();
+
+        $http({
+            method: 'POST',
+            url: SiteUrl + "/User/GetDashboardCountSocietyAuditprogrss",
+            data: $.param({
+                FYearID: $scope.FYearId,
+                MonthId: $scope.MonthId,
+                __RequestVerificationToken: token
+            }),
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+            }
+        }).then(function (response) {
+
+            $scope.DashboardCountSocietyAuditprogrss = response.data;
+
+        }, function (error) {
+
+            console.error("Error while fetching dashboard count", error);
+
+        });
+    };
     $scope.GetDashboardCountSocietyAuditprogrss();
 
 
