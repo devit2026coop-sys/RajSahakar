@@ -83,31 +83,61 @@ namespace Cooperative
             //HttpContext.Current.Response.Headers.Remove("Server");
         }
 
+        //protected void Application_EndRequest()
+        // {
+        //    if (Response.Cookies.Count > 0)
+        //    {
+        //        foreach (string s in Response.Cookies.AllKeys)
+        //        {
+        //            if (Request.Url.Host.Contains("10.70.234.208")|| Request.Url.Host.Contains("devitsandbox") || Request.Url.Host.Contains("164.100.222.195"))
+        //            {
+        //                //Response.Cookies[s].Secure = true;
+        //                //Response.Cookies[s].HttpOnly = true;
+        //                Response.Cookies[s].SameSite = SameSiteMode.Strict;
+        //            }
+        //            else
+        //            {
+        //                if (s != "_culture")
+        //                {
+        //                    Response.Cookies[s].Secure = true;
+        //                    Response.Cookies[s].HttpOnly = true;
+        //                }
+        //                Response.Cookies[s].SameSite = SameSiteMode.Strict;
+        //            }
+
+        //        }
+        //    }
+        //}
+
         protected void Application_EndRequest()
-         {
+        {
             if (Response.Cookies.Count > 0)
             {
                 foreach (string s in Response.Cookies.AllKeys)
                 {
-                    if (Request.Url.Host.Contains("10.70.234.208")|| Request.Url.Host.Contains("devitsandbox") || Request.Url.Host.Contains("164.100.222.195"))
+                    if (Response.Cookies[s] != null)
                     {
-                        //Response.Cookies[s].Secure = true;
-                        //Response.Cookies[s].HttpOnly = true;
-                        Response.Cookies[s].SameSite = SameSiteMode.Strict;
-                    }
-                    else
-                    {
-                        if (s != "_culture")
+                        if (Request.Url.Host.Contains("10.70.234.208") || Request.Url.Host.Contains("devitsandbox") || Request.Url.Host.Contains("164.100.222.195"))
                         {
+                            Response.Cookies[s].SameSite = SameSiteMode.Strict;
                             Response.Cookies[s].Secure = true;
                             Response.Cookies[s].HttpOnly = true;
                         }
-                        Response.Cookies[s].SameSite = SameSiteMode.Strict;
-                    }
+                        else
+                        {
+                            if (s != "_culture")
+                            {
+                                Response.Cookies[s].Secure = true;
+                                Response.Cookies[s].HttpOnly = true;
+                            }
 
+                            Response.Cookies[s].SameSite = SameSiteMode.Strict;
+                        }
+                    }
                 }
             }
         }
+
         protected void Application_PreSendRequestHeaders(object sender, EventArgs e)
         {
             if (Request.Url.Host.Contains("10.70.234.208") || Request.Url.Host.Contains("164.100.222.195") )

@@ -32,11 +32,7 @@ namespace Cooperative.Controllers
     public class MoveFileOneDestinationToOtherController : Controller
     {
         public ActionResult MoveFile()
-        {
-            if (!Request.Url.Host.Contains("localhost") && !Request.Url.Host.Contains("10.70.234.208") && "tailorravi68" != _LoggedInUser.SSOID.ToLower().Trim())
-            {
-                return new ViewResult { ViewName = "~/Views/Error/UnAuthorizeAccess401" };
-            }
+        { 
             return View();
         }
 
