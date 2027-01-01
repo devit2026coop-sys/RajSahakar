@@ -1546,7 +1546,7 @@ namespace Cooperative.Controllers
         }
 
         [HttpPost]
-        public JsonResult _BankDetailList(DataPagingModel Details, int SocietyType)
+        public JsonResult _BankDetailList(DataPagingModel Details, int SocietyType = 0)
         {
             //MISModel objModel = new MISModel(new DBLogger());
             //DataTable DT = objModel.GetMonthlySummary(ref Details);

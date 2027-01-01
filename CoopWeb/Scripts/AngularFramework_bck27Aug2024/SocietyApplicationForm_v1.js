@@ -127,17 +127,7 @@ CitizenModule.controller("CitizenCnt", function ($scope, $http) {
     $scope.IsJanAdhrdisabled = true;
     $scope.validateMemberDetails = function (status) {
 
-        var message = $scope._language == 'en-us' ? 'Validate following : ' : 'निम्नलिखित मान्य करें :';
-
-        //if ($scope.setdata.Adharno == '' || $scope.setdata.Adharno == undefined) {
-        //    message += $scope._language == 'en-us' ? '<br />Please enter Aadhar No.' : '<br />Please enter Aadhar No।';
-        //}
-        //if ($scope.setdata.Adharfile == '' || $scope.setdata.Adharfile == undefined) {
-        //    message += $scope._language == 'en-us' ? '<br />Please Upload Aadhar Copy.' : '<br />Please Upload Aadhar Copy';
-        //}
-
-
-
+        var message = $scope._language == 'en-us' ? 'Validate following : ' : 'निम्नलिखित मान्य करें :';        
         if ($scope.setdata.Adharno.length == 0) {
             ShowOkMessage("Alert", _language == 'en-us' ? "Please enter Aadhar No." : "Please enter Aadhar No.", function () { return false; });
             return;

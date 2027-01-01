@@ -1,7 +1,49 @@
 ﻿var Role = angular.module("UserRole", ['angularUtils.directives.dirPagination']);
 
 Role.directive('onlyLettersInput', onlyLettersInput);
+Role.directive('fileUpload', function () {
+    return {
+        restrict: 'A',
+        scope: {
+            fileUpload: '='
+        },
+        link: function (scope, element) {
 
+            var allowedExtensions = [
+                'jpg', 'jpeg', 'png', 'pdf',
+                'xls', 'xlsx', 'doc', 'docx'
+            ];
+
+            element.on('change', function () {
+
+                var file = element[0].files[0];
+
+                if (!file) return;
+
+                var extension = file.name.split('.').pop().toLowerCase();
+
+                if (allowedExtensions.indexOf(extension) === -1) {
+
+                    toastr.error(
+                        'Only JPG, JPEG, PNG, PDF, Excel and Word files are allowed.'
+                    );
+
+                    element.val('');
+
+                    scope.$apply(function () {
+                        scope.fileUpload = null;
+                    });
+
+                    return;
+                }
+
+                scope.$apply(function () {
+                    scope.fileUpload = file;
+                });
+            });
+        }
+    };
+});
 function onlyLettersInput() {
     return {
         require: 'ngModel',
@@ -81,17 +123,15 @@ Role.controller("Role", function ($scope, $http, $window) {
 
 
     $scope.InsertSave = function () {
-        console.log($scope.TblGenDetails);
         if (!$scope.validatdata()) {
             return false;
         }
         else {
-            //$scope.MemberAddress = GetAddressinfo('MemberAdd');
             var formData = new FormData();
             $scope.HouseNo = $("#HouseBuildingNo_MemberAdd").val();
-            $scope.LaneStreetName = "";//$("#pincode_MemberAdd").val();
+            $scope.LaneStreetName = ""; 
             $scope.Locality = ""; $("#pincode_MemberAdd").val();
-            $scope.STATE_ID = "6";// $("#pincode_MemberAdd").val();
+            $scope.STATE_ID = "6";  
             $scope.DISTRICT_ID = $("#district_MemberAdd").val();
             $scope.CITY_ID = $("#ddlcity_MemberAdd").val();
             $scope.VILLAGE_ID = $("#ddlVillage_MemberAdd").val();
@@ -99,10 +139,7 @@ Role.controller("Role", function ($scope, $http, $window) {
             $scope.GP_ID = $("#ddlGP_MemberAdd").val();
             $scope.WARD_ID = $("#ddlward_MemberAdd").val();
             $scope.PinCode = $("#pincode_MemberAdd").val();
-            //AddKVssGss
-            // $scope.KVSSGSSId = $scope.MemberAddress.KVSSGSSId;
-
-            /*Added by Akshay Gupta on 29 July 2021 For Godown set Add*/
+            
 
             formData.append("HouseNo", $scope.HouseNo);
             formData.append("LaneStreetName", $scope.LaneStreetName);

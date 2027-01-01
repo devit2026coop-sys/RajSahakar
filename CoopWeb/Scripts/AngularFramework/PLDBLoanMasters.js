@@ -314,7 +314,6 @@ MasterMod.controller("PLDBLoanMastersCONT", function ($scope, $http) {
                             $("#addModal").modal("hide");
                             $scope.GetSectorMaster("");
                             $(".se-pre-con").fadeOut("slow");
-                            // window.location.href = "/pldb/sectormaster";
                         });
                     }
                 }).
