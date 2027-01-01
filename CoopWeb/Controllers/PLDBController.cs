@@ -537,7 +537,9 @@ namespace Cooperative.Controllers
 
         [HttpPost]
         public ActionResult PurposeMaster(PLDBLoanMaster Details)
-        {
+        {   
+
+
             PLDBLoan objLoan = new PLDBLoan(new DBLogger());
             string result = objLoan.InsertUpdatePurposeMaster(Details);
             return Json(new { Status = result }, JsonRequestBehavior.AllowGet);
@@ -683,39 +685,104 @@ namespace Cooperative.Controllers
         }
 
 
+        
+
+
+
         [HttpPost]
         public string UploadLoanFile()
         {
             string fileName = string.Empty;
-            if (Request.Files != null && Request.Files.Count > 0)
+
+            try
             {
-                try
-                {
-
-                    string fileDirectory = Server.MapPath("~/Content/PLDB");
-
-                    if (!System.IO.Directory.Exists(fileDirectory))
-                    {
-                        System.IO.Directory.CreateDirectory(fileDirectory);
-                    }
-                    foreach (string files in Request.Files)
-                    {
-                        HttpPostedFileBase file = Request.Files[files];
-                        fileName = Guid.NewGuid().ToString().Replace("/", "").Replace("-", "").ToUpper() + Path.GetExtension(file.FileName);
-
-                        file.SaveAs(Path.Combine(fileDirectory, fileName));
-                        //MemberData[0].Photo = fileName;
-                    }
-                }
-                catch (System.Exception ex)
-                {
+                if (Request.Files == null || Request.Files.Count == 0)
                     return "";
+
+                string fileDirectory = Server.MapPath("~/Content/PLDB");
+
+                if (!Directory.Exists(fileDirectory))
+                    Directory.CreateDirectory(fileDirectory);
+
+                foreach (string files in Request.Files)
+                {
+                    HttpPostedFileBase file = Request.Files[files];
+
+                    if (file == null || file.ContentLength <= 0)
+                        continue;
+
+                    // Maximum size: 2 MB per file
+                    if (file.ContentLength > 2 * 1024 * 1024)
+                        return "";
+
+                    string extension = Path.GetExtension(file.FileName)
+                        .ToLowerInvariant();
+
+                    string[] allowedExtensions =
+                    {
+                ".jpg", ".jpeg", ".png"
+            };
+
+                    if (!allowedExtensions.Contains(extension))
+                        return "";
+
+                    byte[] fileBytes;
+
+                    using (var ms = new MemoryStream())
+                    {
+                        file.InputStream.CopyTo(ms);
+                        fileBytes = ms.ToArray();
+                    }
+
+                    bool validImage = false;
+
+                    if ((extension == ".jpg" || extension == ".jpeg") &&
+                        fileBytes.Length >= 3 &&
+                        fileBytes[0] == 0xFF &&
+                        fileBytes[1] == 0xD8 &&
+                        fileBytes[2] == 0xFF)
+                    {
+                        validImage = true;
+                    }
+
+                    if (extension == ".png" &&
+                        fileBytes.Length >= 8 &&
+                        fileBytes[0] == 0x89 &&
+                        fileBytes[1] == 0x50 &&
+                        fileBytes[2] == 0x4E &&
+                        fileBytes[3] == 0x47 &&
+                        fileBytes[4] == 0x0D &&
+                        fileBytes[5] == 0x0A &&
+                        fileBytes[6] == 0x1A &&
+                        fileBytes[7] == 0x0A)
+                    {
+                        validImage = true;
+                    }
+
+                    if (!validImage)
+                        return "";
+
+                    fileName = Guid.NewGuid().ToString().Replace("/", "").Replace("-", "").ToUpper() + Path.GetExtension(file.FileName);
+
+                    string fullPath = Path.Combine(fileDirectory, fileName);
+
+                    using (var stream = new FileStream(
+                        fullPath, FileMode.CreateNew, FileAccess.Write))
+                    {
+                        stream.Write(fileBytes, 0, fileBytes.Length);
+                    }
                 }
+
+                return fileName;
             }
-
-            return fileName;
-
+            catch (Exception ex)
+            {
+                // Log exception using your existing logger.
+                return "";
+            }
         }
+
+
 
         public bool SaveImageAsPDF(Stream FileStrime, string DirPath)
         {

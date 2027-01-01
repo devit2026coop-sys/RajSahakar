@@ -5189,96 +5189,174 @@ namespace Cooperative.Models
             return Result;
         }
 
-        public DataTable GetMst_BankDetails(ref DataPagingModel Details, string WhereClause, int SocietyType)
+        public DataTable GetMst_BankDetails(ref DataPagingModel Details, int id, int SocietyType)
         {
             //List<BankDetailsMasterModel> BankDetailsList = new List<BankDetailsMasterModel>();
 
             DataTable dt1 = new DataTable();
+
             try
             {
-
-                var SearchText = Details.SearchParameter.Where(x => x.Key == "searchText").Select(x => x.Value).FirstOrDefault();
-                if (SearchText != null)
+                if (Details == null)
                 {
-                    WhereClause = " and ApplicationNo like '%" + SearchText + "%'" + "or bd.BankName like '%" + SearchText + "%'" + "or BankBranch like'%" + SearchText + "%'" + "or IFSCCode like'%"
-                    + SearchText + "%'" + "or BankAccountNo like'%" + SearchText + "%'" + "or AccHolderName like'%" + SearchText + "%'" + "or  bm.BankName like'%" + SearchText + "%'";
+                    return dt1;
                 }
 
-                if (WhereClause != "")
+                // Search text validation
+                string SearchText = null;
+
+                if (Details.SearchParameter != null)
                 {
-                    Details.PageNumber = 1;
+                    SearchText = Details.SearchParameter
+                        .Where(x => x.Key == "searchText")
+                        .Select(x => x.Value)
+                        .FirstOrDefault();
                 }
 
+                if (!string.IsNullOrWhiteSpace(SearchText))
+                {
+                    SearchText = SearchText.Trim();
+                }
+                else
+                {
+                    SearchText = null;
+                }
 
-                UserEntity _LoggedInUser = (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
-                SqlCommand cmd = new SqlCommand();
+                // Page number validation
+                int pageNumber = Details.PageNumber;
+
+                if (pageNumber < 1)
+                {
+                    pageNumber = 1;
+                }
+
+                // Page size validation
+                int pageSize = Details.PageSize;
+
+                if (pageSize < 1)
+                {
+                    pageSize = 100;
+                }
+
+                if (pageSize > 500)
+                {
+                    pageSize = 500;
+                }
+
+                UserEntity _LoggedInUser =
+                    (UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin];
+
+                if (_LoggedInUser == null)
+                {
+                    throw new Exception("User session expired.");
+                }
+
                 objDBAccess.OpenConnection();
-                if (Details.PageNumber == 1)
-                {
-                    cmd = objDBAccess.CreateCommand("GetMst_BankDetails", DBFactoryCommandType.PROCEDURE_COMMAND);
-                    objDBAccess.AddParameterToCommand("@PageSize", DBFactoryParameterType.Int, Details.PageSize);
-                    objDBAccess.AddParameterToCommand("@PageNumber", DBFactoryParameterType.Int, Details.PageNumber);
-                    objDBAccess.AddParameterToCommand("@IsRowCount", DBFactoryParameterType.Int, true);
-                    objDBAccess.AddParameterToCommand("@WhereCase", DBFactoryParameterType.NVarchar, WhereClause);
-                    objDBAccess.AddParameterToCommand("@SocietyType", DBFactoryParameterType.NVarchar, SocietyType);
-                    objDBAccess.AddParameterToCommand("@MeppingId", DBFactoryParameterType.NVarchar, _LoggedInUser.UserRoleDeptMappingId);
-                    objDBAccess.AddParameterToCommand("@SSOID", DBFactoryParameterType.NVarchar, _LoggedInUser.SSOID);
-                    Details.TotalRecords = Convert.ToInt32(objDBAccess.ExecuteScalarCommand());
 
+                // First call: Get total record count
+                if (pageNumber == 1)
+                {
+                    SqlCommand cmd = objDBAccess.CreateCommand(
+                        "GetMst_BankDetailsv1",
+                        DBFactoryCommandType.PROCEDURE_COMMAND
+                    );
+
+                    objDBAccess.AddParameterToCommand(
+                        "@PageSize", DBFactoryParameterType.Int, pageSize);
+
+                    objDBAccess.AddParameterToCommand(
+                        "@PageNumber", DBFactoryParameterType.Int, pageNumber);
+
+                    objDBAccess.AddParameterToCommand(
+                        "@IsRowCount", DBFactoryParameterType.Int, true);
+
+                    objDBAccess.AddParameterToCommand(
+                        "@SearchText", DBFactoryParameterType.NVarchar, SearchText);
+
+                    objDBAccess.AddParameterToCommand(
+                        "@SocietyType", DBFactoryParameterType.NVarchar, SocietyType);
+
+                    objDBAccess.AddParameterToCommand(
+                        "@MeppingId", DBFactoryParameterType.NVarchar,
+                        _LoggedInUser.UserRoleDeptMappingId);
+
+                    objDBAccess.AddParameterToCommand(
+                        "@SSOID", DBFactoryParameterType.NVarchar,
+                        _LoggedInUser.SSOID);
+
+                    objDBAccess.AddParameterToCommand(
+                        "@Id", DBFactoryParameterType.Int, id);
+
+                    Details.TotalRecords =
+                        Convert.ToInt32(objDBAccess.ExecuteScalarCommand());
                 }
+
+                // All records
                 if (Details.IsAllRecords)
                 {
-                    Details.PageSize = Details.TotalRecords;
+                    pageSize = Details.TotalRecords;
+
+                    if (pageSize < 1)
+                    {
+                        pageSize = 1;
+                    }
                 }
 
-                cmd = objDBAccess.CreateCommand("GetMst_BankDetails", DBFactoryCommandType.PROCEDURE_COMMAND);
-                objDBAccess.AddParameterToCommand("@PageSize", DBFactoryParameterType.Int, Details.PageSize);
-                objDBAccess.AddParameterToCommand("@PageNumber", DBFactoryParameterType.Int, Details.PageNumber);
-                objDBAccess.AddParameterToCommand("@IsRowCount", DBFactoryParameterType.Int, false);
-                objDBAccess.AddParameterToCommand("@WhereCase", DBFactoryParameterType.NVarchar, WhereClause);
-                objDBAccess.AddParameterToCommand("@SocietyType", DBFactoryParameterType.NVarchar, SocietyType);
-                objDBAccess.AddParameterToCommand("@MeppingId", DBFactoryParameterType.NVarchar, _LoggedInUser.UserRoleDeptMappingId);
-                objDBAccess.AddParameterToCommand("@SSOID", DBFactoryParameterType.NVarchar, _LoggedInUser.SSOID);
+                Details.PageNumber = pageNumber;
+                Details.PageSize = pageSize;
+
+                // Second call: Get bank details
+                SqlCommand cmd2 = objDBAccess.CreateCommand(
+                    "GetMst_BankDetailsv1",
+                    DBFactoryCommandType.PROCEDURE_COMMAND
+                );
+
+                objDBAccess.AddParameterToCommand(
+                    "@PageSize", DBFactoryParameterType.Int, pageSize);
+
+                objDBAccess.AddParameterToCommand(
+                    "@PageNumber", DBFactoryParameterType.Int, pageNumber);
+
+                objDBAccess.AddParameterToCommand(
+                    "@IsRowCount", DBFactoryParameterType.Int, false);
+
+                objDBAccess.AddParameterToCommand(
+                    "@SearchText", DBFactoryParameterType.NVarchar, SearchText);
+
+                objDBAccess.AddParameterToCommand(
+                    "@SocietyType", DBFactoryParameterType.NVarchar, SocietyType);
+
+                objDBAccess.AddParameterToCommand(
+                    "@MeppingId", DBFactoryParameterType.NVarchar,
+                    _LoggedInUser.UserRoleDeptMappingId);
+
+                objDBAccess.AddParameterToCommand(
+                    "@SSOID", DBFactoryParameterType.NVarchar,
+                    _LoggedInUser.SSOID);
+
+                objDBAccess.AddParameterToCommand(
+                    "@Id", DBFactoryParameterType.Int, id);
 
                 dt = objDBAccess.GetTable();
-
-
-
-                //foreach (DataRow dr in dt.Rows)
-                //{
-                //    BankDetailsList.Add(
-                //        new BankDetailsMasterModel
-                //        {
-                //            Id = Convert.ToInt32(dr["Id"]),
-                //            SocietyID = Convert.ToInt32(dr["SocietyID"]),
-                //            ApplicationNo = Convert.ToInt32(dr["ApplicationNo"]),
-                //            RegID = (string)(dr["RegID"]),
-                //            BankName = (string)(dr["BankName"]),
-                //            BankID = Convert.ToInt32(dr["BankID"]),
-                //            BankBranch = (string)(dr["BankBranch"]),
-                //            IFSCCode = (string)(dr["IFSCCode"]),
-                //            CreatedIP = (string)(dr["CreatedIP"]),
-                //            CreatedDate = (DateTime)(dr["CreatedDate"]),
-                //            BankAccountNo = (string)(dr["BankAccountNo"]),
-                //            AccHolderName = (string)(dr["AccHolderName"]),
-                //            BankMaster_Name = (string)(dr["BankMaster_Name"]),
-                //            IsActive = Convert.ToBoolean(dr["IsActive"]),
-                //            SocietyName = (string)(dr["SocietyName"]),
-                //            PLDBBranchName = (string)(dr["BranchName"])
-                //        }
-                // );
-
-                //}
             }
             catch (Exception ex)
             {
-                objILogger.ErrorHandle(new ErrorLogEntity() { PageName = "Cooperative.Models.MasterModel", FunctionName = "GetMst_BankDetails(string WhereClause)" }, ex);
+                objILogger.ErrorHandle(new ErrorLogEntity()
+                {
+                    PageName = "Cooperative.Models.MasterModel",
+                    FunctionName = "GetMst_BankDetails"
+                }, ex);
             }
             finally
             {
                 objDBAccess.CloseConnection();
-                dt.Dispose();
+
+                if (dt != null)
+                {
+                    dt.Dispose();
+                }
             }
+
             return dt;
         }
 

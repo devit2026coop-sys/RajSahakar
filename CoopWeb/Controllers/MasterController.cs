@@ -1539,34 +1539,33 @@ namespace Cooperative.Controllers
 
             }
 
-            var dt = objBankDetailsMasterModel.GetMst_BankDetails(ref Details, WhereClause, 1);
+            var dt = objBankDetailsMasterModel.GetMst_BankDetails(ref Details, id, 1);
             //BankDetailsVM.BankDetails = BankDetailsVM.BankDetailsList[0];
             return Json(new { DataList = COMMON_FUNCTION.DataTableToJSONWithJSONNet(dt) }, JsonRequestBehavior.AllowGet);
             // return View("_BankDetails", BankDetailsVM);
         }
 
         [HttpPost]
-        public JsonResult _BankDetailList(DataPagingModel Details, int SocietyType)
+        public JsonResult _BankDetailList(DataPagingModel Details, int? SocietyType)
         {
-            //MISModel objModel = new MISModel(new DBLogger());
-            //DataTable DT = objModel.GetMonthlySummary(ref Details);
+
+            if (SocietyType.HasValue && (SocietyType.Value < 1 || SocietyType.Value > 20))
+            {
+                return Json(new
+                {
+                    DataList = new List<object>(),
+                    DataPaging = Details
+                }, JsonRequestBehavior.AllowGet);
+            }
 
 
-            string WhereClause = "";
+
             BankDetailsMasterModel objBankDetailsMasterModel = new BankDetailsMasterModel(new FileLogger());
             List<BankDetailsMasterModel> objBankDetailsList = new List<BankDetailsMasterModel>();
             BankDetailsViewModel bankDetailsVM = new BankDetailsViewModel();
-            string WhereSearchVal = string.Empty;
-            if (WhereSearchVal != "" && WhereSearchVal != null)
-            {
-                WhereClause = " and ApplicationNo like '%" + WhereSearchVal + "%'" + "or bd.BankName like '%" + WhereSearchVal + "%'" + "or BankBranch like'%" + WhereSearchVal + "%'" + "or IFSCCode like'%"
-                    + WhereSearchVal + "%'" + "or BankAccountNo like'%" + WhereSearchVal + "%'" + "or AccHolderName like'%" + WhereSearchVal + "%'" + "or  bm.BankName like'%" + WhereSearchVal + "%'";
-            }
-            DataTable DT = objBankDetailsMasterModel.GetMst_BankDetails(ref Details, WhereClause, SocietyType);
-            //return View(bankDetailsVM);
-
-            //ViewBag.DataPagingModel = Details;
-            //return PartialView("_BankDetailList", bankDetailsVM);
+            string WhereSearchVal = string.Empty; 
+            DataTable DT = objBankDetailsMasterModel.GetMst_BankDetails(ref Details, 0, SocietyType ?? 0);
+            
 
             return Json(new { DataList = COMMON_FUNCTION.DataTableToJSONWithJSONNet(DT), DataPaging = Details }, JsonRequestBehavior.AllowGet);
         }

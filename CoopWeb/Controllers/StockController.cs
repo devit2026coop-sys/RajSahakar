@@ -1,17 +1,18 @@
 ﻿using Cooperative.Filters;
 using Cooperative.Models;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Web;
 using System.Web.Mvc;
-using System.Diagnostics;
 using System.Web.Script.Serialization;
-using Newtonsoft.Json.Linq;
-using Newtonsoft.Json;
-using System.Globalization;
 
 namespace Cooperative.Controllers
 {
@@ -40,6 +41,8 @@ namespace Cooperative.Controllers
         [HttpPost]
         public int ProcessingUnitInsertUpdate(ProcessingUnitEntity model)
         {
+             
+
             StockModel objStockModel = new StockModel(new DBLogger());
             model.ActionBy = CurrentUser;
             model.ActionId = model.ProcessingUnitId > 0 ? 2 : 1;
@@ -100,6 +103,11 @@ namespace Cooperative.Controllers
         [HttpPost]
         public int ProductSubCategoryInsertUpdate(ProductSubCategoryEntity model)
         {
+            // Sanitize all string properties
+            csCommon common = new csCommon();
+            common.SanitizeObject(model);
+
+
             StockModel objStockModel = new StockModel(new DBLogger());
             model.ActionBy = CurrentUser;
             model.ActionId = model.ProductSubCategoryId > 0 ? 2 : 1;

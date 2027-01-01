@@ -122,38 +122,9 @@ namespace Cooperative.Controllers
         }
 
         public ActionResult SocietyAuditReportByCitizen()
-        {
+        {   
             List<SocietyRegistrationEntity> _SocietyRegistrationData = new List<SocietyRegistrationEntity>();
-            //CitizenModel objMenuActionModel = new CitizenModel(new FileLogger());
-            //SocietyRegistrationEntity objSocietyRegistrationEntity = new SocietyRegistrationEntity();
-            //if (Request.Cookies["RAJSSO"] != null && Request.Cookies["SSOROLE"] != null && Request.Cookies["SSO_ID"] != null)
-            //{
-            //    if (Request.Cookies["SSOROLE"].Value == "CITIZEN")
-            //    {
-            //        objSocietyRegistrationEntity.UserType = "C";
-            //    }
-            //    else
-            //    {
-            //        objSocietyRegistrationEntity.UserType = "D";
-            //    }
-
-            //    objSocietyRegistrationEntity.SSOID = Request.Cookies["SSO_ID"].Value;
-            //}
-            //DataTable DT = objMenuActionModel.SocietyList(objSocietyRegistrationEntity);
-
-            //foreach (DataRow Dr in DT.Rows)
-            //{
-            //    SocietyRegistrationEntity objEntity = new SocietyRegistrationEntity();
-            //    objEntity.SocietyID = int.Parse(Dr["SocietyID"].ToString());
-            //    objEntity.SocietyIDEnc = Dr["SocietyIDEnc"].ToString();
-            //    objEntity.SocietyName = Dr["SocietyName"].ToString();
-            //    objEntity.RegistrationNo = Dr["RegistrationNo"].ToString();
-            //    objEntity.CreationDateStr = Dr["RegistrationDate"].ToString();
-            //    objEntity.ActNameEn = Dr["ActNameEn"].ToString();
-            //    objEntity.ActNameHi = Dr["ActNameHi"].ToString();
-            //    objEntity.IsActive = int.Parse(Dr["IsActive"].ToString());
-            //    _SocietyRegistrationData.Add(objEntity);
-            //}
+             
 
             return View(_SocietyRegistrationData);
         }
@@ -1997,6 +1968,14 @@ namespace Cooperative.Controllers
         [ActionName("SaveCaseRegistraion")]
         public JsonResult InsertCaseRegistraion(CaseRegistraion _Modal)
         {
+            if (_Modal == null)
+                return Json(new { Success = false, Message = "Invalid request." });
+
+            // Sanitize all string properties
+            csCommon common = new csCommon();
+            common.SanitizeObject(_Modal);
+            
+
             _Modal.SSOID = _LoggedInUser.SSOID;
             if (_LoggedInUser.UserType == "C")
             { _Modal.UserId = 0; }
@@ -2150,27 +2129,79 @@ namespace Cooperative.Controllers
             return Json(_citobj.AddOICDetails(_Modal));
         }
 
+        
+
+
+
+
         [HttpPost]
+        [ValidateAntiForgeryToken]
         [ActionName("SaveEnclouserDetails")]
         public JsonResult InsertEnclouserDetails(EnclouserDetails _Modal)
         {
-            List<Enclouseruploadlst> lstDoc = new List<Enclouseruploadlst>();
+            List<Enclouseruploadlst> lstDoc =  new List<Enclouseruploadlst>();
 
-            foreach (string files in Request.Files)
+            try
             {
-                HttpPostedFileBase file = Request.Files[files];
-                string fileName = Guid.NewGuid().ToString().Replace("/", "").Replace("-", "").ToUpper() + Path.GetExtension(file.FileName);
-                file.SaveAs(Path.Combine(Server.MapPath("~/Content/CourtDoc/"), fileName));
-                Enclouseruploadlst obj = new Enclouseruploadlst();
-                obj.EnclouserName = fileName;
-                obj.EnclouserType = files.ToString();
-                lstDoc.Add(obj);
-            }
-            _Modal.lstEnclouserupload = lstDoc;
-            CitizenModel _citobj = new CitizenModel(new FileLogger());
-            return Json(_citobj.AddEnclouserDetails(_Modal));
+                if (Request.Files == null || Request.Files.Count == 0)
+                    return Json(new { success = false, message = "Please select a file." });
 
+                string fileDirectory = Server.MapPath("~/Content/CourtDoc/");
+
+                if (!Directory.Exists(fileDirectory))
+                    Directory.CreateDirectory(fileDirectory);
+
+                foreach (string files in Request.Files)
+                {
+                    HttpPostedFileBase file = Request.Files[files];
+
+                    if (file == null || file.ContentLength <= 0)
+                        continue;
+
+                    // Maximum size: 5 MB per file
+                    if (file.ContentLength > 5 * 1024 * 1024)
+                        return Json(new { success = false, message = "File size cannot exceed 5 MB." });
+
+                    string extension = Path.GetExtension(file.FileName)
+                        .ToLowerInvariant();
+
+                    string[] allowedExtensions =
+                    {
+                ".pdf", ".jpg", ".jpeg", ".png"
+            };
+
+                    if (!allowedExtensions.Contains(extension))
+                        return Json(new { success = false, message = "Invalid file format." });
+
+                    // Generate a unique server-side filename
+                    string fileName = Guid.NewGuid().ToString().Replace("/", "").Replace("-", "").ToUpper() + Path.GetExtension(file.FileName);
+
+                    string fullPath = Path.Combine(fileDirectory, fileName);
+
+                    file.SaveAs(fullPath);
+
+                    Enclouseruploadlst obj = new Enclouseruploadlst();
+                    obj.EnclouserName = fileName;
+                    obj.EnclouserType = files.ToString();
+
+                    lstDoc.Add(obj);
+                }
+
+                _Modal.lstEnclouserupload = lstDoc;
+
+                CitizenModel _citobj = new CitizenModel(new FileLogger());
+
+                return Json(_citobj.AddEnclouserDetails(_Modal));
+            }
+            catch (Exception ex)
+            {
+                // Log exception using your existing application logger.
+                return Json(new { success = false, message = "File upload failed." });
+            }
         }
+
+
+
 
         [HttpGet]
         public string EnclouserDocList()
