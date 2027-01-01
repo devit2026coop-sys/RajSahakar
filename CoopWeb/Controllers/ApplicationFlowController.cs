@@ -2869,12 +2869,7 @@ namespace Cooperative.Controllers
                 string decryptedData = "";
                 EncryptionResult encryptionResult = new EncryptionResult();
                 EncryptionResult e = EsignAesEncryption.Decrypt_New(encData, GlobalConstant.AadharAuthEsigEncKey_Test);
-
-                if (Request.Url.Host.Contains("10.70.234.208") || Request.Url.Host.Contains("10.68.231.168"))
-                    e = EsignAesEncryption.Decrypt_New(encData, GlobalConstant.AadharAuthEsigEncKey_Test_stagging);
-                else
-                    e = EsignAesEncryption.Decrypt_New(encData, GlobalConstant.AadharAuthEsigEncKey_Test);
-
+                 
                 if (e.IsSuccess)
                 {
                     decryptedData = e.DecriptedData.ToString();
@@ -2921,12 +2916,7 @@ namespace Cooperative.Controllers
                 string decryptedData = "";
                 EncryptionResult encryptionResult = new EncryptionResult();
                 EncryptionResult e = EsignAesEncryption.Decrypt_New(encData, GlobalConstant.AadharAuthEsigEncKey_Test);
-
-                if (Request.Url.Host.Contains("10.70.234.208") || Request.Url.Host.Contains("10.68.231.168"))
-                    e = EsignAesEncryption.Decrypt_New(encData, GlobalConstant.AadharAuthEsigEncKey_Test_stagging);
-                else
-                    e = EsignAesEncryption.Decrypt_New(encData, GlobalConstant.AadharAuthEsigEncKey_Test);
-
+                 
                 if (e.IsSuccess)
                 {
                     decryptedData = e.DecriptedData.ToString();
