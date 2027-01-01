@@ -44,11 +44,7 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
         //GET Financial Year
         $http.get(SiteUrl + "/Master/GetMasterData/?MasterType=FINANCIALYEAR&MasterCode=-1").
             success(function (data, status) {
-                //alert(JSON.stringify(data));
                 $scope.FinancialYearList = data;
-
-
-
                 $('#FeeDateFirm').datepicker({
                     showOn: "both",
                     changeMonth: true,
@@ -153,7 +149,7 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
 
 
     $scope.ResetOnFyearChange = function () {
-        
+
         $scope.AuditorAssign.SocietyIdENC = '0';
         $scope.ShowCurrentYearData = false;
         $scope.CurrentYearAuditorAppointed = false;
@@ -314,9 +310,6 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                         $scope.GetAddMoreFilesDiv();
                     }
 
-
-
-                    //alert(JSON.stringify($scope.records));
                     $(".se-pre-con").fadeOut("slow");
                 }
                 else {
@@ -337,12 +330,7 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                     $scope.divBtn = false;
                     $(".se-pre-con").fadeOut("slow");
                 }
-                // $scope.DeshboardLeft = data.Table1;
-
-
-
-            }).
-            error(function (data, status) {
+            }).error(function (data, status) {
                 $(".se-pre-con").fadeOut("slow");
                 $scope.SocietyList = [];
                 alert('Error while fetching society list data.');
@@ -352,23 +340,19 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
 
 
     $scope.GetAddMoreFilesDivOldData = function () {
-
-
-
         $scope.divMoreFilesAdd = true;
         $scope.records = [];
         var X = $scope.OtherFileUpload.AddMoreFile;
         records = [];
         var _Counter = $scope.MaxCountAddMoreFile = Math.max.apply(Math, $scope.FileUploadTypes.map(function (o) { return o.Id; }));
         for (var x = 1; x <= X; x++) {
-            records.push(
-                {
-                    "Id": _Counter + x,
-                    "DDLID": "DDLDocTypeID" + (_Counter + x),
-                    "UploadFileNamePDF": $scope.recordsOther[x - 1].UploadFileNamePDF,
-                    "UploadFileNameXLS": $scope.recordsOther[x - 1].UploadFileNameXLS,
-                    "Name": $scope.recordsOther[x - 1].Name
-                });
+            records.push({
+                "Id": _Counter + x,
+                "DDLID": "DDLDocTypeID" + (_Counter + x),
+                "UploadFileNamePDF": $scope.recordsOther[x - 1].UploadFileNamePDF,
+                "UploadFileNameXLS": $scope.recordsOther[x - 1].UploadFileNameXLS,
+                "Name": $scope.recordsOther[x - 1].Name
+            });
         }
         $scope.records = records;
     }
@@ -569,7 +553,7 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
 
     // START : Save A A New
     $scope.SaveAuditorAssignmentOld = function (IsPermanentSave) {
-        
+
         var message = "";
         var IsFileMissing = false;
         if ($scope.ShowOldYearData || ($scope.CurrentYearAuditorAppointed)) {

@@ -548,6 +548,7 @@ UserProfileModule.controller("UserProfileCnt", function ($scope, $http) {
     $scope.openForm = function () {
         $http.get("/User/GetloginUSer").
             success(function (data, status) {
+                console.log(data);
                 //$scope.ShowProfileForm = false;
                 $scope.ProfileData = data;
                 $scope.UserRegistration = $scope.ProfileData[0];

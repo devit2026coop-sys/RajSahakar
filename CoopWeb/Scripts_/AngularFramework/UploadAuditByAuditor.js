@@ -1,10 +1,5 @@
 ﻿var AssignAuditorModule = angular.module('UploadAuditByAuditorMod', ['angularUtils.directives.dirPagination']);
 AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $http) {
-
-
-
-    // SCOPE
-    //$scope._language = 'en-us';
     $scope.currentPage = 1;
     $scope.pageSize = 12;
     $scope.divAuditType = false;
@@ -18,9 +13,6 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
     $scope.FileCollection = [];
     $scope.ExtraFileCounter = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
-
-
-    // Code for Language label setting
     $scope.getTranslation = function () {
         $scope._language = _language;
         if (_language == 'en-us') {
@@ -41,14 +33,10 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                     alert("Error while translation");
                 });
         }
-        //GET Financial Year
+
         $http.get(SiteUrl + "/Master/GetMasterData/?MasterType=FINANCIALYEAR&MasterCode=-1").
             success(function (data, status) {
-                //alert(JSON.stringify(data));
                 $scope.FinancialYearList = data;
-
-
-
                 $('#FeeDateFirm').datepicker({
                     showOn: "both",
                     changeMonth: true,
@@ -99,8 +87,6 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                 });
 
 
-
-
                 $('#ResolutionDate').datepicker({
                     showOn: "both",
                     changeMonth: true,
@@ -109,8 +95,6 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                     dateFormat: "dd/mm/yy",
                     maxDate: '0D'
                 });
-
-
 
                 $('#AudiAppoOrderDate').datepicker({
                     showOn: "both",
@@ -127,17 +111,9 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
     };
 
 
-
     $scope.pageChangeHandler = function (num) {
 
-
-
     };
-
-
-
-
-
     $scope.GetCourtSectionList = function () {
         $scope.CourtSectionListData = [];
         $http.get(SiteUrl + "/Citizen/CourtSectionList").
@@ -148,12 +124,8 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                 $scope.CourtSectionListData = [];
             });
     }
-
-
-
-
     $scope.ResetOnFyearChange = function () {
-        
+
         $scope.AuditorAssign.SocietyIdENC = '0';
         $scope.ShowCurrentYearData = false;
         $scope.CurrentYearAuditorAppointed = false;
@@ -169,29 +141,14 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
     };
     $scope.AuditorAssignOldData = [];
 
-
-
     $scope.CurrentYearAssignAuditor = function (Flag) {
-        //if (Flag == false) {
-        // alert("You can't request auditor appointment.(Last date has been gone)");
-        //}
         $scope.CurrentYearAuditorAppointed = Flag;
     }
-
-
 
     $scope.HaveAuditReportSelection = function (Flag) {
         $scope.CurrentYearAuditorAppointedHaveAuditReport = Flag;
         $scope.ShowOldYearData = Flag;
     }
-
-
-
-
-    //bhuendra1
-    //$scope.GetCourtSectionList();
-
-
 
     $scope.ShowOldYearDataDetail = function (FYearId) {
         if ($scope.AuditorAssign.SocietyIdENC == 0) {
@@ -200,21 +157,11 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
             return;
         }
 
-
-
-
         $scope.AuditorAppointedDateSelection = undefined;
         $scope.AuditorAssign.IsEmpanelledCA = undefined;
         $scope.ShowEmpanelledCADataOld = false;
         $scope.ShowDepartmentDataOld = false;
-
-
-
         $scope.IsDepartmentalAuditor = 0;
-
-
-
-
         if (FYearId > 48) {
             $scope.ShowCurrentYearData = true;
             $scope.ShowOldYearData = false;
@@ -230,13 +177,7 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                     $scope.AuditorAssignOldData = data.Table[0];
                     $scope.AuditorAssign = data.Table[0];
                     $scope.AuditorAssign.FinancialYear = FYearId;
-
-
-
                     $scope.IsDepartmentalAuditor = $scope.AuditorAssign.IsDepartmentalAuditor;
-
-
-
                     if ($scope.AuditorAssign.IsEmpanelledCA) {
                         $scope.AuditorAssign.IsEmpanelledCA = $scope.AuditorAssign.IsEmpanelledCA;
                         $scope.divAuditType = true;
@@ -263,9 +204,6 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                     if ($scope.AuditorAssign.IsActionisrequired) {
                         $scope.AuditorAssign.IsActionisrequired = 1;
                         $scope.AuditorAssign.SectionId = $scope.AuditorAssign.SectionId;
-
-
-
                     }
                     if ($scope.AuditorAssign.HaveAuditReport) {
                         $scope.CurrentYearAuditorAppointedHaveAuditReport = true;
@@ -296,13 +234,8 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                     if ($scope.AuditorAssignOldData.AudiAppoOrderDateShow != null)
                         $scope.AuditorAssign.AudiAppoOrderDate = $scope.AuditorAssignOldData.AudiAppoOrderDateShow.toString();
 
-
-
                     $scope.FileUploadTypes = [];
                     $scope.FileUploadTypes = data.Table1;
-
-
-
                     $scope.recordsOther = [];
                     $scope.recordsOther = data.Table2;
                     if (data.Table2.length > 0) {
@@ -314,9 +247,6 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                         $scope.GetAddMoreFilesDiv();
                     }
 
-
-
-                    //alert(JSON.stringify($scope.records));
                     $(".se-pre-con").fadeOut("slow");
                 }
                 else {
@@ -337,12 +267,8 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                     $scope.divBtn = false;
                     $(".se-pre-con").fadeOut("slow");
                 }
-                // $scope.DeshboardLeft = data.Table1;
 
-
-
-            }).
-            error(function (data, status) {
+            }).error(function (data, status) {
                 $(".se-pre-con").fadeOut("slow");
                 $scope.SocietyList = [];
                 alert('Error while fetching society list data.');
@@ -352,9 +278,6 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
 
 
     $scope.GetAddMoreFilesDivOldData = function () {
-
-
-
         $scope.divMoreFilesAdd = true;
         $scope.records = [];
         var X = $scope.OtherFileUpload.AddMoreFile;
@@ -387,8 +310,6 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
     };
 
 
-
-    // START :Get List of Societies
     $scope.GetSocietyList = function () {
         $(".se-pre-con").fadeIn("slow");
         $http.post(SiteUrl + "/Auditor/GetSocietyListAssignedToAuditor", { "FYearId": $scope.AuditorAssign.FinancialYear }).
@@ -403,11 +324,7 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                 alert('Error while fetching society list data.');
             });
     };
-    // END :Get List of Societies
 
-
-
-    // START :Get List of Districts
     $scope.GetDistrictList = function () {
         $http.get(SiteUrl + "/Master/GetMasterData/?MasterType=DISTRICT&MasterCode=-1").
             success(function (data, status) {
@@ -418,11 +335,6 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                 alert('Error while fetching district list data.');
             });
     };
-    // END :Get List of Districts
-
-
-
-    // START :Get List of Districts
     $scope.GetAuditCategoryList = function () {
         $http.get(SiteUrl + "/Lov/GetLovValuesByListId/?ListId=8").
             success(function (data, status) {
@@ -433,24 +345,13 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                 alert('Error while fetching Audit Category list.');
             });
     };
-    // END :Get List of Districts
 
-
-
-    // START : Get Auditor Data
     $scope.GetAuditorData = function () {
         var IsIndividual = $scope.AuditorAssign.IsFirm == 1 ? true : false;
-        //var DistrictId = $scope.AuditorAssign.DistrictId;
-
-
-
         $scope.AuditorAssign.DistrictId = '0';
         var DistrictId = $scope.AuditorAssign.DistrictId;
         $scope.AuditorList = [];
         $scope.AuditorAssign.AuditorId = '0';
-
-
-
         $scope.GetAuditorDataSetData();
     }
     $scope.GetAuditorDataSetData = function () {
@@ -469,47 +370,21 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                 alert('Error while fetching Auditor data.');
             });
     }
-    // END : Get Auditor Data
 
-
-
-    // START : Get Auditor Data
     $scope.GetAuditorDataByDist = function () {
         var IsIndividual = $scope.AuditorAssign.IsFirm == 1 ? true : false;
         var DistrictId = $scope.AuditorAssign.DistrictId;
-
-
-
-        //$scope.AuditorAssign.DistrictId = '0';
         $scope.AuditorList = [];
         $scope.AuditorAssign.AuditorId = '0';
-
-
-
-
-
         $http.post(SiteUrl + "/Society/GetAuditData/", { IsAuditFirm: IsIndividual, "DistrictId": DistrictId }).
             success(function (data, status) {
                 $scope.AuditorList = [];
                 $scope.AuditorList = data;
-
-
-
-
-            }).
-            error(function (data, status) {
-
-
-
+            }).error(function (data, status) {
                 $scope.AuditorList = [];
                 alert('Error while fetching Auditor data.');
             });
     }
-    // END : Get Auditor Data
-
-
-
-    // START : Get Auditor Data
     $scope.SetAuditType = function (IsByEmpanelled) {
         $scope.AuditorList = [];
         $scope.AuditorAssign.IsFirm = undefined;
@@ -530,53 +405,25 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
             $scope.divBtn = true;
         }
     }
-    // END : Get Auditor Data
 
-
-
-    // START : Clear Data
     $scope.ClearForm = function () {
-        //$scope.divAuditType = false;
-        //$scope.divDistrict = false;
-        //$scope.divAuditor = false;
-        //$scope.divBtn = false;
-        //$scope.AuditorAssign.SocietyId = '0';
-        //$scope.AuditorAssign.IsEmpanelledCA = undefined;
-        //$scope.AuditorAssign.SocietyIdENC = '0';
         window.location.reload();
 
-
-
     }
-    // END : Clear Data
-
-
-
-
-
-
-
-
-    // START : Audit Type change (Radio button option change)
     $scope.AuditTypeChange = function () {
         $scope.AuditorAssign.DistrictId = '0';
         $scope.AuditorList = [];
         $scope.AuditorAssign.AuditorId = '0';
     }
-    // END : Audit Type change (Radio button option change)
 
-
-
-    // START : Save A A New
     $scope.SaveAuditorAssignmentOld = function (IsPermanentSave) {
-        
+
         var message = "";
         var IsFileMissing = false;
         if ($scope.ShowOldYearData || ($scope.CurrentYearAuditorAppointed)) {
             $('#TblEnclouser tbody tr').each(function () {
                 var id = $($(this).find('td')[0]).find('label').html();
                 if ((id == "1" || id == "2") && IsPermanentSave == 0) {
-                    // alert(id);
                     var vidFileLength = $("#File_PDF_" + id)[0].files.length;
                     if (vidFileLength === 0) {
                         var valHfPDFfile = $("#hfpdf" + id).val();
@@ -591,20 +438,9 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
 
 
                     }
-                    //var vidFileLength2 = $("#File_Excel_" + id)[0].files.length;
-                    //if (vidFileLength2 === 0) {
-                    // var valHffile = $("#hfxls" + id).val();
-                    // if (valHffile.length == 0) {
-                    // $("#File_Excel_" + id).css('border', 'solid 1px red');
-                    // IsFileMissing = true;
-                    // }
-                    //}
-                    //else {
-                    // $("#File_Excel_" + id).css('border', 'solid 1px white');
-                    //}
+
                 }
                 if ((id == "1" || id == "2" || id == "3" || id == "4" || id == "5" || id == "6" || id == "7" || id == "8" || id == "9" || id == "10" || id == "11" || id == "12") && IsPermanentSave == 1) {
-                    // alert(id);
                     var vidFileLength = $("#File_PDF_" + id)[0].files.length;
                     if (vidFileLength === 0) {
                         var valHfPDFfile = $("#hfpdf" + id).val();
@@ -615,21 +451,7 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                     }
                     else {
                         $("#File_PDF_" + id).css('border', 'solid 1px white');
-
-
-
                     }
-                    //var vidFileLength2 = $("#File_Excel_" + id)[0].files.length;
-                    //if (vidFileLength2 === 0) {
-                    // var valHffile = $("#hfxls" + id).val();
-                    // if (valHffile.length == 0) {
-                    // $("#File_Excel_" + id).css('border', 'solid 1px red');
-                    // IsFileMissing = true;
-                    // }
-                    //}
-                    //else {
-                    // $("#File_Excel_" + id).css('border', 'solid 1px white');
-                    //}
                 }
             });
 
@@ -638,20 +460,10 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
             $('#AddMoreFilestbl tbody tr').each(function () {
                 var id = $($(this).find('td')[0]).find('label').html();
                 var txtFileNameval = $($(this).find('td')[1]).find('input').val();
-
-
-
-                //if (txtFileNameval == '' || txtFileNameval == undefined) {
-                // $($($(this).find('td')[1]).find('input')).css('border', 'solid 1px red');
-                //}
-                //else {
-                // $($($(this).find('td')[1]).find('input')).css('border', 'solid 1px white');
-                //}
                 if (txtFileNameval != '' && txtFileNameval != undefined) {
                     var id_Pdf = $($($(this).find('td')[2]).find('input'))[0].files.length;
                     if (id_Pdf == 0) {
                         var valHfPDFofile = $("#hfpdfOther" + id).val();
-                        //alert(valHfPDFofile);
                         if (valHfPDFofile.length == 0) {
                             $($($(this).find('td')[2]).find('input')).css('border', 'solid 1px red');
                             IsFileMissing = true;
@@ -666,7 +478,6 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                     var id_excel = $($($(this).find('td')[3]).find('input'))[0].files.length;
                     if (id_excel == 0) {
                         var valHfofile = $("#hfxlsOther" + id).val();
-                        //alert(valHfofile);
                         if (valHfofile.length == 0) {
                             $($($(this).find('td')[3]).find('input')).css('border', 'solid 1px red');
                             IsFileMissing = true;
@@ -676,61 +487,22 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                         $($($(this).find('td')[3]).find('input')).css('border', 'solid 1px white');
                     }
                 }
-
-
-
             });
         }
-
-
 
         var OrderPDF = true;
         var ResolutionPDF = true;
         for (var Y = 0; Y < $scope.FileCollection.length; Y++) {
             var _TEMP1 = $scope.FileCollection[Y];
-
-
-
             if (_TEMP1.Id.indexOf("-3") > -1) {
                 OrderPDF = false
             }
         }
 
-
-
-        //if ((parseInt($scope.AuditorAssign.Id, 10) > 0)) {
-
-
-
-        // if (OrderPDF) {
-        // message += $scope._language == 'en-us' ? '\n Please upload Auditor Appointment Order PDF.' : '\n कृपया ऑडिटर अपॉइंटमेंट ऑर्डर पीडीएफ अपलोड करें |';
-        // message += '<br />';
-        // }
-        //}
-
-
-
         if (IsFileMissing == true) {
             message += $scope._language == 'en-us' ? '\nPlease upload file where contain red border' : '\nकृपया फ़ाइल अपलोड करें जहाँ लाल सीमा है |';
             message += '<br />';
         }
-        //$('#AddMoreFilestbl tbody tr').each(function () {
-        // if ($(this).find('td:eq(2)').find('input').val().length == 0) {
-        // $(this).css('border', 'solid 1px red');
-        // // return;
-        // }
-        // else {
-        // $(this).css('border', 'solid 1px');
-        // }
-        //});
-
-
-
-
-
-        // Add Files
-
-
 
         if ($scope.AuditorAssign.SocietyIdENC == '0') {
             message += $scope._language == 'en-us' ? '\nPlease Select Society.' : '\nकृपया सोसाइटी का चयन करे |';
@@ -747,26 +519,16 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
             }
         }
 
-
-
         if ($scope.ShowOldYearData || ($scope.CurrentYearAuditorAppointed)) {
-
-
-
             if ($("#AuditStartDate").val() == '') {
                 message += $scope._language == 'en-us' ? '\n Please fill Audit Start Date.' : '\n कृपया लेखा परीक्षा प्रारंभ दिनांक भरें |';
                 message += '<br />';
             }
 
-
-
             if ($("#AuditEndDate").val() == '') {
                 message += $scope._language == 'en-us' ? '\n Please fill Audit End Date.' : '\n कृपया लेखा परीक्षा समाप्ति दिनांक भरें |';
                 message += '<br />';
             }
-
-
-
             if ($scope.AuditorAssign.IsDeterminedFormat == undefined) {
                 message += $scope._language == 'en-us' ? '\n Please select the audit report is in the format by the department.' : '\n कृपया ऑडिट रिपोर्ट विभाग द्वारा निर्धारित प्रारूप में है या नहीं का चयन करे |';
                 message += '<br />';
@@ -838,16 +600,8 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                             message += '<br />';
                         }
                     }
-
-
-
                 }
             }
-
-
-
-
-
 
             if ($scope.AuditorAssign.IsProfit == undefined) {
                 message += $scope._language == 'en-us' ? '\n Please select whether there is a profit and loss situation.' : '\n कृपया लाभ हानि की स्थिति है या नहीं का चयन करे |';
@@ -884,9 +638,6 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
             }
             else {
                 if ($scope.AuditorAssign.IsActionisrequired == 1) {
-
-
-
                     if ($scope.AuditorAssign.ActionDescription == '' || $scope.AuditorAssign.ActionDescription == undefined) {
                         message += $scope._language == 'en-us' ? '\n Please Enter brief details.' : '\n कृपया संक्षिप्त विवरण दर्ज करे |';
                         message += '<br />';
@@ -901,13 +652,7 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                     }
                 }
             }
-
-
-
         }
-
-
-
         if ($scope.ShowDepartmentDataOld) {
             if ($("#FeeDate").val() == '') {
                 message += $scope._language == 'en-us' ? '\n Please fill fees date' : '\n कृपया फीस तिथि भरें |';
@@ -925,9 +670,6 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                 message += $scope._language == 'en-us' ? '\n Please select approved by' : '\n कृपया किसके द्वारा अनुमोदित भरें |';
                 message += '<br />';
             }
-
-
-
         }
         else if ($scope.ShowEmpanelledCADataOld) {
             if ($("#FeeDateFirm").val() == '') {
@@ -966,18 +708,11 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                         message += $scope._language == 'en-us' ? '\n Please fill fees date' : '\n कृपया फीस तिथि भरें |';
                         message += '<br />';
                     }
-                    //else if (!($("#FeeDateFirmCurrentYear").val().indexOf('2021') > -1 || $("#FeeDateFirmCurrentYear").val().indexOf('2022') > -1)) {
-                    //    message += $scope._language == 'en-us' ? '\n Please fill proper fee date for this financial year' : '\n कृपया इस वित्तीय वर्ष के लिए सही फीस तिथि भरें |';
-                    //    message += '<br />';
-                    //}
                     else if (!($("#FeeDateFirmCurrentYear").val().indexOf('2023') > -1 || $("#FeeDateFirmCurrentYear").val().indexOf('2024') > -1 || $("#FeeDateFirmCurrentYear").val().indexOf('2025') > -1 || $("#FeeDateFirmCurrentYear").val().indexOf('2026') > -1)) {
                         message += $scope._language == 'en-us' ? '\n Please fill proper fee date for this financial year' : '\n कृपया इस वित्तीय वर्ष के लिए सही फीस तिथि भरें |';
                         message += '<br />';
                     }
                 }
-
-
-
                 if ($scope.AuditorAssign.AuditorId == '0') {
                     message += $scope._language == 'en-us' ? '\n Please Select the Auditor for Audit' : '\n कृपया लेखा परीक्षा के लिए ऑडिटर का चयन करें |';
                     message += '<br />';
@@ -992,10 +727,7 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                     message += $scope._language == 'en-us' ? '\n Please fill fees date' : '\n कृपया फीस तिथि भरें |';
                     message += '<br />';
                 }
-                //else if (!($("#FeeDateCurrentDepart").val().indexOf('2020') > -1 || $("#FeeDateCurrentDepart").val().indexOf('2021') > -1)) {
-                //    message += $scope._language == 'en-us' ? '\n Please fill proper fee date for this financial year' : '\n कृपया इस वित्तीय वर्ष के लिए सही फीस तिथि भरें |';
-                //    message += '<br />';
-                //}
+
                 else if (!($("#FeeDateCurrentDepart").val().indexOf('2022') > -1 || $("#FeeDateCurrentDepart").val().indexOf('2023') > -1)) {
                     message += $scope._language == 'en-us' ? '\n Please fill proper fee date for this financial year' : '\n कृपया इस वित्तीय वर्ष के लिए सही फीस तिथि भरें |';
                     message += '<br />';
@@ -1034,38 +766,14 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                     message += '<br />';
                 }
             }
-
-
-
         }
-
-
-
         var _Counter = Math.max.apply(Math, $scope.FileUploadTypes.map(function (o) { return o.Id; }));
-
-
-
-
-
-        //$($('#AddMoreFilestbl tbody tr td:nth-child(1)').find('input')).each(function (i,j) {
-
-
-
-        //});
-
-
-
-        // Add data in form collection
         var formData = new FormData();
         formData.append("SocietyIdENC", $scope.AuditorAssign.SocietyIdENC);
         formData.append("FinancialYear", $scope.AuditorAssign.FinancialYear);
         formData.append("IsEmpanelledCA", $scope.AuditorAssign.IsEmpanelledCA);
         formData.append("Auditorfees", $scope.AuditorAssign.Auditorfees);
         formData.append("Id", $scope.AuditorAssign.Id);
-
-
-
-
 
         if ($scope.ShowOldYearData || ($scope.CurrentYearAuditorAppointed)) {
             formData.append("AuditStartDate", $("#AuditStartDate").val().split("/").reverse().join("-"));
@@ -1075,9 +783,6 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
             formData.append("IsDesiredDocumentAttached", $scope.AuditorAssign.IsDesiredDocumentAttached == "1" ? true : false);
             formData.append("IsAllAuditReportDocumentsAttached", $scope.AuditorAssign.IsAllAuditReportDocumentsAttached == "1" ? true : false);
             formData.append("IsComplianceReportApprovedByGeneralAssembly", $scope.AuditorAssign.IsComplianceReportApprovedByGeneralAssembly == "1" ? true : false);
-
-
-
             formData.append("ClassificationId", $scope.AuditorAssign.ClassificationId);
             formData.append("TotalActivMembers", $scope.AuditorAssign.TotalActivMembers);
             formData.append("ACategory", $scope.AuditorAssign.ACategory);
@@ -1089,9 +794,6 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                 formData.append("IrregularityType", $scope.AuditorAssign.IrregularityType);
                 formData.append("DescriptionofIrregularity", $scope.AuditorAssign.DescriptionofIrregularity);
                 formData.append("ResponsibleOfficerName", $scope.AuditorAssign.ResponsibleOfficerName);
-
-
-
                 if ($scope.AuditorAssign.IrregularityType != 1) {
                     formData.append("IrregularityAmount", $scope.AuditorAssign.IrregularityAmount);
                 }
@@ -1109,9 +811,6 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
             formData.append("TotalAmonut", $scope.AuditorAssign.TotalAmonut);
             formData.append("Membersshareamount", $scope.AuditorAssign.Membersshareamount);
             formData.append("StateGovtAmount", $scope.AuditorAssign.StateGovtAmount);
-
-
-
         }
         if (IsPermanentSave == 1)
             formData.append("IsPermanentSave", true);
@@ -1122,9 +821,6 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
             formData.append("ChallanNo", $scope.AuditorAssign.ChallanNo);
             formData.append("InspectorName", $scope.AuditorAssign.InspectorName);
             formData.append("ApprovedBy", $scope.AuditorAssign.ApprovedBy);
-
-
-
             formData.append("IsFirm", 0);
             formData.append("DistrictId", 0);
             formData.append("AuditorId", 0);
@@ -1137,9 +833,6 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
             formData.append("InspectorName", '');
             formData.append("ApprovedBy", 0);
             formData.append("HaveAuditReport", true);
-
-
-
             formData.append("IsFirm", $scope.AuditorAssign.IsFirm);
             formData.append("DistrictId", $scope.AuditorAssign.DistrictId);
             formData.append("AuditorId", $scope.AuditorAssign.AuditorId);
@@ -1164,23 +857,16 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
             formData.append("AudiAppoOrderDate", $("#AudiAppoOrderDate").val().split("/").reverse().join("-"));
             formData.append("HaveAuditReport", $scope.AuditorAssign.HaveAuditReport);
         }
-        // $scope.FileCollection.push({ 'Id': rowDataSplitter[2], 'FileType': rowDataSplitter[1], 'File': file[0], 'Title': _Title });
         for (var Y = 0; Y < $scope.FileCollection.length; Y++) {
             var _TEMP1 = $scope.FileCollection[Y];
             formData.append(_TEMP1.FileType + 'β' + _TEMP1.Id + 'β' + _TEMP1.Title, _TEMP1.File);
         }
-
-
-
 
         if (message.length > 5) {
             ShowModelAlert("Assign Auditor Client", message);
             return false;
         }
         else {
-
-
-
             $http.post(SiteUrl + "/Auditor/AuditorUploadAuditFile", formData,
                 {
                     withCredentials: true,
@@ -1205,10 +891,6 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                 });
         }
     }
-    // END : Save A A New
-
-
-
     $scope.SaveAuditorAssignment = function (IsPermanentSave) {
         message = "";
         var formData = new FormData();
@@ -1238,9 +920,6 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
             }
         }
         formData.append("IsEmpanelledCA", $scope.AuditorAssign.IsEmpanelledCA);
-
-
-
         if ($scope.AuditorAssign.IsEmpanelledCA == 'true') {
             if ($scope.AuditorAssign.AuditorId == '0') {
                 message += $scope._language == 'en-us' ? '\n Please Select the Auditor for Audit' : '\n कृपया लेखा परीक्षा के लिए ऑडिटर का चयन करें |';
@@ -1280,7 +959,6 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
             return false;
         }
         else {
-            //alert($scope.AuditorAssign.IsEmpanelledCA);
             $scope.AuditorAssign.SocietyIDEnc = $scope.AuditorAssign.SocietyIdENC;
             $scope.AuditorAssign.IsPermanentSave = IsPermanentSave;
             formData.append("IsPermanentSave", $scope.AuditorAssign.IsPermanentSave);
@@ -1291,7 +969,6 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                     transformRequest: angular.identity
                 }).
                 success(function (data, status) {
-                    // $scope.ClearForm();
                     if (parseInt(data, 10) > 0) {
                         var Msg = (_language == 'en-us' ? 'Auditor Assignment Successfully' : 'लेखा परीक्षक असाइनमेंट सफलतापूर्वक कर दिया गया है ');
                     }
@@ -1304,18 +981,7 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                     else if (parseInt(data, 10) == 0) {
                         var Msg = (_language == 'en-us' ? 'Some Error Occurred Please try After Some Time' : 'कुछ त्रुटि हुई कुछ समय बाद कोशिश करें');
                     }
-
-
-
-                    //$scope.AssignedAuditorList();
-
-
-
                     alert(Msg);
-                    // window.location.reload();
-
-
-
                 }).
                 error(function (data, status) {
                     alert('Error while auditor data insert.');
@@ -1331,46 +997,25 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
         if (ActionId == 2)
             if (!confirm($scope.translation.DeleteConfirm))
                 return false;
-
-
-
         $http.post(SiteUrl + "/Society/DeleteSocietyAuditorAssigments", { Id: SAAId, Action: ActionId }).
             success(function (data, status) {
                 $scope.GetSocietyList();
-                // $scope.AssignedAuditorList();
             }).
             error(function (data, status) {
             });
     };
 
-
-
-
     $scope.dd = function (id) {
         alert(id);
     }
-
-
-
     $scope.ShowOldYearDataDetailLower = function (FinancialYear, SocietyIdEnc) {
-
-
-
         $scope.AuditorAssign.SocietyIdENC = SocietyIdEnc;
         $scope.ShowOldYearDataDetail(FinancialYear);
-
-
-
         $scope.GetCourtSectionList();
     };
 
 
-
-    //START: Generate Add More Files DIV
     $scope.checkFileLengthPage = function (fileSized) {
-
-
-
         if (fileSized < 2100000) {
             return true;
         }
@@ -1380,9 +1025,6 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
 
 
     $scope.GetAddMoreFilesDiv = function () {
-
-
-
         $scope.divMoreFilesAdd = true;
         $scope.records = [];
         var X = $scope.OtherFileUpload.AddMoreFile;
@@ -1400,17 +1042,9 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
         }
         $scope.records = records;
     }
-    //END : Generate Add More Files DIV
-
-
-
-    // START : Upload Files
     $scope.UploadEnclouserFile = function (file, row) {
         var DDLIdLocal = $(row).attr("DDLID");
         var DDLIdVal = $("#" + DDLIdLocal).val();
-
-
-
         if (!$scope.checkFileLengthPage(file[0].size)) {
             alert(_language === 'en-us' ? "File size exceeded.\n Please select files have size less then 2 MB or Equivalent" : "फ़ाइल का आकार से अधिक हो गई है|\nकृपया चुनिंदा फ़ाइलों का आकार 2 MB से कम करें|");
             $(row).val('');
@@ -1421,13 +1055,7 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
 
 
         var _Counter = Math.max.apply(Math, $scope.FileUploadTypes.map(function (o) { return o.Id; }));
-
-
-
         var rowDataSplitter = DDLIdLocal.split('_');
-
-
-
         if (rowDataSplitter[1] == 'PDF') {
             if (!(file[0].name.indexOf(".pdf") > -1)) {
                 alert("Please PDF File Only.")
@@ -1452,8 +1080,6 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                 return false;
             }
         }
-
-
 
         var _Title = 'NA';
         if (parseInt(rowDataSplitter[2], 10) > _Counter) {
@@ -1484,11 +1110,7 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
             }
         }
     }
-    //END : Upload Files
 
-
-
-    // START :FileUploadTypeList
     $scope.FileUploadTypeList = function () {
         $http.post(SiteUrl + "/Society/GetUploadFileType/").
             success(function (data, status) {
@@ -1499,12 +1121,7 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                 alert('Error while File Upload Type List fetch.');
             });
     }
-    //END: FileUploadTypeList
 
-
-
-
-    // START : Auditor Assignment List
     $scope.AssignedAuditorList = function () {
         $(".se-pre-con").fadeIn("slow");
         $http.post(SiteUrl + "/Auditor/AuditorList/").
@@ -1512,9 +1129,6 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                 $scope.AssignedAuditor = data;
                 $scope.colsort = "";
                 $scope.reverseSort = false;
-
-
-
                 $scope.sortData = function (column) {
                     $scope.reverseSort = ($scope.colsort == column) ? !$scope.reverseSort : false;
                     $scope.colsort = column;
@@ -1525,18 +1139,6 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
                     }
                     return '';
                 };
-
-
-
-                //if (data != null && data.length == 0) {
-                // $scope.divAuditorData = false;
-                //}
-                //else {
-                // $scope.divAuditorData = true;
-                //}
-
-
-
             }).
             error(function (data, status) {
                 $scope.AssignedAuditor = [];
@@ -1544,32 +1146,17 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
             });
         $(".se-pre-con").fadeOut("slow");
     }
-    // END : Auditor Assignment List
-    //GET Load Table data
+
     $scope.DashboardData = function (ActId, SocietyTypeId, ClassId) {
         $http.post(SiteUrl + "/Citizen/CitizenDashboardDataWithDepartmentUser", { "ActId": ActId == undefined ? 0 : parseInt(ActId), "SocietyTypeId": SocietyTypeId == undefined ? 0 : parseInt(SocietyTypeId), "ClassId": ClassId == undefined ? 0 : parseInt(ClassId) }).
             success(function (data, status) {
                 $scope.TableData = [];
                 $scope.TableData = data;
-
-
-
                 if ($scope.TableData.length > 0) {
-
-
-
-
-
-                    // $scope.GetSocietyDownloadList($scope.TableData[0].SocietyIdENC);
                 }
-
-
-
+                
                 $scope.colsort = "";
                 $scope.reverseSort = false;
-
-
-
                 $scope.sortData = function (column) {
                     $scope.reverseSort = ($scope.colsort == column) ? !$scope.reverseSort : false;
                     $scope.colsort = column;
@@ -1588,19 +1175,15 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
             error(function (data, status) {
                 $scope.TableData = [];
             });
-
-
-
     }
-    //END
     $scope.GenPDF = function (SAAId) {
         printDataJS(SAAId);
     }
-    // START : Get Auditor data on deistrict and firm type change
+
     $scope.GetAuditorDataByFirmType = function () {
         $scope.GetAuditorData();
     }
-    // END : Get Auditor data on deistrict and firm type change
+   
     $scope.ViewDocuments = function (Id) {
         $(".se-pre-con").fadeIn("slow");
         $http.get(SiteUrl + "/Auditor/GetAuditUplodedDocument?Id=" + Id).
@@ -1613,21 +1196,15 @@ AssignAuditorModule.controller("UploadAuditByAuditorCont", function ($scope, $ht
             });
         $(".se-pre-con").fadeOut("slow");
     }
-    // START : On Page List
     $scope.getTranslation();
-    // $scope.GetSocietyList();
     $scope.GetDistrictList();
     $scope.GetAuditCategoryList();
     $scope.GetCourtSectionList();
-    // $scope.AssignedAuditorList();
     $scope.FileUploadTypeList();
     if ($('#lblUserType').html() == 'D') {
-        // $scope.DashboardData();
     }
-    //END : On PAge List
     $scope.Audit = {};
     $scope.PrintACKNOWLEDGEMENT = function (Audit) {
-        //$scope.Audit = audit;
 
 
 

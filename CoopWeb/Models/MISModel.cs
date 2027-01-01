@@ -2866,7 +2866,7 @@ namespace Cooperative.Models
             DataTable resultDt = new DataTable();
             try
             {
-                string whereClause = "";
+                string whereClause = string.Empty;
                 string Year = "";
                 string Month = "";
                 string DistrictId = "0";
@@ -9119,7 +9119,7 @@ namespace Cooperative.Models
                 else if (_LoggedInUser.RoleId == 10226)
                 {
                     objDBAccess.AddParameterToCommand("@CCBBranchId", DBFactoryParameterType.Int, _LoggedInUser.GccId);
-                }                 
+                }
                 dt = objDBAccess.GetTable();
             }
             catch (Exception ex)
@@ -9947,7 +9947,7 @@ namespace Cooperative.Models
             return dt;
         }
 
-        public DataTable GetDCCBBranchDeltaProgressReport(int FinancialYearId, int Month = 0 , int ccbId = 0)
+        public DataTable GetDCCBBranchDeltaProgressReport(int FinancialYearId, int Month = 0, int ccbId = 0)
         {
             DataTable dt = new DataTable();
 
