@@ -1588,9 +1588,76 @@ namespace Cooperative.Controllers
                     string AuditorAssignFilePath = "";
                     foreach (string files in Request.Files)
                     {
+                        
+
+
                         HttpPostedFileBase file = Request.Files[files];
-                        fileName = Guid.NewGuid().ToString().Replace("/", "").Replace("-", "").ToUpper() + Path.GetExtension(file.FileName);
-                        file.SaveAs(Path.Combine(Server.MapPath(pathString), fileName));
+
+                        if (file != null && file.ContentLength > 0)
+                        {
+                            string extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+
+                            // Allowed file extensions
+                            string[] allowedExtensions = { ".pdf", ".jpg", ".jpeg", ".png" };
+
+                            if (!allowedExtensions.Contains(extension))
+                            {
+                                return -1;
+                            }
+
+                            // Maximum file size: 10 MB
+                            if (file.ContentLength > 10 * 1024 * 1024)
+                            {
+                                return -1;
+                            }
+
+                            // Validate file signature
+                            byte[] signature = new byte[8];
+
+                            file.InputStream.Position = 0;
+                            int bytesRead = file.InputStream.Read(signature, 0, 8);
+                            file.InputStream.Position = 0;
+
+                            bool isValid = false;
+
+                            if (extension == ".pdf" && bytesRead >= 5)
+                            {
+                                isValid = System.Text.Encoding.ASCII.GetString(signature, 0, 5) == "%PDF-";
+                            }
+                            else if ((extension == ".jpg" || extension == ".jpeg") && bytesRead >= 3)
+                            {
+                                isValid = signature[0] == 0xFF &&
+                                          signature[1] == 0xD8 &&
+                                          signature[2] == 0xFF;
+                            }
+                            else if (extension == ".png" && bytesRead == 8)
+                            {
+                                byte[] pngSignature = { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
+
+                                isValid = signature.SequenceEqual(pngSignature);
+                            }
+
+                            if (!isValid)
+                            {
+                                return -1;
+                            }
+
+                            // Generate unique filename
+                            fileName = Guid.NewGuid().ToString().Replace("/", "").Replace("-", "").ToUpper() + Path.GetExtension(file.FileName);
+
+                            string uploadPath = Server.MapPath(pathString);
+
+                            if (!Directory.Exists(uploadPath))
+                            {
+                                Directory.CreateDirectory(uploadPath);
+                            }
+
+                            // Save file
+                            string fullPath = Path.Combine(uploadPath, fileName);
+
+                            file.SaveAs(fullPath);
+                        }
+
                         UploadFileDetailSocietyInspectorAssignmentEntity obj = new UploadFileDetailSocietyInspectorAssignmentEntity();
 
                         string[] stringSplitter = files.Split('β');

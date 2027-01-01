@@ -25,6 +25,8 @@ namespace Cooperative.Controllers
         /// <returns></returns>
         public ActionResult DashBoard()
         {
+
+            string ss = COMMON_FUNCTION.Encrypt("843375769159");
             //string uid = COMMON_FUNCTION.Decrypt("MDNGzk93OX3MmQW/OLEsog==");
             return View();
         }
