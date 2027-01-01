@@ -379,33 +379,41 @@ UserRegistrationModule.controller("UserRegistrationCnt", function ($scope, $http
     //Get Department List for dropdown
     $scope.DepartmentList = function () {
 
-        $http.get(SiteUrl + "/User/SelectDepartment").
-            success(function (data, status) {
+        var token = $('input[name="__RequestVerificationToken"]').val();
 
-                $scope.Departments = data;
-                $scope.colsort = "";
-                $scope.reverseSort = false;
+        $http({
+            method: 'POST',
+            url: SiteUrl + "/User/SelectDepartment",
+            data: $.param({
+                __RequestVerificationToken: token
+            }),
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+            }
+        }).then(function (response) {
 
-                $scope.sortData = function (column) {
-                    $scope.reverseSort = ($scope.colsort == column) ? !$scope.reverseSort : false;
-                    $scope.colsort = column;
-                };
+            $scope.Departments = response.data;
+            $scope.colsort = "";
+            $scope.reverseSort = false;
 
+            $scope.sortData = function (column) {
+                $scope.reverseSort =
+                    ($scope.colsort == column)
+                        ? !$scope.reverseSort
+                        : false;
+                $scope.colsort = column;
+            };
 
-                $scope.getSortClass = function (column) {
-                    if ($scope.colsort == column) {
-                        return $scope.reverseSort ? 'arrow-down' : 'arrow-up'
-                    }
+            $scope.getSortClass = function (column) {
+                if ($scope.colsort == column) {
+                    return $scope.reverseSort ? 'arrow-down' : 'arrow-up';
+                }
+                return '';
+            };
 
-                    return '';
-                };
-                $scope.showLoader = false;
-
-            }).
-            error(function (data, status) {
-               alert("Error while fetching department list")
-                $scope.showLoader = false;
-            });
+        }, function () {
+            alert("Error while fetching department list");
+        });
     };
     //Get Designation List for dropdown
     $scope.DesignationList = function () {
@@ -438,65 +446,85 @@ UserRegistrationModule.controller("UserRegistrationCnt", function ($scope, $http
             });
     };
     //Get Post List for dropdown
+    // Get Post List for dropdown
     $scope.PostList = function () {
-        $http.get(SiteUrl + "/User/SelectPost").
-            success(function (data, status) {
 
-                $scope.Posts = data;
-                $scope.colsort = "";
-                $scope.reverseSort = false;
+        var token = $('input[name="__RequestVerificationToken"]').val();
 
-                $scope.sortData = function (column) {
-                    $scope.reverseSort = ($scope.colsort == column) ? !$scope.reverseSort : false;
-                    $scope.colsort = column;
-                };
+        $http({
+            method: 'POST',
+            url: SiteUrl + "/User/SelectPost",
+            data: $.param({
+                __RequestVerificationToken: token
+            }),
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+            }
+        }).then(function (response) {
 
+            $scope.Posts = response.data;
+            $scope.colsort = "";
+            $scope.reverseSort = false;
 
-                $scope.getSortClass = function (column) {
-                    if ($scope.colsort == column) {
-                        return $scope.reverseSort ? 'arrow-down' : 'arrow-up'
-                    }
+            $scope.sortData = function (column) {
+                $scope.reverseSort =
+                    ($scope.colsort == column) ? !$scope.reverseSort : false;
 
-                    return '';
-                };
-                $scope.showLoader = false;
+                $scope.colsort = column;
+            };
 
-            }).
-            error(function (data, status) {
-                alert("Error while fetching Post list")
-                $scope.showLoader = false;
-            });
+            $scope.getSortClass = function (column) {
+                if ($scope.colsort == column) {
+                    return $scope.reverseSort ? 'arrow-down' : 'arrow-up';
+                }
+
+                return '';
+            };
+
+        }, function () {
+            alert("Error while fetching Post list");
+        });
     };
 
     //Get Role List for dropdown
+   
     $scope.RoleList = function () {
-        $http.get(SiteUrl + "/User/SelectRole").
-            success(function (data, status) {
 
-                $scope.Roles = data;
-                $scope.colsort = "";
-                $scope.reverseSort = false;
+        var token = $('input[name="__RequestVerificationToken"]').val();
 
-                $scope.sortData = function (column) {
-                    $scope.reverseSort = ($scope.colsort == column) ? !$scope.reverseSort : false;
-                    $scope.colsort = column;
-                };
+        $http({
+            method: 'POST',
+            url: SiteUrl + "/User/SelectRole",
+            data: $.param({
+                __RequestVerificationToken: token
+            }),
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+            }
+        }).then(function (response) {
 
+            $scope.Roles = response.data;
+            $scope.colsort = "";
+            $scope.reverseSort = false;
 
-                $scope.getSortClass = function (column) {
-                    if ($scope.colsort == column) {
-                        return $scope.reverseSort ? 'arrow-down' : 'arrow-up'
-                    }
+            $scope.sortData = function (column) {
+                $scope.reverseSort =
+                    ($scope.colsort == column) ? !$scope.reverseSort : false;
 
-                    return '';
-                };
-                $scope.showLoader = false;
+                $scope.colsort = column;
+            };
 
-            }).
-            error(function (data, status) {
-                alter("Error while fetching Role list");
-                $scope.showLoader = false;
-            });
+            $scope.getSortClass = function (column) {
+                if ($scope.colsort == column) {
+                    return $scope.reverseSort ? 'arrow-down' : 'arrow-up';
+                }
+
+                return '';
+            };
+
+        }, function () {
+            alert("Error while fetching Role list");
+        });
     };
 
 

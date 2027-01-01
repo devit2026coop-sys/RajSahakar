@@ -3494,24 +3494,18 @@ namespace Cooperative.Controllers
 
             string url = "https://aadhaarauth.rajasthan.gov.in/AadhaarFaceAuthAPI/api/service";
 
+            //AppCode = "PRAVL22868ABFAP021";
+            //url = "https://aadhaarauthtest.rajasthan.gov.in/GenericFaceAuthApi/api/service";
+
             EncryptionResult e = new EncryptionResult();
-            if (HttpContext.Current.Request.Url.Host.Contains("10.70.234.208") || HttpContext.Current.Request.Url.Host.Contains("10.68.231.168"))
-            {
-                AppCode = "PRAVL22868ABFAP021";
-                url = "https://aadhaarauthtest.rajasthan.gov.in/GenericFaceAuthApi/api/service";
-            }
+             
             string Data = JsonConvert.SerializeObject(new
             {
                 AppCode = AppCode,
                 RequestId = RequestId,
             });
             string encData = "";
-
-            if (HttpContext.Current.Request.Url.Host.Contains("10.70.234.208") || HttpContext.Current.Request.Url.Host.Contains("10.68.231.168"))
-                e = EsignAesEncryption.Encrypt_New(Data, GlobalConstant.AadharAuthEsigEncKey_Test_stagging);
-            else
-                e = EsignAesEncryption.Encrypt_New(Data, GlobalConstant.AadharAuthEsigEncKey_Test);
-
+             
             if (e.IsSuccess)
             {
                 encData = Convert.ToBase64String(e.EncriptedData);
@@ -3525,12 +3519,7 @@ namespace Cooperative.Controllers
                     string ResponseEncData = jObj["Data"].ToString();
 
                     EncryptionResult ResponseDecData = new EncryptionResult();
-
-                    if (HttpContext.Current.Request.Url.Host.Contains("10.70.234.208") || HttpContext.Current.Request.Url.Host.Contains("10.68.231.168"))
-                        ResponseDecData = EsignAesEncryption.Decrypt_New(ResponseEncData, GlobalConstant.AadharAuthEsigEncKey_Test_stagging);
-                    else
-                        ResponseDecData = EsignAesEncryption.Decrypt_New(ResponseEncData, GlobalConstant.AadharAuthEsigEncKey_Test);
-
+                     
 
 
                     Sp_callTrackingInsert("GetTxnIdOtp parsedResponse DecriptedData:- " + Data, ResponseDecData.DecriptedData);

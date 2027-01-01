@@ -8,6 +8,7 @@ using System.Data;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -2194,6 +2195,10 @@ namespace Cooperative.Controllers
         [ActionName("InsertElectionResult")]
         public string InsertElectionResult(SocietyVoterMemberEntity SocietyRegistrationData)
         {
+            // Sanitize all string properties
+            csCommon common = new csCommon();
+            common.SanitizeObject(SocietyRegistrationData);
+
             string flag = "-1";
             List<SocietyVoterMemberEntity> obj = new List<SocietyVoterMemberEntity>();
             ElectionModel objElectionModel = new ElectionModel(new DBLogger());
@@ -2337,6 +2342,11 @@ namespace Cooperative.Controllers
         [ActionName("GetElectionSocietyListData_New")]
         public JsonResult GetElectionSocietyListData_New(DataPagingModel Details, int StepType = 0)
         {
+
+            // Sanitize all string properties
+            csCommon common = new csCommon();
+            common.SanitizeObject(Details);
+
             bool IsCEO = ((UserEntity)System.Web.HttpContext.Current.Session[SessionIdentity.Admin]).UserType.ToUpper() == "C";
             if (StepType == 0)
             {
@@ -2686,6 +2696,11 @@ namespace Cooperative.Controllers
         [ActionName("InsertUpdateElecionPost")]
         public string InsertUpdateElecionPost(SocietyVoterMemberEntity SocietyRegistrationData)
         {
+            // Sanitize all string properties
+            csCommon common = new csCommon();
+            common.SanitizeObject(SocietyRegistrationData);
+
+
             string flag = "-1";
             List<SocietyVoterMemberEntity> obj = new List<SocietyVoterMemberEntity>();
             ElectionModel objElectionModel = new ElectionModel(new DBLogger());

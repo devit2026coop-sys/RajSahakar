@@ -1,21 +1,23 @@
-﻿using System;
-using System.IO;
-using System.Net;
-using System.Security.Cryptography;
-using System.Text;
-using System.Xml;
-using Newtonsoft.Json.Linq;
-using System.Web;
-using Newtonsoft.Json;
-using Cooperative.Controllers;
+﻿using Cooperative.Controllers;
 using Cooperative.DBConnector;
+using Cooperative.JanadhaarClasses;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
-using System.Collections.Generic;
+using System.IO;
+using System.Net;
 using System.Net.Http;
-using System.Web.Mvc;
-using Cooperative.JanadhaarClasses;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using System.Web;
+using System.Web.Mvc;
+using System.Xml;
 
 namespace Cooperative.Models
 {
@@ -1299,6 +1301,55 @@ namespace Cooperative.Models
             }
             return KeyValue;
         }
+
+
+        public   string SanitizeText(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return value;
+
+            return Regex.Replace(
+                value,
+                @"[^\p{L}\p{N}\s.,()/_-]",
+                ""
+            ).Trim();
+        }
+
+        public  void SanitizeObject(object model)
+        {
+            if (model == null)
+                return;
+
+            PropertyInfo[] properties = model.GetType().GetProperties(
+                BindingFlags.Public | BindingFlags.Instance
+            );
+
+            foreach (PropertyInfo property in properties)
+            {
+                if (property.PropertyType != typeof(string))
+                    continue;
+
+                if (!property.CanRead || !property.CanWrite)
+                    continue;
+
+                if (property.GetIndexParameters().Length > 0)
+                    continue;
+
+                string value = property.GetValue(model, null) as string;
+
+                if (string.IsNullOrWhiteSpace(value))
+                    continue;
+
+                string sanitizedValue = Regex.Replace(
+                    value,
+                    @"[^\p{L}\p{N}\s.,()/_-]",
+                    ""
+                ).Trim();
+
+                property.SetValue(model, sanitizedValue, null);
+            }
+        }
+
 
         #region --START-- Dyanamically_Convertion_Response_SP_Object_Convert_Into_API_Json_List_View
         /// <summary>

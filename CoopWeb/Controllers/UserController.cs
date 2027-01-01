@@ -781,36 +781,76 @@ namespace Cooperative.Controllers
             return COMMON_FUNCTION.DataTableToJSONString(objUserRoleDeptMappingModel.SelectUserList());
         }
 
-        [HttpGet]
+        [HttpPost]
         [ActionName("SelectDepartment")]
-        public string SelectDepartmentList()
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public JsonResult SelectDepartmentList()
         {
-            UserRoleDeptMappingModel objUserRoleDeptMappingModel = new UserRoleDeptMappingModel(new FileLogger());
-            return COMMON_FUNCTION.DataTableToJSONString(objUserRoleDeptMappingModel.SelectDepartmentList());
+            try
+            {
+                UserRoleDeptMappingModel objUserRoleDeptMappingModel =
+                    new UserRoleDeptMappingModel(new FileLogger());
+
+                var departments =
+                    objUserRoleDeptMappingModel.SelectDepartmentList();
+
+                return Json(departments);
+            }
+            catch (Exception ex)
+            {
+                // Add your existing error logging here.
+
+                Response.StatusCode = 500;
+
+                return Json(new
+                {
+                    Success = false,
+                    Message = "Error while fetching department list."
+                });
+            }
         }
 
-        [HttpGet]
+
+
+
+        [HttpPost]
         [ActionName("SelectDesignation")]
+        [Authorize]
+        [ValidateAntiForgeryToken]
         public string SelectDesignationList()
         {
-            UserRoleDeptMappingModel objUserRoleDeptMappingModel = new UserRoleDeptMappingModel(new FileLogger());
-            return COMMON_FUNCTION.DataTableToJSONString(objUserRoleDeptMappingModel.SelectDesignationList());
+            UserRoleDeptMappingModel objUserRoleDeptMappingModel =
+                new UserRoleDeptMappingModel(new FileLogger());
+
+            return COMMON_FUNCTION.DataTableToJSONString(
+                objUserRoleDeptMappingModel.SelectDesignationList());
         }
 
-        [HttpGet]
+        [HttpPost]
         [ActionName("SelectPost")]
+        [Authorize]
+        [ValidateAntiForgeryToken]
         public string SelectPostList()
         {
-            UserRoleDeptMappingModel objUserRoleDeptMappingModel = new UserRoleDeptMappingModel(new FileLogger());
-            return COMMON_FUNCTION.DataTableToJSONString(objUserRoleDeptMappingModel.SelectPostList());
+            UserRoleDeptMappingModel objUserRoleDeptMappingModel =
+                new UserRoleDeptMappingModel(new FileLogger());
+
+            return COMMON_FUNCTION.DataTableToJSONString(
+                objUserRoleDeptMappingModel.SelectPostList());
         }
 
-        [HttpGet]
+        [HttpPost]
         [ActionName("SelectRole")]
-        public string SelectRoleList(int LevelId = 0)
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public string SelectRoleList()
         {
-            UserRoleDeptMappingModel objUserRoleDeptMappingModel = new UserRoleDeptMappingModel(new FileLogger());
-            return COMMON_FUNCTION.DataTableToJSONString(objUserRoleDeptMappingModel.SelectRoleList(LevelId));
+            UserRoleDeptMappingModel objUserRoleDeptMappingModel =
+                new UserRoleDeptMappingModel(new FileLogger());
+
+            return COMMON_FUNCTION.DataTableToJSONString(
+                objUserRoleDeptMappingModel.SelectRoleList());
         }
 
         [HttpPost]
@@ -1417,14 +1457,17 @@ namespace Cooperative.Controllers
         }
 
 
-        [HttpGet]
+        [HttpPost]
         [ActionName("GetUserRoleAll")]
+        [Authorize]
+        [ValidateAntiForgeryToken]
         public string GetUserRoleAll()
         {
+            UserRegistrationModel objUserRoleModel =
+                new UserRegistrationModel(new DBLogger());
 
-            UserRegistrationModel objUserRoleModel = new UserRegistrationModel(new DBLogger());
-
-            return COMMON_FUNCTION.DataTableToJSONString(objUserRoleModel.GetUserRoleAll(_LoggedInUser.UserId));
+            return COMMON_FUNCTION.DataTableToJSONString(
+                objUserRoleModel.GetUserRoleAll(_LoggedInUser.UserId));
         }
 
         [HttpGet]
@@ -1924,14 +1967,24 @@ namespace Cooperative.Controllers
             return COMMON_FUNCTION.DataTableToJSONWithJSONNet(objUserModel.GetSocietyStatusWiseDataList(FYearID, MonthId));
         }
 
-        [HttpGet]
-
-        [OutputCache(Duration = 14400)]
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        [OutputCache(NoStore = true, Duration = 0, VaryByParam = "*")]
         [ActionName("GetDashboardCountSocietyAuditprogrss")]
-        public string GetDashboardCountSocietyAuditprogrss(string FYearID, string MonthId)
+        public string GetDashboardCountSocietyAuditprogrss(
+    string FYearID, string MonthId)
         {
             UserModel objUserModel = new UserModel();
-            return COMMON_FUNCTION.DataTableToJSONWithJSONNet(objUserModel.GetDashboardCountSocietyAuditprogrss(FYearID, MonthId));
+
+            Response.Cache.SetCacheability(
+                System.Web.HttpCacheability.NoCache);
+
+            Response.Cache.SetNoStore();
+
+            return COMMON_FUNCTION.DataTableToJSONWithJSONNet(
+                objUserModel.GetDashboardCountSocietyAuditprogrss(
+                    FYearID, MonthId));
         }
 
         //bhupendra--End
